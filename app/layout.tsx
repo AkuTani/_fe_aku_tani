@@ -8,7 +8,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AkuTani | Dashboard",
+  title: "AkuTani — Teman Bertani Cerdas",
   description: "Pantau cuaca, temukan rekomendasi tanaman, dan konsultasi AI.",
 };
 

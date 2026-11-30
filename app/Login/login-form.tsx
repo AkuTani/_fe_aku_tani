@@ -1,6 +1,7 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { getErrorMessage, login, saveToken } from "@/lib/api";
 import {
   AlertCircleIcon,
   ArrowRight,
@@ -9,34 +10,47 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccess("");
 
-    const emailOrUsername = identifier.trim();
-    if (!emailOrUsername || !password) {
+    const value = identifier.trim();
+    if (!value || !password) {
       setError("Email/username dan kata sandi wajib diisi.");
       return;
     }
 
     setError("");
-    setSuccess("Data login sudah diterima.");
+    setLoading(true);
+    try {
+      const session = await login(
+        value.includes("@")
+          ? { email: value, password }
+          : { username: value, password },
+      );
+      saveToken(session.access_token);
+      setSuccess(session.message);
+      router.push("/");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="mt-8 flex w-full flex-1 flex-col"
-      noValidate
-    >
+    <form onSubmit={handleSubmit} className="mt-8 flex w-full flex-1 flex-col" noValidate>
       <label htmlFor="identifier" className="text-sm font-medium">
         Email / Username
       </label>
@@ -71,21 +85,18 @@ export default function LoginForm() {
         />
       </div>
 
-      <button
-        type="button"
-        className="mt-2 self-end text-xs font-semibold text-[#4B6B00]"
-      >
+      <button type="button" className="mt-2 self-end text-xs font-semibold text-[#4B6B00]">
         Lupa kata sandi?
       </button>
 
       <AnimatePresence mode="wait">
         {error ? (
-          <motion.p
+          <motion.div
             key="error"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mt-4 text-sm text-red-600"
+            className="mt-4"
             role="alert"
           >
             <Alert variant="destructive" className="max-w-full rounded-xl">
@@ -93,15 +104,15 @@ export default function LoginForm() {
               <AlertTitle>Gagal masuk</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
-          </motion.p>
+          </motion.div>
         ) : null}
         {success ? (
-          <motion.p
+          <motion.div
             key="success"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="mt-4 text-sm text-[#4B6B00]"
+            className="mt-4"
             role="status"
           >
             <Alert className="max-w-full">
@@ -109,17 +120,18 @@ export default function LoginForm() {
               <AlertTitle>Berhasil masuk ke Aku Tani</AlertTitle>
               <AlertDescription>{success}</AlertDescription>
             </Alert>
-          </motion.p>
+          </motion.div>
         ) : null}
       </AnimatePresence>
 
       <motion.button
         type="submit"
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700]"
+        disabled={loading}
+        whileHover={loading ? undefined : { scale: 1.02 }}
+        whileTap={loading ? undefined : { scale: 0.98 }}
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Masuk ke Aku Tani <ArrowRight size={18} />
+        {loading ? "Memproses..." : "Masuk ke Aku Tani"} <ArrowRight size={18} />
       </motion.button>
 
       <p className="mt-4 text-center text-sm text-[#4B6B00]">

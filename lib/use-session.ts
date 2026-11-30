@@ -1,0 +1,37 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ApiError, clearToken, getProfile, getToken, type User } from "@/lib/api";
+
+export function useSession() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!getToken()) {
+      return;
+    }
+
+    let alive = true;
+    setLoading(true);
+
+    getProfile()
+      .then((profile) => {
+        if (alive) setUser(profile);
+      })
+      .catch((error) => {
+        if (error instanceof ApiError && error.status === 401) {
+          clearToken();
+        }
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return { user, loading };
+}

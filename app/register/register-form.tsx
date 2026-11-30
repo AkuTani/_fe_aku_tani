@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  getErrorMessage,
+  login,
+  register as registerUser,
+  saveToken,
+} from "@/lib/api";
+
+import { useRouter } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   fetchDistricts,
@@ -120,6 +128,8 @@ function Stepper({ step }: { step: 1 | 2 }) {
 
 export default function RegisterForm() {
   const [step, setStep] = useState<1 | 2>(1);
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -214,25 +224,40 @@ export default function RegisterForm() {
     setStep(2);
   }
 
-  function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSuccess("");
+  async function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  setSuccess("");
 
-    if (!provinceId || !regencyId || !districtId || !villageId) {
-      setError(
-        "Pilih wilayah sampai kelurahan/desa untuk mendapatkan kode ADM4.",
-      );
-      return;
-    }
-
-    if (!adm4) {
-      setError("Pilih kelurahan/desa untuk mendapatkan kode ADM4.");
-      return;
-    }
-
-    setError("");
-    setSuccess(`Kode ADM4 lahan Anda: ${adm4}`);
+  if (!provinceId || !regencyId || !districtId || !villageId || !adm4) {
+    setError("Pilih wilayah sampai kelurahan/desa untuk mendapatkan kode ADM4.");
+    return;
   }
+
+  setError("");
+  setLoading(true);
+  try {
+    await registerUser({
+      username: username.trim(),
+      email: email.trim(),
+      password,
+      province_id: provinceId,
+      regency_id: regencyId,
+      district_id: districtId,
+      village_id: villageId,
+      adm4,
+      address: address.trim() || undefined,
+    });
+
+    const session = await login({ username: username.trim(), password });
+    saveToken(session.access_token);
+    setSuccess("Akun berhasil dibuat. Mengalihkan ke dashboard...");
+    router.push("/");
+  } catch (err) {
+    setError(getErrorMessage(err));
+  } finally {
+    setLoading(false);
+  }
+}
 
   function changeProvince(value: string) {
     setProvinceId(value);
