@@ -251,7 +251,7 @@ export default function RegisterForm() {
     const session = await login({ username: username.trim(), password });
     saveToken(session.access_token);
     setSuccess("Akun berhasil dibuat. Mengalihkan ke dashboard...");
-    router.push("/");
+    router.push("/home");
   } catch (err) {
     setError(getErrorMessage(err));
   } finally {

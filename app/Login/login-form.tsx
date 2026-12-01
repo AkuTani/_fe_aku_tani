@@ -19,7 +19,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +32,8 @@ export default function LoginForm() {
     }
 
     setError("");
-    setLoading(true);
+    setIsSubmitting(true);
+
     try {
       const session = await login(
         value.includes("@")
@@ -41,11 +42,11 @@ export default function LoginForm() {
       );
       saveToken(session.access_token);
       setSuccess(session.message);
-      router.push("/");
+      router.replace("/home");
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   }
 
@@ -126,12 +127,12 @@ export default function LoginForm() {
 
       <motion.button
         type="submit"
-        disabled={loading}
-        whileHover={loading ? undefined : { scale: 1.02 }}
-        whileTap={loading ? undefined : { scale: 0.98 }}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={isSubmitting}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-wait disabled:opacity-70"
       >
-        {loading ? "Memproses..." : "Masuk ke Aku Tani"} <ArrowRight size={18} />
+        {isSubmitting ? "Memproses..." : "Masuk ke Aku Tani"} <ArrowRight size={18} />
       </motion.button>
 
       <p className="mt-4 text-center text-sm text-[#4B6B00]">

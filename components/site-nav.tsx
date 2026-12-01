@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { LayoutGrid, Search, UserRound } from "lucide-react";
 
 const links = [
-  { href: "/", label: "Home", icon: LayoutGrid },
+  { href: "/home", label: "Home", icon: LayoutGrid },
   { href: "/tanaman", label: "Cari Tanaman", icon: Search },
 ];
 

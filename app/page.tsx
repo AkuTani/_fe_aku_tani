@@ -1,409 +1,714 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  Cloud,
-  CloudRain,
-  CloudSun,
-  Droplets,
-  Loader2,
-  MapPin,
-  RefreshCw,
-  Search,
-  Sparkles,
-  Sun,
-  UserRound,
-  Wind,
-} from "lucide-react";
-import {
-  getToken,
-  getWeatherNow,
-  type WeatherNow,
-} from "@/lib/api";
-import { useSession } from "@/lib/use-session";
-import { demoPlants } from "@/lib/plants";
-import { SiteNav } from "@/components/site-nav";
-import { PlantCard } from "@/components/plant-card";
+import Image from "next/image";
+import { Inter } from "next/font/google";
+import { ArrowRight, CloudSun, Search, Zap } from "lucide-react";
 
-const capitalize = (value: string) =>
-  value.charAt(0).toUpperCase() + value.slice(1);
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+});
 
-function greetingFor(hour: number) {
-  if (hour < 11) return "Selamat pagi";
-  if (hour < 15) return "Selamat siang";
-  if (hour < 19) return "Selamat sore";
-  return "Selamat malam";
+const navigation = [
+  { id: "beranda", label: "Beranda" },
+  { id: "fitur", label: "Fitur" },
+  { id: "cara-kerja", label: "Cara kerja" },
+  { id: "tanaman", label: "Tanaman" },
+  { id: "faq", label: "FAQ" },
+] as const;
+
+const highlights = [
+  {
+    number: "01",
+    title: "Kenali tanamannya",
+    description: "Kebutuhan tumbuh yang mudah dipahami",
+  },
+  {
+    number: "02",
+    title: "Pahami iklimnya",
+    description: "Pertimbangkan kondisi di sekitarmu",
+  },
+  {
+    number: "03",
+    title: "Mulai langkahmu",
+    description: "Dari memilih, hingga siap menanam",
+  },
+];
+
+const features = [
+  {
+    Icon: Search,
+    title: "Temukan tanamanmu",
+    description:
+      "Jelajahi daftar tanaman dan cari pilihan yang ingin kamu tanam. Mulai dari sayuran yang dekat dengan keseharianmu.",
+  },
+  {
+    Icon: Zap,
+    title: "Kenali kebutuhan tumbuh",
+    description:
+      "Lihat rentang suhu, kelembapan, serta kebutuhan air dan cahaya dalam satu tempat yang mudah dibaca.",
+  },
+  {
+    Icon: CloudSun,
+    title: "Cek dengan iklim sekitar",
+    description:
+      "Bandingkan kebutuhan tanaman dengan kondisi iklim untuk melihat hal yang sesuai dan yang perlu diperhatikan.",
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Buat akun",
+    description: "Daftar atau masuk untuk mulai menjelajahi fitur Aku Tani.",
+  },
+  {
+    number: "02",
+    title: "Pilih tanaman",
+    description: "Cari tanaman yang kamu sukai dan pelajari kebutuhan tumbuhnya.",
+  },
+  {
+    number: "03",
+    title: "Cek kecocokan",
+    description:
+      "Lihat perbandingan dengan iklim, lalu tentukan langkah menanammu.",
+  },
+];
+
+const plants = [
+  {
+    category: "SAYURAN DAUN",
+    name: "Kangkung",
+    description:
+      "Sayuran daun yang tumbuh baik di lingkungan hangat dengan tanah yang lembap.",
+    image: "/_kangkung.jpg",
+    alt: "Tanaman kangkung berdaun hijau",
+  },
+  {
+    category: "TANAMAN BUAH",
+    name: "Cabai",
+    description:
+      "Tanaman buah dari genus Capsicum yang cocok ditanam di area terbuka dan hangat.",
+    image: "/_cabai.jpg",
+    alt: "Tanaman cabai yang tumbuh di kebun",
+  },
+  {
+    category: "SAYURAN DAUN",
+    name: "Pakcoy",
+    description:
+      "Sayuran berdaun hijau dengan batang renyah yang menyukai tanah subur dan lembap.",
+    image: "/Pakcoy.webp",
+    alt: "Tanaman pakcoy berdaun hijau",
+  },
+];
+
+const questions = [
+  {
+    question: "Harus punya kebun yang luas?",
+    answer:
+      "Tidak harus. Kamu bisa mulai dari ruang kecil atau pot. Tetap sesuaikan pilihan tanaman dengan ruang, cahaya, dan perawatan yang tersedia.",
+  },
+  {
+    question: "Apa yang dibandingkan saat cek iklim?",
+    answer:
+      "Kamu dapat melihat perbandingan suhu dan kelembapan dengan kebutuhan tanaman. Informasi air dan cahaya menjadi pertimbangan tambahan.",
+  },
+  {
+    question: "Apakah hasil cek menjamin tanaman tumbuh?",
+    answer:
+      "Tidak. Kondisi tanah, penyiraman, cahaya, hama, dan perawatan juga berpengaruh. Gunakan hasil cek sebagai bahan pertimbangan awal.",
+  },
+  {
+    question: "Bagaimana cara mulai menggunakan Aku Tani?",
+    answer:
+      "Pilih Daftar untuk membuat akun, atau Masuk jika sudah punya akun. Setelah itu, cari tanaman dan pelajari kebutuhan tumbuhnya.",
+  },
+];
+
+const linkFocus =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#435E19] focus-visible:ring-offset-2";
+
+function NavigationLinks({
+  activeSection,
+  className = "",
+  light = false,
+}: {
+  activeSection: string;
+  className?: string;
+  light?: boolean;
+}) {
+  return (
+    <nav aria-label="Navigasi bagian" className={className}>
+      {navigation.map(({ id, label }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          aria-current={activeSection === id ? "location" : undefined}
+          className={`${linkFocus} whitespace-nowrap text-[11px] font-semibold transition-colors sm:text-sm ${
+            activeSection === id
+              ? `font-medium ${light ? "text-[#E4F0C2]" : "text-[#435E19]"}`
+              : light
+                ? "text-white/85 hover:text-white"
+                : "text-black/75 hover:text-[#435E19]"
+          }`}
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
 }
 
-function WeatherGlyph({ description }: { description: string }) {
-  const text = description.toLowerCase();
-  if (text.includes("hujan") || text.includes("petir")) {
-    return <CloudRain aria-hidden="true" className="h-6 w-6" />;
-  }
-  if (text.includes("berawan")) {
-    return <Cloud aria-hidden="true" className="h-6 w-6" />;
-  }
-  if (text.includes("cerah")) {
-    return <Sun aria-hidden="true" className="h-6 w-6" />;
-  }
-  return <CloudSun aria-hidden="true" className="h-6 w-6" />;
-}
-
-export default function Home() {
-  const router = useRouter();
-  const { user, loading: userLoading } = useSession();
-  const [ready, setReady] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
-
-  const [weather, setWeather] = useState<WeatherNow | null>(null);
-  const [weatherLoading, setWeatherLoading] = useState(false);
-  const [weatherError, setWeatherError] = useState(false);
-  const [weatherKey, setWeatherKey] = useState(0);
+export default function LandingPage() {
+  const [activeSection, setActiveSection] = useState("beranda");
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/Login");
-      return;
-    }
-    setReady(true);
-  }, [router]);
+    const handleScroll = () => setIsScrolled(window.scrollY > 24);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
-  useEffect(() => {
-    setNow(new Date());
-  }, []);
+    const sectionObserver = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const visibleSection = visibleSections[0];
+        if (visibleSection) setActiveSection(visibleSection.target.id);
+      },
+      { rootMargin: "-25% 0px -65% 0px", threshold: 0 },
+    );
 
-  useEffect(() => {
-    if (!ready) return;
-    if (!userLoading && !getToken()) {
-      router.replace("/Login");
-    }
-  }, [ready, userLoading, router]);
+    navigation.forEach(({ id }) => {
+      const section = document.getElementById(id);
+      if (section) sectionObserver.observe(section);
+    });
 
-  const adm4 = user?.adm4;
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-visible", "true");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 },
+    );
 
-  useEffect(() => {
-    if (!adm4) return;
-
-    let alive = true;
-    setWeatherLoading(true);
-    setWeatherError(false);
-
-    getWeatherNow(adm4)
-      .then((next) => {
-        if (alive) setWeather(next);
-      })
-      .catch(() => {
-        if (alive) setWeatherError(true);
-      })
-      .finally(() => {
-        if (alive) setWeatherLoading(false);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.setAttribute("data-reveal-ready", "true");
+      document.querySelectorAll("[data-reveal]").forEach((element) => {
+        revealObserver.observe(element);
       });
+    }
 
     return () => {
-      alive = false;
+      window.removeEventListener("scroll", handleScroll);
+      sectionObserver.disconnect();
+      revealObserver.disconnect();
+      document.documentElement.removeAttribute("data-reveal-ready");
     };
-  }, [adm4, weatherKey]);
-
-  if (!ready) {
-    return <PageLoader />;
-  }
-
-  const displayName = user?.username
-    ? capitalize(user.username)
-    : "Petani";
-  const greeting = now ? greetingFor(now.getHours()) : "Selamat datang";
-  const dateLabel = now
-    ? now.toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "Ringkasan hari ini";
-  const initials = user?.username
-    ? user.username.slice(0, 2).toUpperCase()
-    : undefined;
-  const recommendations = demoPlants.slice(0, 3);
+  }, []);
 
   return (
-    <main className="min-h-screen bg-[#F8F9F6] pb-16 text-[#1F2A24]">
-      <SiteNav initials={initials} />
+    <div className={`${inter.className} min-h-screen overflow-x-clip bg-white text-black`}>
+      <header className="fixed left-1/2 top-4 z-50 w-[calc(100%-2rem)] max-w-6xl -translate-x-1/2 sm:w-[calc(100%-4rem)]">
+        <nav
+          aria-label="Navigasi utama"
+          className={`flex items-center justify-between gap-3 rounded-full bg-white px-4 py-2.5 transition-all duration-300 sm:px-5 ${
+            isScrolled
+              ? "bg-white/90 shadow-md backdrop-blur-md"
+              : "shadow-sm"
+          }`}
+        >
+          <a
+            href="#beranda"
+            aria-label="Aku Tani, ke beranda"
+            className={`${linkFocus} flex h-11 shrink-0 items-center rounded-full`}
+          >
+            <Image
+              src="/_t_logo.png"
+              alt="Logo Aku Tani"
+              width={72}
+              height={44}
+              priority
+              className="h-11 w-auto object-contain"
+            />
+          </a>
 
-      <div className="mx-auto mt-8 w-[calc(100%-2rem)] max-w-6xl sm:mt-10">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="flex items-center gap-2 text-xs font-medium text-[#6B746D]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#7C9C3C]" />
-              {dateLabel}
+          <NavigationLinks
+            activeSection={activeSection}
+            className="hidden items-center gap-5 md:flex lg:gap-8"
+          />
+
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a
+              href="/Login"
+              className={`${linkFocus} inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-3 py-2 text-xs font-semibold transition-colors hover:border-[#435E19] hover:text-[#435E19] sm:px-4 sm:text-sm`}
+            >
+              Masuk
+            </a>
+            <a
+              href="/register"
+              className={`${linkFocus} inline-flex items-center justify-center rounded-full bg-black px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-black/80 sm:px-5 sm:text-sm`}
+            >
+              Daftar
+            </a>
+          </div>
+        </nav>
+      </header>
+
+      <main>
+        <section
+          id="beranda"
+          className="relative isolate min-h-[720px] scroll-mt-24 overflow-hidden bg-[#34382e] px-5 pb-12 pt-20 text-white sm:px-8 sm:pt-28"
+        >
+          <Image
+            src="/_hero_section_image.png"
+            alt="Tangan menanam bibit sayur di tanah"
+            fill
+            priority
+            sizes="100vw"
+            className="absolute inset-0 -z-20 object-cover"
+            onError={(event) => {
+              event.currentTarget.style.display = "none";
+            }}
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/50 to-black/10" />
+          <div className="absolute inset-0 -z-10 bg-black/10" />
+
+          <div className="mx-auto max-w-6xl md:hidden">
+            <NavigationLinks
+              activeSection={activeSection}
+              light
+              className="flex items-center justify-between gap-2 py-3 text-white"
+            />
+          </div>
+
+          <div className="relative mx-auto flex min-h-0 max-w-6xl flex-col justify-start pt-5 md:min-h-[592px] md:pt-4">
+            <p className="mb-5 inline-flex w-fit rounded-full bg-[#E4F0C2] px-4 py-2 text-[10px] font-semibold tracking-wide text-black">
+              TEMAN TUMBUH ANDA
             </p>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-              {greeting}, {displayName}!
+            <div className="hidden md:absolute md:right-0 md:top-4 md:inline-flex md:rounded-full md:bg-[#E4F0C2] md:px-6 md:py-2.5 md:text-xs md:font-medium md:text-[#435E19]">
+              Dari rasa ingin tahu, jadi tumbuh.
+            </div>
+
+            <h1 className="max-w-3xl text-[clamp(1.875rem,8vw,3rem)] font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              Tanaman yang tepat,
+              <br />
+              untuk iklim
+              <br />
+              <span className="text-[#E4F0C2]">di sekitarmu.</span>
             </h1>
-            <p className="mt-1.5 text-sm text-[#6B746D]">
-              Pantau cuaca lahan dan temukan tanaman yang cocok hari ini.
+            <p className="mt-6 max-w-xl text-sm leading-6 text-white/90 sm:text-base sm:leading-7">
+              Temukan tanaman, pahami kebutuhan tumbuhnya, dan cocokkan dengan
+              kondisi iklim. Langkah kecil untuk mulai menanam dengan lebih
+              terarah.
+            </p>
+
+            <div className="mt-7 grid grid-cols-2 gap-3 sm:flex sm:items-center">
+              <a
+                href="/register"
+                className={`${linkFocus} inline-flex min-h-11 min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full bg-[#E4F0C2] px-3 py-3 text-xs font-semibold text-black transition-colors hover:bg-white sm:gap-2 sm:px-6 sm:text-sm`}
+              >
+                Daftar sekarang
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </a>
+              <a
+                href="#fitur"
+                className={`${linkFocus} inline-flex min-h-11 min-w-0 items-center justify-center whitespace-nowrap rounded-full border border-white/60 bg-black/35 px-3 py-3 text-xs font-semibold text-white transition-colors hover:bg-black/60 sm:px-6 sm:text-sm`}
+              >
+                Kenali fitur
+              </a>
+            </div>
+            <p className="mt-4 text-xs font-medium text-white sm:text-sm">
+              Sudah punya akun?{" "}
+              <a
+                href="/Login"
+                className={`${linkFocus} rounded-sm font-semibold text-white underline underline-offset-2`}
+              >
+                Masuk
+              </a>{" "}
+              untuk melanjutkan.
+            </p>
+            <p className="mt-5 w-fit rounded-full bg-[#E4F0C2] px-5 py-2 text-[11px] font-medium text-[#435E19] md:hidden">
+              Dari rasa ingin tahu, jadi tumbuh.
             </p>
           </div>
 
-          <Link
-            href="/tanaman"
-            className="inline-flex items-center gap-2 rounded-full bg-[#2E4A32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#243B28]"
-          >
-            <Search aria-hidden="true" size={16} />
-            Cari tanaman
-          </Link>
-        </header>
-
-        <section
-          aria-label="Cuaca lahan dan aksi cepat"
-          className="mt-6 grid gap-4 lg:grid-cols-3 lg:gap-5"
-        >
-          <article className="relative overflow-hidden rounded-3xl border border-[#E7E8E0] bg-white p-5 shadow-[0_1px_2px_rgba(31,42,36,0.04)] sm:p-6 lg:col-span-2">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#EAF3D6]"
-            />
-
-            <div className="relative">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FDF3C7] text-[#B98900]">
-                    {weather ? (
-                      <WeatherGlyph description={weather.description} />
-                    ) : (
-                      <CloudSun aria-hidden="true" className="h-6 w-6" />
-                    )}
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="truncate text-base font-semibold">
-                      {weather
-                        ? capitalize(weather.description)
-                        : weatherLoading
-                          ? "Memuat cuaca..."
-                          : "Cuaca belum tersedia"}
-                    </h2>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-[#6B746D]">
-                      <MapPin aria-hidden="true" size={12} />
-                      <span className="truncate">
-                        {weather?.location || "Lokasi lahanmu"}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                {weather ? (
-                  <p className="shrink-0 text-4xl font-semibold tracking-tight">
-                    {Math.round(weather.temp)}
-                    <span className="align-top text-lg">°C</span>
-                  </p>
-                ) : null}
-              </div>
-
-              {weather ? (
-                <dl className="mt-5 grid grid-cols-3 divide-x divide-[#DCEAC0] rounded-2xl bg-[#EBF4D3] px-2 py-4 text-center">
-                  <Metric
-                    icon={<Droplets aria-hidden="true" className="h-4 w-4" />}
-                    label="Kelembapan"
-                    value={`${Math.round(weather.humidity)}%`}
-                  />
-                  <Metric
-                    icon={<Wind aria-hidden="true" className="h-4 w-4" />}
-                    label="Angin"
-                    value={`${Math.round(weather.wind)} km/j`}
-                  />
-                  <Metric
-                    icon={<MapPin aria-hidden="true" className="h-4 w-4" />}
-                    label="Sumber"
-                    value="BMKG"
-                  />
-                </dl>
-              ) : weatherError ? (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F7F7F2] px-4 py-4">
-                  <p className="text-sm text-[#6B746D]">
-                    Data cuaca gagal dimuat. Periksa koneksi lalu coba lagi.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setWeatherKey((key) => key + 1)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-[#2E4A32] ring-1 ring-[#E7E8E0] transition hover:bg-[#F3F6EC]"
-                  >
-                    <RefreshCw aria-hidden="true" size={13} />
-                    Coba lagi
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-5 grid grid-cols-3 gap-3">
-                  {[0, 1, 2].map((item) => (
-                    <div
-                      key={item}
-                      className="h-[76px] animate-pulse rounded-2xl bg-[#F1F4EA]"
-                    />
-                  ))}
-                </div>
-              )}
-
-              {weather ? (
-                <p className="mt-3 text-[11px] text-[#8A928B]">
-                  Prakiraan terdekat dari BMKG untuk wilayah{" "}
-                  {weather.location || "lahanmu"}.
-                </p>
-              ) : null}
+          <aside className="mx-auto mt-4 max-w-6xl rounded-md bg-black/60 text-white md:absolute md:bottom-12 md:left-1/2 md:mt-0 md:w-[calc(100%-4rem)] md:-translate-x-1/2 md:bg-transparent md:p-0">
+            <div className="rounded-md bg-black/60 p-5 backdrop-blur-sm md:ml-auto md:max-w-sm">
+              <h2 className="text-base font-bold">Tumbuh dimulai dari tahu.</h2>
+              <p className="mt-2 text-sm font-medium leading-6 text-white/85">
+                Kenali suhu, air, dan cahaya yang dibutuhkan tanamanmu.
+              </p>
             </div>
-          </article>
-
-          <aside className="rounded-3xl bg-[#2E4A32] p-5 text-white sm:p-6">
-            <h2 className="text-sm font-semibold">Aksi cepat</h2>
-            <div className="mt-4 space-y-2">
-              <QuickAction
-                href="/tanaman"
-                icon={<Search aria-hidden="true" size={17} />}
-                label="Cari tanaman"
-                hint="Lihat kebutuhan tumbuh"
-              />
-              <QuickAction
-                href="/profil"
-                icon={<UserRound aria-hidden="true" size={17} />}
-                label="Profil lahan"
-                hint="Periksa data lokasi kamu"
-              />
-              <div className="flex items-center gap-3 rounded-2xl bg-white/5 px-4 py-3 opacity-70">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10">
-                  <Sparkles aria-hidden="true" size={17} />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">Chat dengan AI</p>
-                  <p className="text-[11px] text-white/60">Segera hadir</p>
-                </div>
-              </div>
-            </div>
-            <p className="mt-5 text-[11px] leading-relaxed text-white/50">
-              Profil tanaman otomatis dan analisis kesesuaian lahan akan aktif
-              setelah integrasi AI selesai.
-            </p>
           </aside>
         </section>
 
-        <section className="mt-10" aria-labelledby="rekomendasi-heading">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 id="rekomendasi-heading" className="text-lg font-semibold">
-                Rekomendasi tanaman
-              </h2>
-              <p className="mt-0.5 text-sm text-[#6B746D]">
-                Pilihan populer yang cocok untuk iklim tropis.
-              </p>
-            </div>
-            <Link
-              href="/tanaman"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B6B00] hover:underline"
-            >
-              Lihat semua
-              <ArrowRight aria-hidden="true" size={15} />
-            </Link>
-          </div>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-            {recommendations.map((plant) => (
-              <PlantCard key={plant.slug} plant={plant} />
+        <section
+          aria-label="Langkah awal bersama Aku Tani"
+          className="bg-[#E4F0C2] px-5 py-7 sm:px-8"
+        >
+          <ol className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-8">
+            {highlights.map((item) => (
+              <li key={item.number} className="flex gap-5">
+                <span className="pt-0.5 text-sm font-bold text-[#435E19] sm:text-base">
+                  {item.number}
+                </span>
+                <div>
+                  <h2 className="text-base font-semibold sm:text-lg">{item.title}</h2>
+                  <p className="mt-1 text-xs text-black/75 sm:text-sm">{item.description}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
-        <section className="mt-10 overflow-hidden rounded-3xl bg-[linear-gradient(120deg,#7A9632_0%,#4F6B1C_100%)] p-6 text-white sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <div className="max-w-xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-medium text-white">
-                <Sparkles aria-hidden="true" size={12} />
-                Segera hadir · Profil tanaman AI
-              </span>
-              <h2 className="mt-4 text-xl font-bold tracking-tight sm:text-2xl">
-                Tidak menemukan tanamanmu?
+        <section
+          id="fitur"
+          className="scroll-mt-24 bg-[#F5F5F3] px-5 py-12 sm:px-8 sm:py-20"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div data-reveal className="max-w-3xl">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#435E19]">
+                LEBIH KENAL, LEBIH SIAP
+              </p>
+              <h2 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+                Bekal sederhana sebelum mulai menanam.
               </h2>
-              <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-[#EAF3D6]">
-                Nanti kamu bisa menambahkan tanaman apa pun. AI akan menyusun
-                profilnya dan menilai kesesuaiannya dengan lokasi lahammu.
+              <p className="mt-5 max-w-xl text-sm leading-6 text-black/70 sm:text-base sm:leading-7">
+                Aku Tani membantumu memahami pilihan tanaman, bukan sekadar
+                menebak mana yang bisa tumbuh.
               </p>
             </div>
-            <Link
-              href="/tanaman"
-              className="inline-flex items-center gap-2 rounded-full bg-[#FDE047] px-5 py-3 text-sm font-semibold text-[#1F2A24] transition hover:bg-[#FCD34D]"
-            >
-              Jelajahi tanaman
-              <ArrowRight aria-hidden="true" size={16} />
-            </Link>
+
+            <div className="mt-12 grid grid-cols-1 gap-8 sm:mt-14 sm:grid-cols-3 sm:gap-7">
+              {features.map(({ Icon, title, description }) => (
+                <article
+                  key={title}
+                  data-reveal
+                  className="grid grid-cols-[20px_minmax(0,1fr)] items-start gap-x-4 border-t border-black/70 pt-5 sm:block"
+                >
+                  <Icon
+                    aria-hidden="true"
+                    className="h-5 w-5 stroke-[1.5] text-black/80"
+                  />
+                  <h3 className="col-start-2 text-xl font-bold tracking-tight sm:mt-5">
+                    {title}
+                  </h3>
+                  <p className="col-start-2 mt-2 text-sm font-medium leading-5 text-black/70 sm:mt-3 sm:leading-6">
+                    {description}
+                  </p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
-        <p className="mt-8 text-center text-[11px] text-[#9AA29B]">
-          Data cuaca bersumber dari BMKG. Data tanaman pada pratinjau ini masih
-          berupa kurasi manual.
-        </p>
-      </div>
-    </main>
-  );
-}
+        <section
+          id="tanaman"
+          className="scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
+            <div data-reveal className="lg:col-span-5">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#435E19]">
+                MULAI DARI SATU TANAMAN
+              </p>
+              <h2 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-4xl">
+                Kenalan dengan
+                <br className="hidden md:block" />
+                penghuni kebunmu.
+              </h2>
+              <p className="mt-5 max-w-lg text-sm leading-6 text-black/70">
+                Kangkung, cabai, atau pakcoy—temukan pilihanmu dan pelajari apa
+                yang dibutuhkannya untuk tumbuh.
+              </p>
+              <blockquote className="mt-6 border-l border-[#435E19]/40 pl-4">
+                <p className="text-sm font-semibold">
+                  Belum tahu harus mulai dari mana?
+                </p>
+                <p className="mt-2 text-sm leading-6 text-black/70">
+                  Kenali kebutuhan tanaman terlebih dahulu, lalu pertimbangkan
+                  kondisi tempatmu menanam.
+                </p>
+              </blockquote>
+              <a
+                href="/register"
+                className={`${linkFocus} mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80`}
+              >
+                Daftar dan jelajahi
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </a>
+            </div>
 
-function Metric({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex flex-col items-center gap-1 px-1">
-      <span className="text-[#7C9C3C]">{icon}</span>
-      <dt className="text-[11px] text-[#6A842C]">{label}</dt>
-      <dd className="text-sm font-semibold leading-5">{value}</dd>
+            <div data-reveal className="lg:col-span-7">
+              <ul>
+                {plants.map((plant) => (
+                  <li
+                    key={plant.name}
+                    className="group border-b border-black/20 py-4 first:pt-0"
+                  >
+                    <a
+                      href="#"
+                      aria-label={`Pelajari tanaman ${plant.name}`}
+                      className={`${linkFocus} grid grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-sm py-1 sm:grid-cols-[110px_minmax(0,1fr)_auto] sm:gap-x-5`}
+                    >
+                      <span className="relative col-start-1 row-span-1 block h-[80px] overflow-hidden rounded-lg bg-[#E8E8E4] sm:row-span-2 sm:h-[105px]">
+                        <Image
+                          src={plant.image}
+                          alt={plant.alt}
+                          fill
+                          sizes="(max-width: 640px) 84px, 110px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      </span>
+                      <div className="min-w-0 self-start">
+                        <p className="text-[10px] font-bold uppercase tracking-wide text-[#435E19]">
+                          {plant.category}
+                        </p>
+                        <h3 className="mt-1 text-xl font-semibold tracking-tight">
+                          {plant.name}
+                        </h3>
+                      </div>
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="col-start-3 row-start-1 h-4 w-4 self-start text-[#435E19] transition-transform duration-300 group-hover:translate-x-1"
+                      />
+                      <p className="col-span-3 col-start-1 row-start-2 text-xs leading-5 text-black/70 sm:col-span-1 sm:col-start-2 sm:row-start-2">
+                        {plant.description}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[11px] text-black/60">
+                Contoh tanaman dalam katalog Aku Tani.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="cara-kerja"
+          className="scroll-mt-24 bg-black px-5 py-16 text-white sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto max-w-6xl">
+            <div data-reveal>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#E4F0C2]">
+                DARI INGIN MENANAM, JADI PAHAM
+              </p>
+              <h2 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+                Tiga langkah untuk memulai.
+              </h2>
+              <p className="mt-5 text-base leading-6 text-white/70 sm:text-sm">
+                Tidak perlu tahu semuanya dari awal. Mulai dari satu tanaman
+                dulu.
+              </p>
+            </div>
+
+            <ol className="mt-12 grid grid-cols-1 gap-8 sm:mt-14 sm:grid-cols-3 sm:gap-7">
+              {steps.map((step) => (
+                <li
+                  key={step.number}
+                  data-reveal
+                  className="flex items-start gap-4 border-t border-white/50 pt-5 sm:block"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E4F0C2] text-base font-semibold text-black">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h3 className="text-xl font-bold sm:mt-5 sm:text-lg sm:font-semibold">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-base leading-6 text-white/70 sm:mt-3 sm:text-sm">
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section
+          id="faq"
+          className="scroll-mt-24 bg-white px-5 py-16 sm:px-8 sm:py-24"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+            <div data-reveal className="lg:col-span-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[#435E19]">
+                PERTANYAAN UMUM
+              </p>
+              <h2 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
+                Masih penasaran?
+              </h2>
+            </div>
+            <div data-reveal className="lg:col-span-8">
+              {questions.map(({ question, answer }) => (
+                <article
+                  key={question}
+                  className="border-b border-black/30 py-5 first:pt-0"
+                >
+                  <h3 className="text-base font-bold sm:text-lg">
+                    {question}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-black/70">
+                    {answer}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#E4F0C2] px-5 py-16 text-center sm:px-8 sm:py-24">
+          <div data-reveal className="mx-auto max-w-4xl">
+            <h2 className="text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
+              Siap memulai
+              <br />
+              cerita tumbuhmu?
+            </h2>
+            <p className="mt-5 text-sm text-black/75 sm:text-base">
+              Mulai dari satu pilihan tanaman bersama Aku Tani.
+            </p>
+            <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+              <a
+                href="/register"
+                className={`${linkFocus} inline-flex min-h-11 items-center justify-center rounded-full bg-black px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-black/80 sm:w-auto`}
+              >
+                Daftar sekarang
+              </a>
+              <a
+                href="/Login"
+                className={`${linkFocus} inline-flex min-h-11 items-center justify-center rounded-full border border-[#435E19]/35 px-6 py-3 text-sm font-medium transition-colors hover:bg-white/40 sm:w-auto`}
+              >
+                Sudah punya akun? Masuk
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-white px-5 pb-5 pt-12 sm:px-8 sm:pt-14">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid grid-cols-2 gap-10 pb-10 sm:grid-cols-3 lg:grid-cols-[1.4fr_1fr_1fr]">
+            <div className="col-span-2 flex items-center gap-6 sm:col-span-1 sm:block">
+              <a
+                href="#beranda"
+                aria-label="Aku Tani, ke beranda"
+                className={`${linkFocus} inline-flex rounded-sm`}
+              >
+                <Image
+                  src="/_t_logo.png"
+                  alt="Logo Aku Tani"
+                  width={92}
+                  height={56}
+                  className="h-14 w-auto object-contain"
+                />
+              </a>
+              <p className="mt-0 max-w-[14rem] text-sm font-medium leading-5 text-black/70 sm:mt-4 sm:max-w-xs sm:leading-6">
+                Kenali tanaman. Pahami iklim.
+                <br />
+                Mulai menanam.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-extrabold">Jelajahi</h2>
+              <ul className="mt-3 space-y-2 text-xs text-black/70">
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="#fitur">
+                    Fitur Aku Tani
+                  </a>
+                </li>
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="#cara-kerja">
+                    Cara kerja
+                  </a>
+                </li>
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="#tanaman">
+                    Pilihan tanaman
+                  </a>
+                </li>
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="#faq">
+                    Pertanyaan umum
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h2 className="text-xs font-extrabold">Mulai bersama kami</h2>
+              <ul className="mt-3 space-y-2 text-xs text-black/70">
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="/register">
+                    Daftar akun
+                  </a>
+                </li>
+                <li>
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="/Login">
+                    Masuk
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-black/20 pt-4 text-[11px] text-black/65 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 Aku Tani</p>
+            <p>Teman untuk langkah pertama menanammu.</p>
+          </div>
+        </div>
+      </footer>
+
+      <style jsx global>{`
+        html {
+          scroll-behavior: smooth;
+        }
+
+        html[data-reveal-ready="true"] [data-reveal]:not([data-visible="true"]) {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+
+        [data-reveal] {
+          transition:
+            opacity 650ms ease,
+            transform 650ms ease;
+        }
+
+        [data-reveal][data-visible="true"] {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          html {
+            scroll-behavior: auto;
+          }
+
+          [data-reveal] {
+            opacity: 1 !important;
+            transform: none !important;
+            transition: none !important;
+          }
+
+          *,
+          *::before,
+          *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
     </div>
-  );
-}
-
-function QuickAction({
-  href,
-  icon,
-  label,
-  hint,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  label: string;
-  hint: string;
-}) {
-  return (
-    <Link
-      href={href}
-      className="group flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 transition hover:bg-white/15"
-    >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#EAF3D6]">
-        {icon}
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">{label}</p>
-        <p className="truncate text-[11px] text-white/60">{hint}</p>
-      </div>
-      <ArrowRight
-        aria-hidden="true"
-        size={15}
-        className="shrink-0 text-white/50 transition group-hover:translate-x-0.5 group-hover:text-white"
-      />
-    </Link>
-  );
-}
-
-function PageLoader() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F8F9F6] text-[#1F2A24]">
-      <div className="flex flex-col items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E7F2D4] text-[#4B6B00]">
-          <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" />
-        </span>
-        <p className="text-sm text-[#6B746D]">Menyiapkan halaman...</p>
-      </div>
-    </main>
   );
 }
