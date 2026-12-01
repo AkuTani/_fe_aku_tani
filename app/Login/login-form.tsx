@@ -9,15 +9,18 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LoginForm() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccess("");
 
@@ -28,7 +31,36 @@ export default function LoginForm() {
     }
 
     setError("");
-    setSuccess("Data login sudah diterima.");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "login",
+          identifier: emailOrUsername,
+          password,
+        }),
+      });
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setError(result.error ?? "Gagal masuk. Periksa kembali data Anda.");
+        return;
+      }
+
+      setSuccess("Berhasil masuk. Mengarahkan ke dashboard...");
+      router.replace("/home");
+    } catch (error) {
+      if (error instanceof TypeError) {
+        setError("Layanan autentikasi demo tidak dapat dijangkau. Coba lagi.");
+        return;
+      }
+      throw error;
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -115,11 +147,12 @@ export default function LoginForm() {
 
       <motion.button
         type="submit"
+        disabled={isSubmitting}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
-        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700]"
+        className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-wait disabled:opacity-70"
       >
-        Masuk ke Aku Tani <ArrowRight size={18} />
+        {isSubmitting ? "Memproses..." : "Masuk ke Aku Tani"} <ArrowRight size={18} />
       </motion.button>
 
       <p className="mt-4 text-center text-sm text-[#4B6B00]">
