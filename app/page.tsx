@@ -245,7 +245,7 @@ export default function LandingPage() {
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <a
-              href="/Login"
+              href="/login"
               className={`${linkFocus} inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-3 py-2 text-xs font-semibold transition-colors hover:border-[#435E19] hover:text-[#435E19] sm:px-4 sm:text-sm`}
             >
               Masuk
@@ -326,7 +326,7 @@ export default function LandingPage() {
             <p className="mt-4 text-xs font-medium text-white sm:text-sm">
               Sudah punya akun?{" "}
               <a
-                href="/Login"
+                href="/login"
                 className={`${linkFocus} rounded-sm font-semibold text-white underline underline-offset-2`}
               >
                 Masuk
@@ -585,7 +585,7 @@ export default function LandingPage() {
                 Daftar sekarang
               </a>
               <a
-                href="/Login"
+                href="/login"
                 className={`${linkFocus} inline-flex min-h-11 items-center justify-center rounded-full border border-[#435E19]/35 px-6 py-3 text-sm font-medium transition-colors hover:bg-white/40 sm:w-auto`}
               >
                 Sudah punya akun? Masuk
@@ -654,7 +654,7 @@ export default function LandingPage() {
                   </a>
                 </li>
                 <li>
-                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="/Login">
+                  <a className={`${linkFocus} rounded-sm hover:text-black`} href="/login">
                     Masuk
                   </a>
                 </li>

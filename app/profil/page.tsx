@@ -47,7 +47,7 @@ export default function ProfilPage() {
 
   function handleLogout() {
     clearToken();
-    router.replace("/Login");
+    router.replace("/login");
     router.refresh();
   }
 
@@ -95,7 +95,7 @@ export default function ProfilPage() {
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
               <Link
-                href="/Login"
+                href="/login"
                 className="rounded-full bg-[#2E4A32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#243B28]"
               >
                 Masuk

@@ -412,7 +412,7 @@ export default function RegisterForm() {
 
           <p className="mt-4 text-center text-sm text-[#4B6B00]">
             Sudah punya akun AkuTani?{" "}
-            <Link href="/Login" className="font-bold">
+            <Link href="/login" className="font-bold">
               Masuk Sekarang
             </Link>
           </p>

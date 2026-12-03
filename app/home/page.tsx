@@ -71,7 +71,7 @@ export default function Home() {
 
   useEffect(() => {
     if (!getToken()) {
-      router.replace("/Login");
+      router.replace("/login");
       return;
     }
     setReady(true);
@@ -84,7 +84,7 @@ export default function Home() {
   useEffect(() => {
     if (!ready) return;
     if (!userLoading && !getToken()) {
-      router.replace("/Login");
+      router.replace("/login");
     }
   }, [ready, userLoading, router]);
 
