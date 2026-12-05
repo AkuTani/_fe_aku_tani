@@ -43,7 +43,7 @@ export function Hero() {
             <ArrowRight size={15} />
           </Link>
           <Link
-            href="#alur-pengguna"
+            href="/arsitektur"
             className="inline-flex items-center gap-2 rounded-full border border-[#D8D8D2] bg-white px-6 py-3 text-[12px] font-semibold text-[#1A1A1A] transition hover:border-[#B9C9A6] hover:text-[#3F7D26]"
           >
             Lihat alur kerja

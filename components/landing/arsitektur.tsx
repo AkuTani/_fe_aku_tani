@@ -125,13 +125,13 @@ export function Arsitektur() {
   return (
     <section
       id="cara-kerja"
-      className="scroll-mt-20 bg-[#0A0A0A] px-5 py-24 text-white sm:px-8 sm:py-32"
+      className="scroll-mt-20 bg-white px-5 py-24 text-[#1A1A1A] sm:px-8 sm:py-32"
     >
       <div className="mx-auto w-full max-w-[1120px]">
         <div className="text-center">
           <p
             data-motion="reveal"
-            className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#8BD267]"
+            className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#3F7D26]"
           >
             Arsitektur &amp; Alur Kerja Teknis
           </p>
@@ -143,7 +143,7 @@ export function Arsitektur() {
           </h2>
           <p
             data-motion="reveal"
-            className="mx-auto mt-4 max-w-[600px] text-[12px] leading-relaxed text-white/45"
+            className="mx-auto mt-4 max-w-[600px] text-[12px] leading-relaxed text-gray-500"
           >
             Dari registrasi wilayah, autentikasi JWT, prakiraan BMKG, hingga
             mesin kesesuaian tanaman dan profil AI.
@@ -158,18 +158,18 @@ export function Arsitektur() {
               <div
                 key={step.title}
                 data-motion="reveal"
-                className="rounded-xl border border-white/10 bg-[#121212] p-5 sm:p-6"
+                className="rounded-xl border border-[#E7E8E0] bg-[#FAFAF8] p-5 sm:p-6"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] font-semibold text-white/70">
+                  <p className="text-[11px] font-semibold text-[#1A1A1A]/75">
                     {step.number} {step.title}
                   </p>
-                  <Icon size={15} className="shrink-0 text-[#8BD267]" />
+                  <Icon size={15} className="shrink-0 text-[#4B6B00]" />
                 </div>
-                <p className="mt-3 text-[11px] leading-relaxed text-white/45">
+                <p className="mt-3 text-[11px] leading-relaxed text-gray-500">
                   {step.description}
                 </p>
-                <div className="mt-5 overflow-hidden rounded-lg border border-white/10 bg-[#0A0A0A] px-3 py-2 font-mono text-[10px] text-[#8BD267]">
+                <div className="mt-5 overflow-hidden rounded-lg border border-[#E7E8E0] bg-white px-3 py-2 font-mono text-[10px] text-[#3F7D26]">
                   <span className="block truncate">{step.code}</span>
                 </div>
               </div>
@@ -180,44 +180,46 @@ export function Arsitektur() {
         <div data-motion="reveal" className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#8BD267]">
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#3F7D26]">
                 API Utama
               </p>
               <h3 className="mt-2 text-[18px] font-semibold">
                 Endpoint backend yang tersedia
               </h3>
             </div>
-            <span className="font-mono text-[10px] text-white/30">
+            <span className="font-mono text-[10px] text-gray-400">
               Swagger · /api/docs
             </span>
           </div>
 
-          <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-[#0E0E0E]">
+          <div className="mt-5 overflow-hidden rounded-xl border border-[#E7E8E0] bg-white">
             {endpoints.map((endpoint, index) => (
               <div
                 key={endpoint.path}
                 className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 ${
-                  index > 0 ? "border-t border-white/5" : ""
+                  index > 0 ? "border-t border-[#F0F0EB]" : ""
                 }`}
               >
                 <span
                   className={`w-12 shrink-0 font-mono text-[10px] font-semibold ${
-                    endpoint.method === "GET" ? "text-[#8BD267]" : "text-[#E2A45C]"
+                    endpoint.method === "GET"
+                      ? "text-[#3F7D26]"
+                      : "text-[#B7791F]"
                   }`}
                 >
                   {endpoint.method}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-white/80">
+                <span className="min-w-0 flex-1 truncate font-mono text-[11.5px] text-[#1A1A1A]/80">
                   {endpoint.path}
                 </span>
-                <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide text-white/35">
+                <span className="rounded-full border border-[#E7E8E0] px-2 py-0.5 font-mono text-[9px] uppercase tracking-wide text-gray-400">
                   {endpoint.auth}
                 </span>
               </div>
             ))}
           </div>
 
-          <p className="mt-4 text-[10px] leading-relaxed text-white/30">
+          <p className="mt-4 text-[10px] leading-relaxed text-gray-400">
             Prakiraan dibatasi maksimal 3 hari, belum ada cache BMKG, dan
             endpoint AI belum memiliki rate limit.
           </p>
@@ -225,7 +227,7 @@ export function Arsitektur() {
 
         <div id="teknologi" className="mt-20 scroll-mt-24">
           <div data-motion="reveal" className="text-center">
-            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#8BD267]">
+            <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#3F7D26]">
               Teknologi yang Digunakan
             </p>
           </div>
@@ -237,13 +239,13 @@ export function Arsitektur() {
                 <div
                   key={tech.title}
                   data-motion="reveal"
-                  className="rounded-xl border border-white/10 bg-[#111111] p-5"
+                  className="rounded-xl border border-[#E7E8E0] bg-[#FAFAF8] p-5"
                 >
-                  <Icon size={15} className="text-[#8BD267]" />
+                  <Icon size={15} className="text-[#4B6B00]" />
                   <p className="mt-4 text-[11.5px] font-semibold">
                     {tech.title}
                   </p>
-                  <p className="mt-1.5 text-[10.5px] leading-relaxed text-white/40">
+                  <p className="mt-1.5 text-[10.5px] leading-relaxed text-gray-500">
                     {tech.description}
                   </p>
                 </div>

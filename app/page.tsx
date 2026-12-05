@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AlurPenggunaan } from "@/components/landing/alur-penggunaan";
-import { Arsitektur } from "@/components/landing/arsitektur";
 import { Banner } from "@/components/landing/banner";
 import { Faqs } from "@/components/landing/faqs";
 import { Hero } from "@/components/landing/hero";
@@ -23,7 +22,6 @@ export default function HomePage() {
         <Hero />
         <TentangAkutani />
         <AlurPenggunaan />
-        <Arsitektur />
         <Faqs />
         <Banner />
       </main>

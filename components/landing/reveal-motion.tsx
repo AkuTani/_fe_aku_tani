@@ -1,0 +1,83 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger);
+}
+
+export function RevealMotion({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      const header = container.current?.querySelector(
+        "[data-motion='header']",
+      );
+      if (header) {
+        gsap.set(header, { opacity: 1, y: 0 });
+      }
+    }, 4000);
+
+    return () => window.clearTimeout(timeout);
+  }, []);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      try {
+        const header = container.current?.querySelector(
+          "[data-motion='header']",
+        );
+
+        if (header) {
+          gsap.fromTo(
+            header,
+            { opacity: 0, y: -12 },
+            { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" },
+          );
+        }
+
+        ScrollTrigger.batch("[data-motion='reveal']", {
+          start: "top 88%",
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              opacity: 1,
+              y: 0,
+              duration: 0.65,
+              stagger: 0.07,
+              ease: "power3.out",
+              overwrite: true,
+            }),
+        });
+
+        ScrollTrigger.refresh();
+      } catch {
+        gsap.set("[data-motion]", { opacity: 1, y: 0 });
+      }
+    },
+    { scope: container },
+  );
+
+  return (
+    <div ref={container} className={className}>
+      <noscript>
+        <style>{`[data-motion]{opacity:1 !important;transform:none !important;}`}</style>
+      </noscript>
+      {children}
+    </div>
+  );
+}
