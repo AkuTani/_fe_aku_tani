@@ -158,39 +158,87 @@ export default function RegisterForm() {
   }, []);
 
   useEffect(() => {
-    if (!provinceId) {
-      setRegencies([]);
-      return;
+    let alive = true;
+
+    async function loadRegencies() {
+      if (!provinceId) {
+        setRegencies([]);
+        return;
+      }
+
+      setLoadingRegencies(true);
+
+      try {
+        const list = await fetchRegencies(provinceId);
+        if (alive) setRegencies(list);
+      } catch {
+        if (alive) setError("Gagal memuat kabupaten/kota.");
+      } finally {
+        if (alive) setLoadingRegencies(false);
+      }
     }
-    setLoadingRegencies(true);
-    fetchRegencies(provinceId)
-      .then(setRegencies)
-      .catch(() => setError("Gagal memuat kabupaten/kota."))
-      .finally(() => setLoadingRegencies(false));
+
+    void loadRegencies();
+
+    return () => {
+      alive = false;
+    };
   }, [provinceId]);
 
   useEffect(() => {
-    if (!regencyId) {
-      setDistricts([]);
-      return;
+    let alive = true;
+
+    async function loadDistricts() {
+      if (!regencyId) {
+        setDistricts([]);
+        return;
+      }
+
+      setLoadingDistricts(true);
+
+      try {
+        const list = await fetchDistricts(regencyId);
+        if (alive) setDistricts(list);
+      } catch {
+        if (alive) setError("Gagal memuat kecamatan.");
+      } finally {
+        if (alive) setLoadingDistricts(false);
+      }
     }
-    setLoadingDistricts(true);
-    fetchDistricts(regencyId)
-      .then(setDistricts)
-      .catch(() => setError("Gagal memuat kecamatan."))
-      .finally(() => setLoadingDistricts(false));
+
+    void loadDistricts();
+
+    return () => {
+      alive = false;
+    };
   }, [regencyId]);
 
   useEffect(() => {
-    if (!districtId) {
-      setVillages([]);
-      return;
+    let alive = true;
+
+    async function loadVillages() {
+      if (!districtId) {
+        setVillages([]);
+        return;
+      }
+
+      setLoadingVillages(true);
+
+      try {
+        const list = await fetchVillages(districtId);
+        if (alive) setVillages(list);
+      } catch {
+        if (alive) setError("Gagal memuat kelurahan/desa.");
+      } finally {
+        if (alive) setLoadingVillages(false);
+      }
     }
-    setLoadingVillages(true);
-    fetchVillages(districtId)
-      .then(setVillages)
-      .catch(() => setError("Gagal memuat kelurahan/desa."))
-      .finally(() => setLoadingVillages(false));
+
+    void loadVillages();
+
+    return () => {
+      alive = false;
+    };
   }, [districtId]);
 
   function handleAccountSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -515,12 +563,13 @@ export default function RegisterForm() {
 
           <motion.button
             type="submit"
-            disabled={!adm4}
-            whileHover={adm4 ? { scale: 1.02 } : undefined}
-            whileTap={adm4 ? { scale: 0.98 } : undefined}
+            disabled={!adm4 || loading}
+            whileHover={adm4 && !loading ? { scale: 1.02 } : undefined}
+            whileTap={adm4 && !loading ? { scale: 0.98 } : undefined}
             className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Simpan & Masuk ke Dashboard <ArrowRight size={18} />
+            {loading ? "Memproses..." : "Simpan & Masuk ke Dashboard"}{" "}
+            <ArrowRight size={18} />
           </motion.button>
 
           <button

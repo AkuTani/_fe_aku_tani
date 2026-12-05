@@ -13,20 +13,23 @@ export function useSession() {
     }
 
     let alive = true;
-    setLoading(true);
 
-    getProfile()
-      .then((profile) => {
+    async function load() {
+      setLoading(true);
+
+      try {
+        const profile = await getProfile();
         if (alive) setUser(profile);
-      })
-      .catch((error) => {
+      } catch (error) {
         if (error instanceof ApiError && error.status === 401) {
           clearToken();
         }
-      })
-      .finally(() => {
+      } finally {
         if (alive) setLoading(false);
-      });
+      }
+    }
+
+    void load();
 
     return () => {
       alive = false;

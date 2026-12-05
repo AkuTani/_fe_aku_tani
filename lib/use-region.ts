@@ -32,15 +32,16 @@ export function useRegionName(user: User | null) {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!user) {
-      setRegion(null);
-      return;
-    }
-
     let alive = true;
-    setLoading(true);
 
-    (async () => {
+    async function resolveRegion() {
+      if (!user) {
+        setRegion(null);
+        return;
+      }
+
+      setLoading(true);
+
       try {
         const provinces = await load("provinces", fetchProvinces);
         const province =
@@ -70,7 +71,9 @@ export function useRegionName(user: User | null) {
       } finally {
         if (alive) setLoading(false);
       }
-    })();
+    }
+
+    void resolveRegion();
 
     return () => {
       alive = false;

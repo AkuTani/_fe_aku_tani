@@ -70,15 +70,37 @@ export default function Home() {
   const [weatherKey, setWeatherKey] = useState(0);
 
   useEffect(() => {
-    if (!getToken()) {
-      router.replace("/login");
-      return;
+    let alive = true;
+
+    async function checkToken() {
+      if (!getToken()) {
+        router.replace("/login");
+        return;
+      }
+
+      if (alive) setReady(true);
     }
-    setReady(true);
+
+    void checkToken();
+
+    return () => {
+      alive = false;
+    };
   }, [router]);
 
   useEffect(() => {
-    setNow(new Date());
+    let alive = true;
+
+    async function readClock() {
+      const value = new Date();
+      if (alive) setNow(value);
+    }
+
+    void readClock();
+
+    return () => {
+      alive = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -93,20 +115,24 @@ export default function Home() {
   useEffect(() => {
     if (!adm4) return;
 
+    const targetAdm4 = adm4;
     let alive = true;
-    setWeatherLoading(true);
-    setWeatherError(false);
 
-    getWeatherNow(adm4)
-      .then((next) => {
+    async function loadWeather() {
+      setWeatherLoading(true);
+      setWeatherError(false);
+
+      try {
+        const next = await getWeatherNow(targetAdm4);
         if (alive) setWeather(next);
-      })
-      .catch(() => {
+      } catch {
         if (alive) setWeatherError(true);
-      })
-      .finally(() => {
+      } finally {
         if (alive) setWeatherLoading(false);
-      });
+      }
+    }
+
+    void loadWeather();
 
     return () => {
       alive = false;
