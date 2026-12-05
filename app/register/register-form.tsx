@@ -21,6 +21,7 @@ import {
 import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -119,6 +120,7 @@ function Stepper({ step }: { step: 1 | 2 }) {
 }
 
 export default function RegisterForm() {
+  const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -138,6 +140,7 @@ export default function RegisterForm() {
   const [loadingVillages, setLoadingVillages] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [adm4, setAdm4] = useState("");
   const [adm4Label, setAdm4Label] = useState("");
 
@@ -149,10 +152,8 @@ export default function RegisterForm() {
 
   useEffect(() => {
     if (!provinceId) {
-      setRegencies([]);
       return;
     }
-    setLoadingRegencies(true);
     fetchRegencies(provinceId)
       .then(setRegencies)
       .catch(() => setError("Gagal memuat kabupaten/kota."))
@@ -161,10 +162,8 @@ export default function RegisterForm() {
 
   useEffect(() => {
     if (!regencyId) {
-      setDistricts([]);
       return;
     }
-    setLoadingDistricts(true);
     fetchDistricts(regencyId)
       .then(setDistricts)
       .catch(() => setError("Gagal memuat kecamatan."))
@@ -173,10 +172,8 @@ export default function RegisterForm() {
 
   useEffect(() => {
     if (!districtId) {
-      setVillages([]);
       return;
     }
-    setLoadingVillages(true);
     fetchVillages(districtId)
       .then(setVillages)
       .catch(() => setError("Gagal memuat kelurahan/desa."))
@@ -192,6 +189,11 @@ export default function RegisterForm() {
 
     if (!trimmedUsername || !trimmedEmail || !password || !confirmPassword) {
       setError("Semua kolom wajib diisi.");
+      return;
+    }
+
+    if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
+      setError("Username harus 3-20 karakter.");
       return;
     }
 
@@ -214,7 +216,7 @@ export default function RegisterForm() {
     setStep(2);
   }
 
-  function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccess("");
 
@@ -231,7 +233,45 @@ export default function RegisterForm() {
     }
 
     setError("");
-    setSuccess(`Kode ADM4 lahan Anda: ${adm4}`);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          email: email.trim(),
+          password,
+          provinceId,
+          regencyId,
+          districtId,
+          villageId,
+          adm4,
+          address: address.trim(),
+        }),
+      });
+      const result = (await response.json()) as {
+        error?: string;
+        authenticated?: boolean;
+      };
+
+      if (!response.ok) {
+        setError(result.error ?? "Pendaftaran gagal. Periksa kembali data Anda.");
+        return;
+      }
+
+      router.replace(result.authenticated ? "/home" : "/login");
+      router.refresh();
+    } catch (error) {
+      if (error instanceof TypeError) {
+        setError("Layanan autentikasi tidak dapat dijangkau. Coba lagi.");
+        return;
+      }
+      throw error;
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function changeProvince(value: string) {
@@ -239,6 +279,12 @@ export default function RegisterForm() {
     setRegencyId("");
     setDistrictId("");
     setVillageId("");
+    setRegencies([]);
+    setDistricts([]);
+    setVillages([]);
+    setLoadingRegencies(Boolean(value));
+    setLoadingDistricts(false);
+    setLoadingVillages(false);
     setAdm4("");
     setAdm4Label("");
   }
@@ -247,6 +293,10 @@ export default function RegisterForm() {
     setRegencyId(value);
     setDistrictId("");
     setVillageId("");
+    setDistricts([]);
+    setVillages([]);
+    setLoadingDistricts(Boolean(value));
+    setLoadingVillages(false);
     setAdm4("");
     setAdm4Label("");
   }
@@ -254,6 +304,8 @@ export default function RegisterForm() {
   function changeDistrict(value: string) {
     setDistrictId(value);
     setVillageId("");
+    setVillages([]);
+    setLoadingVillages(Boolean(value));
     setAdm4("");
     setAdm4Label("");
   }
@@ -490,12 +542,13 @@ export default function RegisterForm() {
 
           <motion.button
             type="submit"
-            disabled={!adm4}
-            whileHover={adm4 ? { scale: 1.02 } : undefined}
-            whileTap={adm4 ? { scale: 0.98 } : undefined}
+            disabled={!adm4 || isSubmitting}
+            whileHover={adm4 && !isSubmitting ? { scale: 1.02 } : undefined}
+            whileTap={adm4 && !isSubmitting ? { scale: 0.98 } : undefined}
             className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Simpan & Masuk ke Dashboard <ArrowRight size={18} />
+            {isSubmitting ? "Memproses..." : "Simpan & Masuk ke Dashboard"}{" "}
+            <ArrowRight size={18} />
           </motion.button>
 
           <button

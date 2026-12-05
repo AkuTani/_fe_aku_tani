@@ -34,11 +34,10 @@ export default function LoginForm() {
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("/api/auth/demo", {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "login",
           identifier: emailOrUsername,
           password,
         }),
@@ -52,9 +51,10 @@ export default function LoginForm() {
 
       setSuccess("Berhasil masuk. Mengarahkan ke dashboard...");
       router.replace("/home");
+      router.refresh();
     } catch (error) {
       if (error instanceof TypeError) {
-        setError("Layanan autentikasi demo tidak dapat dijangkau. Coba lagi.");
+        setError("Layanan autentikasi tidak dapat dijangkau. Coba lagi.");
         return;
       }
       throw error;
