@@ -7,6 +7,7 @@ import { LandingMotion } from "@/components/landing/landing-motion";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { TentangAkutani } from "@/components/landing/tentang-akutani";
+import AnatomyPage from "@/components/landing/anatomy";
 
 export const metadata: Metadata = {
   title: "AkuTani — Ketahui tanaman paling cocok",
@@ -21,6 +22,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <TentangAkutani />
+        <AnatomyPage />
         <AlurPenggunaan />
         <Faqs />
         <Banner />
