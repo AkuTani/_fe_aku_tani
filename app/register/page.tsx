@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import RegisterForm from "./register-form";
 import RegisterMotion from "./register-motion";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Daftar | Aku Tani",
@@ -187,13 +188,15 @@ export default function RegisterPage() {
           className="flex items-center justify-between gap-4"
         >
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-[#3F7D26]/60 text-[#3F7D26]">
-              <Leaf size={18} />
+            <span className="flex h-15 w-15 items-center justify-center text-[#3F7D26]">
+              <Image
+                src={"/logo.png"}
+                alt="Logo"
+                width={100}
+                height={100}
+              ></Image>
             </span>
             <span className="text-lg font-bold tracking-tight">AkuTani</span>
-            <span className="rounded-full border border-gray-300 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-gray-500">
-              Logo
-            </span>
           </Link>
 
           <Link
@@ -205,7 +208,7 @@ export default function RegisterPage() {
         </header>
 
         <div className="flex flex-1 items-center py-10 lg:py-14">
-          <div className="mx-auto grid w-full max-w-[1340px] items-stretch gap-7 lg:grid-cols-2">
+          <div className="mx-auto grid w-ful max-w-335 items-stretch gap-7 lg:grid-cols-2">
             <section
               data-anim="reg-form-card"
               className="flex flex-col rounded-[24px]  p-7  sm:p-9"
