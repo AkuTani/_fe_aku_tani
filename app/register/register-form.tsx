@@ -7,8 +7,25 @@ import {
   saveToken,
 } from "@/lib/api";
 
+import {
+  AlertCircleIcon,
+  ArrowLeft,
+  ArrowRight,
+  AtSign,
+  CheckCircle2Icon,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  KeyRound,
+  MailIcon,
+  MapPin,
+  UserLock,
+} from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import {
   fetchDistricts,
   fetchProvinces,
@@ -17,23 +34,18 @@ import {
   type WilayahOption,
 } from "@/lib/wilayah";
 import {
-  AlertCircleIcon,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2Icon,
-  ChevronDown,
-  KeyRound,
-  LockKeyhole,
-  MapPin,
-} from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+
+gsap.registerPlugin(useGSAP);
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fieldClass =
-  "mt-2 w-full appearance-none rounded-xl bg-[#DCEEB8] px-4 py-3 text-sm outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-[#4B6B00]";
+  "h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#3F7D26] focus:ring-2 focus:ring-[#3F7D26]/15";
+const inputGroupClass =
+  "h-12 w-full rounded-xl bg-white [--input:#e5e7eb] [--ring:#3f7d26]";
 
 function SelectField({
   id,
@@ -55,18 +67,20 @@ function SelectField({
   loading?: boolean;
 }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0" data-anim="reg-field">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
-      <div className="relative">
+      <div className="relative mt-2">
         <select
           id={id}
           name={id}
           value={value}
           disabled={disabled || loading}
           onChange={(event) => onChange(event.target.value)}
-          className={`${fieldClass} pr-10 ${value ? "text-[#1A1A1A]" : "text-gray-400"} disabled:opacity-60`}
+          className={`${fieldClass} cursor-pointer appearance-none pr-10 ${
+            value ? "text-[#1A1A1A]" : "text-gray-400"
+          } disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400`}
         >
           <option value="">{loading ? "Memuat..." : placeholder}</option>
           {options.map((option) => (
@@ -77,49 +91,7 @@ function SelectField({
         </select>
         <ChevronDown
           size={16}
-          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-500"
-        />
-      </div>
-    </div>
-  );
-}
-
-function Stepper({ step }: { step: 1 | 2 }) {
-  return (
-    <div className="mt-6">
-      <div className="flex items-center justify-between text-xs font-medium">
-        <span
-          className={`flex items-center gap-2 ${step >= 1 ? "text-[#4B6B00]" : "text-gray-400"}`}
-        >
-          {step > 1 ? (
-            <CheckCircle2Icon size={16} />
-          ) : (
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#4B6B00] text-[10px] text-white">
-              1
-            </span>
-          )}
-          Akun Dasar
-        </span>
-        <span
-          className={`flex items-center gap-2 ${step === 2 ? "text-[#4B6B00]" : "text-gray-400"}`}
-        >
-          <span
-            className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] ${
-              step === 2
-                ? "bg-[#4B6B00] text-white"
-                : "border border-gray-300 text-gray-400"
-            }`}
-          >
-            2
-          </span>
-          Lokasi Lahan
-        </span>
-      </div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#E4F0C8]">
-        <div
-          className={`h-full rounded-full bg-[#4B6B00] transition-all ${
-            step === 1 ? "w-1/2" : "w-full"
-          }`}
+          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"
         />
       </div>
     </div>
@@ -134,6 +106,8 @@ export default function RegisterForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [provinceId, setProvinceId] = useState("");
   const [regencyId, setRegencyId] = useState("");
   const [districtId, setDistrictId] = useState("");
@@ -150,6 +124,8 @@ export default function RegisterForm() {
   const [success, setSuccess] = useState("");
   const [adm4, setAdm4] = useState("");
   const [adm4Label, setAdm4Label] = useState("");
+  const formRef = useRef<HTMLDivElement>(null);
+  const timelines = useRef<gsap.core.Timeline[]>([]);
 
   useEffect(() => {
     fetchProvinces()
@@ -273,39 +249,41 @@ export default function RegisterForm() {
   }
 
   async function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
-  event.preventDefault();
-  setSuccess("");
+    event.preventDefault();
+    setSuccess("");
 
-  if (!provinceId || !regencyId || !districtId || !villageId || !adm4) {
-    setError("Pilih wilayah sampai kelurahan/desa untuk mendapatkan kode ADM4.");
-    return;
+    if (!provinceId || !regencyId || !districtId || !villageId || !adm4) {
+      setError(
+        "Pilih wilayah sampai kelurahan/desa untuk mendapatkan kode ADM4.",
+      );
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+    try {
+      await registerUser({
+        username: username.trim(),
+        email: email.trim(),
+        password,
+        province_id: provinceId,
+        regency_id: regencyId,
+        district_id: districtId,
+        village_id: villageId,
+        adm4,
+        address: address.trim() || undefined,
+      });
+
+      const session = await login({ username: username.trim(), password });
+      saveToken(session.access_token);
+      setSuccess("Akun berhasil dibuat. Mengalihkan ke dashboard...");
+      router.push("/home");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   }
-
-  setError("");
-  setLoading(true);
-  try {
-    await registerUser({
-      username: username.trim(),
-      email: email.trim(),
-      password,
-      province_id: provinceId,
-      regency_id: regencyId,
-      district_id: districtId,
-      village_id: villageId,
-      adm4,
-      address: address.trim() || undefined,
-    });
-
-    const session = await login({ username: username.trim(), password });
-    saveToken(session.access_token);
-    setSuccess("Akun berhasil dibuat. Mengalihkan ke dashboard...");
-    router.push("/home");
-  } catch (err) {
-    setError(getErrorMessage(err));
-  } finally {
-    setLoading(false);
-  }
-}
 
   function changeProvince(value: string) {
     setProvinceId(value);
@@ -345,123 +323,271 @@ export default function RegisterForm() {
     setError("");
   }
 
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      const nodes = formRef.current?.querySelectorAll("[data-anim]");
+      timelines.current.forEach((timeline) => timeline.kill());
+      if (nodes) {
+        gsap.set(nodes, { opacity: 1, y: 0 });
+      }
+    }, 4000);
+
+    return () => window.clearTimeout(timeout);
+  }, [step]);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      const hasNote = Boolean(
+        formRef.current?.querySelector("[data-anim='reg-note']"),
+      );
+
+      gsap.set(
+        "[data-anim='reg-title'], [data-anim='reg-subtitle'], [data-anim='reg-section'], [data-anim='reg-field'], [data-anim='reg-submit'], [data-anim='reg-switch']",
+        { y: 18 },
+      );
+
+      if (hasNote) {
+        gsap.set("[data-anim='reg-note']", { y: 18 });
+      }
+
+      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+      timeline
+        .to("[data-anim='reg-title']", { opacity: 1, y: 0, duration: 0.55 })
+        .to(
+          "[data-anim='reg-subtitle']",
+          { opacity: 1, y: 0, duration: 0.45 },
+          "-=0.4",
+        )
+        .to(
+          "[data-anim='reg-section']",
+          { opacity: 1, y: 0, duration: 0.4 },
+          "-=0.35",
+        )
+        .to(
+          "[data-anim='reg-field']",
+          { opacity: 1, y: 0, duration: 0.45, stagger: 0.08 },
+          "-=0.3",
+        );
+
+      if (hasNote) {
+        timeline.to(
+          "[data-anim='reg-note']",
+          { opacity: 1, y: 0, duration: 0.4 },
+          "-=0.2",
+        );
+      }
+
+      timeline
+        .to(
+          "[data-anim='reg-submit']",
+          { opacity: 1, y: 0, duration: 0.45 },
+          "-=0.2",
+        )
+        .to(
+          "[data-anim='reg-switch']",
+          { opacity: 1, y: 0, duration: 0.4 },
+          "-=0.25",
+        );
+
+      timelines.current = [timeline];
+    },
+    { scope: formRef, dependencies: [step], revertOnUpdate: true },
+  );
+
   return (
-    <div className="flex w-full flex-1 flex-col">
-      <div className="flex items-center justify-between gap-4">
-        <Image
-          src="/logo.png"
-          alt="Aku Tani"
-          width={220}
-          height={220}
-          priority
-          className="h-14 w-auto object-contain"
-        />
-        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#E4F0C8] px-4 py-1.5 text-[10px] font-semibold tracking-wide text-[#4B6B00] uppercase">
-          <LockKeyhole size={14} /> Langkah {step} dari 2
-        </span>
-      </div>
-
-      <Stepper step={step} />
-
+    <div ref={formRef} className="flex w-full flex-1 flex-col">
       {step === 1 ? (
         <form
           key="step-1"
           method="post"
           onSubmit={handleAccountSubmit}
-          className="mt-8 flex w-full flex-1 flex-col"
+          className="flex w-full flex-1 flex-col"
           noValidate
         >
-          <h1 className="text-center text-2xl font-semibold">
-            Daftar akun Aku Tani
+          <h1
+            data-anim="reg-title"
+            className="text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]"
+          >
+            Buat akun AkuTani
           </h1>
-          <p className="mt-2 text-center text-sm leading-relaxed text-gray-600">
-            Mulai pemantauan presisi lahan Anda secara gratis dalam hitungan
-            menit.
+          <p
+            data-anim="reg-subtitle"
+            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-gray-500"
+          >
+            Lengkapi data akun dan lokasi lahan agar rekomendasi tanaman sesuai
+            iklim setempat.
           </p>
 
-          <label htmlFor="username" className="mt-8 text-sm font-medium">
-            Username
-          </label>
-          <input
-            id="username"
-            name="username"
-            type="text"
-            autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            placeholder="Buat username anda"
-            className={fieldClass}
-          />
+          <p
+            data-anim="reg-section"
+            className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500"
+          >
+            1. Data Akun
+          </p>
 
-          <label htmlFor="email" className="mt-5 text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="Masukan Alamat Email anda"
-            className={fieldClass}
-          />
+          <div className="mt-4 space-y-4">
+            <div data-anim="reg-field">
+              <label htmlFor="username" className="text-sm font-medium">
+                Username
+              </label>
+              <div className="mt-2">
+                <InputGroup className={inputGroupClass}>
+                  <InputGroupAddon>
+                    <AtSign />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="username"
+                    name="username"
+                    type="text"
+                    autoComplete="username"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                    placeholder="bagas.tani"
+                  />
+                </InputGroup>
+              </div>
+            </div>
 
-          <label htmlFor="password" className="mt-5 text-sm font-medium">
-            Kata Sandi
-          </label>
-          <div className="relative mt-2">
-            <KeyRound
-              size={16}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-            />
-            <input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Masukkan kata sandi anda"
-              className="w-full rounded-xl bg-[#DCEEB8] py-3 pl-11 pr-4 text-sm outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-[#4B6B00]"
-            />
+            <div data-anim="reg-field">
+              <label htmlFor="email" className="text-sm font-medium">
+                Alamat email
+              </label>
+              <div className="mt-2">
+                <InputGroup className={inputGroupClass}>
+                  <InputGroupAddon>
+                    <MailIcon />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="nama@akutani.id"
+                  />
+                </InputGroup>
+              </div>
+            </div>
+
+            <div data-anim="reg-field">
+              <label htmlFor="password" className="text-sm font-medium">
+                Password
+              </label>
+              <div className="relative mt-2">
+                <InputGroup className={inputGroupClass}>
+                  <InputGroupAddon>
+                    <UserLock />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Minimal 8 karakter"
+                    className="pr-12"
+                  />
+                </InputGroup>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((value) => !value)}
+                  aria-label={
+                    showPassword
+                      ? "Sembunyikan kata sandi"
+                      : "Tampilkan kata sandi"
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition hover:text-[#3F7D26]"
+                >
+                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </div>
+            </div>
+
+            <div data-anim="reg-field">
+              <label htmlFor="confirmPassword" className="text-sm font-medium">
+                Konfirmasi password
+              </label>
+              <div className="relative mt-2">
+                <InputGroup className={inputGroupClass}>
+                  <InputGroupAddon>
+                    <KeyRound />
+                  </InputGroupAddon>
+                  <InputGroupInput
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    placeholder="Ulangi password Anda"
+                    className="pr-12"
+                  />
+                </InputGroup>
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((value) => !value)}
+                  aria-label={
+                    showConfirmPassword
+                      ? "Sembunyikan konfirmasi password"
+                      : "Tampilkan konfirmasi password"
+                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition hover:text-[#3F7D26]"
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={17} />
+                  ) : (
+                    <Eye size={17} />
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <label htmlFor="confirmPassword" className="mt-5 text-sm font-medium">
-            Konfirmasi Kata Sandi
-          </label>
-          <div className="relative mt-2">
-            <KeyRound
-              size={16}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-500"
-            />
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Konfirmasi ulang sandi anda"
-              className="w-full rounded-xl bg-[#DCEEB8] py-3 pl-11 pr-4 text-sm outline-none placeholder:text-gray-400 focus:ring-2 focus:ring-[#4B6B00]"
-            />
+          <div
+            data-anim="reg-note"
+            className="mt-6 flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-[#FAFAF8] px-4 py-3.5"
+          >
+            <MapPin size={16} className="mt-0.5 shrink-0 text-[#3F7D26]" />
+            <p className="text-sm leading-relaxed text-gray-600">
+              Bagian{" "}
+              <span className="font-semibold text-[#1A1A1A]">
+                2. Lokasi Lahan
+              </span>{" "}
+              akan terbuka setelah data akun di atas terisi lengkap.
+            </p>
           </div>
 
           <FormStatus error={error} success={success} />
 
-          <motion.button
+          <button
             type="submit"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700]"
+            data-anim="reg-submit"
+            className="group mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]"
           >
-            Lanjut ke Lokasi Lahan <ArrowRight size={18} />
-          </motion.button>
+            Lanjut ke Lokasi Lahan
+            <ArrowRight
+              size={17}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </button>
 
-          <p className="mt-4 text-center text-sm text-[#4B6B00]">
-            Sudah punya akun AkuTani?{" "}
-            <Link href="/login" className="font-bold">
-              Masuk Sekarang
+          <p
+            data-anim="reg-switch"
+            className="mt-5 text-center text-sm text-gray-500"
+          >
+            Sudah memiliki akun?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-[#3F7D26] transition hover:underline"
+            >
+              Masuk di sini
             </Link>
           </p>
         </form>
@@ -470,118 +596,147 @@ export default function RegisterForm() {
           key="step-2"
           method="post"
           onSubmit={handleLocationSubmit}
-          className="mt-8 flex w-full flex-1 flex-col"
+          className="flex w-full flex-1 flex-col"
           noValidate
         >
-          <h1 className="text-2xl font-semibold">
-            Lengkapi Alamat & Lokasi Lahan
+          <h1
+            data-anim="reg-title"
+            className="text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]"
+          >
+            Lokasi Lahan
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">
-            Bantu kami menghubungkan telemetri mikroklimat dan data satelit
-            cuaca BMKG presisi untuk lahan Anda.
+          <p
+            data-anim="reg-subtitle"
+            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-gray-500"
+          >
+            Bantu kami menghubungkan telemetri mikroklimat dan prakiraan cuaca
+            BMKG untuk lahan Anda.
           </p>
 
-          <div className="mt-8">
+          <p
+            data-anim="reg-section"
+            className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500"
+          >
+            2. Lokasi Lahan
+          </p>
+
+          <div className="mt-4 space-y-4">
             <SelectField
               id="province"
-              label="Provinsi / Daerah"
+              label="Provinsi"
               value={provinceId}
               onChange={changeProvince}
               options={provinces}
-              placeholder="Pilih Provinsi (contoh: Jawa Barat, Jawa Timur)"
+              placeholder="Pilih provinsi"
             />
-          </div>
 
-          <div className="mt-5">
             <SelectField
               id="regency"
               label="Kabupaten / Kota"
               value={regencyId}
               onChange={changeRegency}
               options={regencies}
-              placeholder="Pilih Kabupaten / Kota (contoh: Kab. Cianjur)"
+              placeholder="Pilih kabupaten / kota"
               disabled={!provinceId}
               loading={loadingRegencies}
             />
-          </div>
 
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            <SelectField
-              id="district"
-              label="Kecamatan"
-              value={districtId}
-              onChange={changeDistrict}
-              options={districts}
-              placeholder="Pilih Kecamatan"
-              disabled={!regencyId}
-              loading={loadingDistricts}
-            />
-            <SelectField
-              id="village"
-              label="Kelurahan / Desa"
-              value={villageId}
-              onChange={changeVillage}
-              options={villages}
-              placeholder="Pilih Desa"
-              disabled={!districtId}
-              loading={loadingVillages}
-            />
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <SelectField
+                id="district"
+                label="Kecamatan"
+                value={districtId}
+                onChange={changeDistrict}
+                options={districts}
+                placeholder="Pilih kecamatan"
+                disabled={!regencyId}
+                loading={loadingDistricts}
+              />
+              <SelectField
+                id="village"
+                label="Kelurahan / Desa"
+                value={villageId}
+                onChange={changeVillage}
+                options={villages}
+                placeholder="Pilih kelurahan / desa"
+                disabled={!districtId}
+                loading={loadingVillages}
+              />
+            </div>
 
-          <label htmlFor="address" className="mt-5 text-sm font-medium">
-            Detail Alamat / Titik Koordinat Lahan{" "}
-            <span className="font-normal text-gray-400">(Opsional)</span>
-          </label>
-          <div className="relative">
-            <input
-              id="address"
-              name="address"
-              type="text"
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="Jl. Raya Pertanian No. 12 atau patokan lahan"
-              className={`${fieldClass} pr-10`}
-            />
-            <MapPin
-              size={16}
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#4B6B00]"
-            />
+            <div data-anim="reg-field">
+              <label htmlFor="address" className="text-sm font-medium">
+                Detail Alamat / Titik Koordinat Lahan{" "}
+                <span className="font-normal text-gray-400">(Opsional)</span>
+              </label>
+              <div className="mt-2">
+                <InputGroup className={inputGroupClass}>
+                  <InputGroupInput
+                    id="address"
+                    name="address"
+                    type="text"
+                    value={address}
+                    onChange={(event) => setAddress(event.target.value)}
+                    placeholder="Jl. Raya Pertanian No. 12 atau patokan lahan"
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <MapPin className="text-[#3F7D26]" />
+                  </InputGroupAddon>
+                </InputGroup>
+              </div>
+            </div>
           </div>
 
           {adm4 ? (
-            <p className="mt-4 rounded-xl bg-[#E4F0C8] px-4 py-3 text-sm text-[#4B6B00]">
-              Kode ADM4: <span className="font-semibold">{adm4}</span>
-              {adm4Label ? (
-                <span className="mt-1 block text-xs text-[#4B6B00]/80">
-                  {adm4Label}
-                </span>
-              ) : null}
-            </p>
-          ) : null}
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#CFE6C2] bg-[#F1F8EC] px-4 py-3.5">
+              <CheckCircle2Icon
+                size={16}
+                className="mt-0.5 shrink-0 text-[#3F7D26]"
+              />
+              <div>
+                <p className="text-sm text-[#2F5B1E]">
+                  Kode ADM4: <span className="font-semibold">{adm4}</span>
+                </p>
+                {adm4Label ? (
+                  <p className="mt-1 text-xs text-[#2F5B1E]/70">{adm4Label}</p>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-[#FAFAF8] px-4 py-3.5">
+              <MapPin size={16} className="mt-0.5 shrink-0 text-[#3F7D26]" />
+              <p className="text-sm leading-relaxed text-gray-600">
+                Kode ADM4 akan muncul otomatis setelah kelurahan/desa dipilih.
+              </p>
+            </div>
+          )}
 
           <FormStatus error={error} success={success} />
 
-          <motion.button
+          <button
             type="submit"
+            data-anim="reg-submit"
             disabled={!adm4 || loading}
-            whileHover={adm4 && !loading ? { scale: 1.02 } : undefined}
-            whileTap={adm4 && !loading ? { scale: 0.98 } : undefined}
-            className="mt-10 flex w-full items-center justify-center gap-2 rounded-full bg-[#4B6B00] py-3.5 text-sm font-medium text-white hover:bg-[#3d5700] disabled:cursor-not-allowed disabled:opacity-60"
+            className="group mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Memproses..." : "Simpan & Masuk ke Dashboard"}{" "}
-            <ArrowRight size={18} />
-          </motion.button>
+            {loading ? "Memproses..." : "Simpan & Masuk ke Dashboard"}
+            <ArrowRight
+              size={17}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </button>
 
           <button
             type="button"
+            data-anim="reg-switch"
             onClick={() => {
               setError("");
               setSuccess("");
               setStep(1);
             }}
-            className="mt-4 inline-flex items-center justify-center gap-2 text-sm text-gray-400"
+            className="mt-4 inline-flex items-center justify-center gap-2 self-center text-sm text-gray-400 transition hover:text-[#3F7D26]"
           >
-            <ArrowLeft size={14} /> Kembali ke Perubahan Akun
+            <ArrowLeft size={14} /> Kembali ke Data Akun
           </button>
         </form>
       )}
@@ -590,40 +745,36 @@ export default function RegisterForm() {
 }
 
 function FormStatus({ error, success }: { error: string; success: string }) {
+  if (!error && !success) {
+    return null;
+  }
+
   return (
-    <AnimatePresence mode="wait">
+    <div className="mt-5 space-y-3">
       {error ? (
-        <motion.div
-          key="error"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          className="mt-4"
+        <div
           role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
-          <Alert variant="destructive" className="max-w-full rounded-xl">
-            <AlertCircleIcon />
-            <AlertTitle>Daftar gagal</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        </motion.div>
+          <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">Daftar gagal</p>
+            <p className="mt-0.5">{error}</p>
+          </div>
+        </div>
       ) : null}
       {success ? (
-        <motion.div
-          key="success"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          className="mt-4"
+        <div
           role="status"
+          className="flex items-start gap-2.5 rounded-xl border border-[#CFE6C2] bg-[#F1F8EC] px-4 py-3 text-sm text-[#2F5B1E]"
         >
-          <Alert className="max-w-full">
-            <CheckCircle2Icon />
-            <AlertTitle>Lokasi lahan tersimpan</AlertTitle>
-            <AlertDescription>{success}</AlertDescription>
-          </Alert>
-        </motion.div>
+          <CheckCircle2Icon size={16} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">Berhasil</p>
+            <p className="mt-0.5">{success}</p>
+          </div>
+        </div>
       ) : null}
-    </AnimatePresence>
+    </div>
   );
 }

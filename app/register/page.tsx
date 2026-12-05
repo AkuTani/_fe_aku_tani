@@ -1,92 +1,234 @@
-import { MessagesSquare, ScanLine, Zap } from "lucide-react";
+import { Leaf } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
-import {
-  MotionItem,
-  MotionSection,
-  MotionStagger,
-} from "../components/auth-motion";
 import RegisterForm from "./register-form";
+import RegisterMotion from "./register-motion";
 
 export const metadata: Metadata = {
   title: "Daftar | Aku Tani",
   description: "Daftar akun portal petani Aku Tani.",
 };
 
+type JsonKind = "plain" | "key" | "string" | "number";
+type JsonToken = [text: string, kind: JsonKind];
+
+const TOKEN_CLASS: Record<JsonKind, string> = {
+  plain: "text-white/30",
+  key: "text-white/85",
+  string: "text-[#9BD267]",
+  number: "text-[#E2A45C]",
+};
+
+const JSON_LINES: JsonToken[][] = [
+  [["{", "plain"]],
+  [
+    ["  ", "plain"],
+    ['"lokasi"', "key"],
+    [": {", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"provinsi"', "key"],
+    [": ", "plain"],
+    ['"Jawa Timur"', "string"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"kotkab"', "key"],
+    [": ", "plain"],
+    ['"Kota Batu"', "string"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"kecamatan"', "key"],
+    [": ", "plain"],
+    ['"Bumiaji"', "string"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"desa"', "key"],
+    [": ", "plain"],
+    ['"Punten"', "string"],
+  ],
+  [["  },", "plain"]],
+  [
+    ["  ", "plain"],
+    ['"cuaca"', "key"],
+    [": {", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"suhu_c"', "key"],
+    [": ", "plain"],
+    ["19", "number"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"kelembapan_persen"', "key"],
+    [": ", "plain"],
+    ["74", "number"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"kondisi"', "key"],
+    [": ", "plain"],
+    ['"Cerah Berawan"', "string"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"curah_hujan_mm"', "key"],
+    [": ", "plain"],
+    ["1.2", "number"],
+    [",", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ['"angin_kmj"', "key"],
+    [": ", "plain"],
+    ["11", "number"],
+  ],
+  [["  },", "plain"]],
+  [
+    ["  ", "plain"],
+    ['"akutani_match"', "key"],
+    [": [", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ["{ ", "plain"],
+    ['"tanaman"', "key"],
+    [": ", "plain"],
+    ['"Kentang Granola"', "string"],
+    [", ", "plain"],
+    ['"suitable"', "key"],
+    [": ", "plain"],
+    ["true", "string"],
+    [" },", "plain"],
+  ],
+  [
+    ["    ", "plain"],
+    ["{ ", "plain"],
+    ['"tanaman"', "key"],
+    [": ", "plain"],
+    ['"Stroberi Mencir"', "string"],
+    [", ", "plain"],
+    ['"suitable"', "key"],
+    [": ", "plain"],
+    ["false", "string"],
+    [" }", "plain"],
+  ],
+  [["  ]", "plain"]],
+  [["}", "plain"]],
+];
+
+function ApiPreview() {
+  return (
+    <section
+      data-anim="reg-api-card"
+      className="hidden flex-col rounded-[24px] bg-[#0A0A0A] p-6 text-white sm:p-7 lg:flex"
+    >
+      <div className="flex items-center gap-3 border-b border-white/10 pb-5">
+        <span className="shrink-0 rounded-md bg-[#14320D] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wide text-[#8BD267]">
+          GET
+        </span>
+        <span className="truncate font-mono text-[12px] text-white/70">
+          /publik/prakiraan-cuaca?adm4=35.79.02.2001
+        </span>
+        <span className="ml-auto flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#8BD267]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#8BD267]" />
+          200 OK
+        </span>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-4">
+        <h2 className="text-[15px] font-semibold">
+          Contoh Response Data Cuaca BMKG
+        </h2>
+        <span className="font-mono text-[12px] text-white/45">
+          application/json
+        </span>
+      </div>
+
+      <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#151515] p-5">
+        <div className="font-mono text-[13px] leading-[1.7]">
+          {JSON_LINES.map((line, lineIndex) => (
+            <div key={lineIndex} className="whitespace-pre">
+              {line.map(([text, kind], tokenIndex) => (
+                <span key={tokenIndex} className={TOKEN_CLASS[kind]}>
+                  {text}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 flex items-center justify-between gap-4 border-t border-white/10 pt-4 font-mono text-[11px]">
+        <span className="text-white/45">Sumber: API Terbuka BMKG</span>
+        <span className="text-[#8BD267]">42 ms</span>
+      </div>
+    </section>
+  );
+}
+
 export default function RegisterPage() {
   return (
-    <main className="flex min-h-screen items-start justify-center bg-[#F5F5F3] px-6 py-10 text-[#1A1A1A] lg:items-center">
-      <div className="grid w-full max-w-[1000px] items-center gap-12 lg:grid-cols-[minmax(0,480px)_1fr]">
-        <MotionSection
-          immediate
-          className="flex min-h-[600px] flex-col rounded-[32px] bg-white px-8 py-8 shadow-[0_20px_60px_rgba(0,0,0,0.06)] sm:px-10"
+    <RegisterMotion className="min-h-svh bg-white text-[#1A1A1A]">
+      <div className="mx-auto flex min-h-svh w-full max-w-[1500px] flex-col px-5 py-6 sm:px-8 lg:px-12">
+        <header
+          data-anim="reg-header"
+          className="flex items-center justify-between gap-4"
         >
-          <Suspense fallback={<div className="min-h-[400px]" />}>
-            <RegisterForm />
-          </Suspense>
-        </MotionSection>
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-dashed border-[#3F7D26]/60 text-[#3F7D26]">
+              <Leaf size={18} />
+            </span>
+            <span className="text-lg font-bold tracking-tight">AkuTani</span>
+            <span className="rounded-full border border-gray-300 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.16em] text-gray-500">
+              Logo
+            </span>
+          </Link>
 
-        <MotionSection
-          from="right"
-          delay={0.08}
-          className="max-w-xl lg:justify-self-end"
+          <Link
+            href="/login"
+            className="text-sm font-medium text-gray-700 transition hover:text-[#3F7D26]"
+          >
+            Masuk akun
+          </Link>
+        </header>
+
+        <div className="flex flex-1 items-center py-10 lg:py-14">
+          <div className="mx-auto grid w-full max-w-[1340px] items-stretch gap-7 lg:grid-cols-2">
+            <section
+              data-anim="reg-form-card"
+              className="flex flex-col rounded-[24px]  p-7  sm:p-9"
+            >
+              <Suspense fallback={<div className="min-h-[560px]" />}>
+                <RegisterForm />
+              </Suspense>
+            </section>
+
+            <ApiPreview />
+          </div>
+        </div>
+
+        <footer
+          data-anim="reg-footer"
+          className="flex items-center justify-between gap-4 border-t border-[#DDDDD8] pt-5 text-xs text-gray-400"
         >
-          <span className="inline-flex items-center gap-2 rounded-full border border-black/80 px-4 py-1.5 text-[10px] font-semibold tracking-wide uppercase">
-            <Zap size={14} /> Portal Mandiri Petani Cerdas
+          <span>© 2026 AkuTani</span>
+          <span className="font-mono text-[10px] uppercase tracking-[0.3em]">
+            Iklim · Tanaman · Presisi
           </span>
-
-          <h2 className="mt-8 text-4xl font-semibold leading-[1.2] tracking-tight sm:text-[42px]">
-            Bergabung Bersama 50.000+ Petani Modern Nusantara.
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-gray-600">
-            Kurangi risiko gagal panen dengan deteksi hama berbasis AI,
-            rekomendasi waktu tanam dari prakiraan cuaca BMKG, dan konsultasi
-            langsung bersama Tani AI.
-          </p>
-
-          <MotionStagger className="mt-8 space-y-4">
-            <MotionItem className="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F0C8] text-[#4B6B00]">
-                <ScanLine size={22} />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium">Prediksi</h3>
-                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                  Prediksi cuaca hari ini dan besok, dengan data terbaru dari
-                  BMKG.
-                </p>
-              </div>
-            </MotionItem>
-
-            <MotionItem className="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFF0A0] text-lg font-semibold text-[#E6B800]">
-                C
-              </div>
-              <div>
-                <h3 className="text-sm font-medium">Telemetri Mikroklimat</h3>
-                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                  Pantau suhu, kelembapan, dan kecepatan angin di lokasi lahanmu
-                  secara berkala dari data BMKG.
-                </p>
-              </div>
-            </MotionItem>
-
-            <MotionItem className="flex items-center gap-4 rounded-2xl border border-black/5 bg-white p-4 shadow-sm">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#C8F7DC] text-[#1F8A5B]">
-                <MessagesSquare size={22} />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium">Gunakan Berkala</h3>
-                <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                  Dapat digunakakan setiap hari untuk memantau kondisi lahan
-                  anda. Serta dapatkan rekomendasi waktu tanam kembali dari
-                  prakiraan cuaca BMKG.
-                </p>
-              </div>
-            </MotionItem>
-          </MotionStagger>
-        </MotionSection>
+        </footer>
       </div>
-    </main>
+    </RegisterMotion>
   );
 }
