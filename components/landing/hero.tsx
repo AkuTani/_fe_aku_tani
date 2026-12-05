@@ -1,0 +1,59 @@
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Suspense } from "react";
+import { HeroCatalog, HeroCatalogSkeleton } from "./hero-catalog";
+
+export function Hero() {
+  return (
+    <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#F7F7F5] px-5 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center text-center">
+        <span
+          data-motion="hero-badge"
+          className="inline-flex items-center gap-2 rounded-full border border-[#D9E4C9] bg-white/70 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#4B6B00]"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#7C9C3C]" />
+          Integrasi Data Cuaca BMKG
+        </span>
+
+        <h1
+          data-motion="hero-title"
+          className="mt-8 w-full max-w-[760px] text-[32px] font-bold leading-[1.1] tracking-tight sm:text-[46px]"
+        >
+          Ketahui tanaman paling cocok
+          <br className="hidden sm:block" /> sebelum Anda mulai menanam.
+        </h1>
+
+        <p
+          data-motion="hero-desc"
+          className="mt-5 w-full max-w-[560px] text-[13px] leading-relaxed text-gray-600 sm:text-[15px]"
+        >
+          AkuTani mencocokkan kondisi iklim lokal lahan Anda dari BMKG dengan
+          kebutuhan agronomis setiap komoditas secara cepat dan terukur.
+        </p>
+
+        <div
+          data-motion="hero-actions"
+          className="mt-9 flex w-full flex-wrap items-center justify-center gap-3"
+        >
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-[12px] font-semibold text-white transition hover:bg-[#1B2A10]"
+          >
+            Coba cek kecocokan tanaman
+            <ArrowRight size={15} />
+          </Link>
+          <Link
+            href="#alur-pengguna"
+            className="inline-flex items-center gap-2 rounded-full border border-[#D8D8D2] bg-white px-6 py-3 text-[12px] font-semibold text-[#1A1A1A] transition hover:border-[#B9C9A6] hover:text-[#3F7D26]"
+          >
+            Lihat alur kerja
+          </Link>
+        </div>
+
+        <Suspense fallback={<HeroCatalogSkeleton />}>
+          <HeroCatalog />
+        </Suspense>
+      </div>
+    </section>
+  );
+}

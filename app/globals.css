@@ -128,8 +128,17 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+
     [data-anim] {
       opacity: 0;
+    }
+
+    [data-motion] {
+      opacity: 0;
+      transform: translateY(26px);
     }
   }
 }
@@ -143,4 +152,13 @@
 .heading-bold-crisp {
   font-weight: 700;
   -webkit-text-stroke: 0.3px currentColor;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
