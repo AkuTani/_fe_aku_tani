@@ -20,11 +20,11 @@ export function RevealMotion({
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      const header = container.current?.querySelector(
-        "[data-motion='header']",
+      const nodes = container.current?.querySelectorAll(
+        "[data-motion='header'], [data-motion='footer']",
       );
-      if (header) {
-        gsap.set(header, { opacity: 1, y: 0 });
+      if (nodes) {
+        gsap.set(nodes, { opacity: 1, y: 0 });
       }
     }, 4000);
 
@@ -63,6 +63,28 @@ export function RevealMotion({
               overwrite: true,
             }),
         });
+
+        const footer = container.current?.querySelector(
+          "[data-motion='footer']",
+        );
+
+        if (footer) {
+          gsap.fromTo(
+            footer,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: footer,
+                start: "top bottom",
+                once: true,
+              },
+            },
+          );
+        }
 
         ScrollTrigger.refresh();
       } catch {

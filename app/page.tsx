@@ -25,7 +25,7 @@ export default function HomePage() {
         <Faqs />
         <Banner />
       </main>
-      <SiteFooter />
+      <SiteFooter></SiteFooter>
     </LandingMotion>
   );
 }

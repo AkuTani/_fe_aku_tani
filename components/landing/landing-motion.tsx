@@ -85,6 +85,28 @@ export function LandingMotion({
             }),
         });
 
+        const footer = container.current?.querySelector(
+          "[data-motion='footer']",
+        );
+
+        if (footer) {
+          gsap.fromTo(
+            footer,
+            { opacity: 0, y: 12 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.5,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: footer,
+                start: "top bottom",
+                once: true,
+              },
+            },
+          );
+        }
+
         ScrollTrigger.refresh();
       } catch {
         gsap.set("[data-motion]", { opacity: 1, y: 0 });

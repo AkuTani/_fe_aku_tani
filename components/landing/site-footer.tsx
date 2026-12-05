@@ -1,7 +1,7 @@
 export function SiteFooter() {
   return (
     <footer
-      data-motion="reveal"
+      data-motion="footer"
       className="border-t border-[#E7E8E0] bg-[#F7F7F5] px-5 py-6 sm:px-8"
     >
       <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center justify-between gap-2 sm:flex-row">
