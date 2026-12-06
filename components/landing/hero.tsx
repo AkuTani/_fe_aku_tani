@@ -12,7 +12,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 -z-10 opacity-40"
       >
         <ColorBends
-          colors={["#0A0A0A", "#374151", "#6B7280", "#D1D5DB", "#FFFFFF"]}
+          colors={["#111827", "#4B5563", "#9CA3AF", "#E5E7EB", "#F9FAFB"]}
           rotation={90}
           speed={0.2}
           scale={1}
