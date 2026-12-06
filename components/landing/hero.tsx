@@ -1,11 +1,33 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import ColorBends from "@/components/ColorBends";
 import { HeroCatalog, HeroCatalogSkeleton } from "./hero-catalog";
 
 export function Hero() {
   return (
-    <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center bg-[#F7F7F5] px-5 py-16 sm:px-8 sm:py-20">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-[#F7F7F5] px-5 py-16 sm:px-8 sm:py-20">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 opacity-40"
+      >
+        <ColorBends
+          colors={["#0A0A0A", "#374151", "#6B7280", "#D1D5DB", "#FFFFFF"]}
+          rotation={90}
+          speed={0.2}
+          scale={1}
+          frequency={1}
+          warpStrength={1}
+          mouseInfluence={1}
+          noise={0.15}
+          parallax={0.5}
+          iterations={1}
+          intensity={1.5}
+          bandWidth={6}
+          transparent
+        />
+      </div>
+
       <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center text-center">
         <span
           data-motion="hero-badge"
