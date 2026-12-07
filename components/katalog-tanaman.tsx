@@ -1,22 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   House,
-  LogOut,
   Search,
   Sprout,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import {
-  filterKatalogTanaman,
-  katalogTanaman,
-} from "@/lib/katalog-tanaman";
+import { filterKatalogTanaman, katalogTanaman } from "@/lib/katalog-tanaman";
 import { KatalogPlantCard } from "@/components/katalog-plant-card";
+import { SiteNav } from "./site-nav";
+import { useSession } from "@/lib/use-session";
 
 const navItems: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/home", label: "Home", icon: House },
@@ -25,69 +21,24 @@ const navItems: { href: string; label: string; icon: LucideIcon }[] = [
 ];
 
 export function KatalogTanamanView() {
+  const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const results = useMemo(() => filterKatalogTanaman(query), [query]);
+  const { user, loading: userLoading } = useSession();
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
+  }
 
   return (
     <main className="flex min-h-screen flex-col bg-white text-[#171A16]">
-      <header className="sticky top-0 z-40 border-b border-[#ECECE6] bg-white/95 backdrop-blur">
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 py-3 sm:px-6 sm:py-3.5 lg:px-8">
-          <Link
-            href="/"
-            aria-label="AkuTani, ke halaman utama"
-            className="flex items-center"
-          >
-            <Image
-              src="/logo-wordmark.png"
-              alt="AkuTani"
-              width={753}
-              height={461}
-              priority
-              className="h-8 w-auto object-contain sm:h-10"
-            />
-          </Link>
-
-          <nav
-            aria-label="Navigasi utama"
-            className="flex items-center gap-1 justify-self-center rounded-full bg-[#F4F4EF] p-1"
-          >
-            {navItems.map(({ href, label, icon: Icon }) => {
-              const active =
-                pathname === href || pathname.startsWith(`${href}/`);
-
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-xs font-medium transition sm:px-4 sm:text-sm ${
-                    active
-                      ? "bg-[#171A16] text-white shadow-sm"
-                      : "text-[#5B665F] hover:bg-white hover:text-[#171A16]"
-                  }`}
-                >
-                  <Icon aria-hidden="true" size={15} />
-                  <span className="hidden sm:inline">{label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 justify-self-end sm:gap-3">
-            <span className="hidden items-center rounded-full bg-[#F4F4EF] px-3 py-1.5 text-xs font-medium text-[#4B4F49] md:inline-flex">
-              abagaz.tani
-            </span>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B6F6A] transition hover:text-[#171A16] sm:text-sm"
-            >
-              <LogOut aria-hidden="true" size={15} className="hidden sm:block" />
-              Keluar
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="flex-1">
         <section className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
@@ -186,7 +137,9 @@ export function KatalogTanamanView() {
       <footer className="border-t border-[#ECECE6] bg-white">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-4 py-5 text-[11px] text-[#8A928B] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© 2026 AkuTani · Dashboard Iklim &amp; Komoditas</p>
-          <p className="uppercase tracking-[0.2em]">Iklim · Tanaman · Presisi</p>
+          <p className="uppercase tracking-[0.2em]">
+            Iklim · Tanaman · Presisi
+          </p>
         </div>
       </footer>
     </main>
