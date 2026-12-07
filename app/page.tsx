@@ -10,9 +10,16 @@ import { TentangAkutani } from "@/components/landing/tentang-akutani";
 import AnatomyPage from "@/components/landing/anatomy";
 
 export const metadata: Metadata = {
-  title: "AkuTani — Ketahui tanaman paling cocok",
+  title: "AkuTani — Cek Kecocokan Tanaman dengan Iklim Lahan",
   description:
-    "AkuTani mencocokkan kondisi iklim lokal lahan Anda dari BMKG dengan kebutuhan agronomis setiap komoditas secara cepat dan terukur.",
+    "Cocokkan kebutuhan tanaman dengan suhu, kelembapan, angin, dan curah hujan di lokasi lahan Anda.",
+  alternates: {
+    canonical: "https://www.akutani.web.id/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function HomePage() {

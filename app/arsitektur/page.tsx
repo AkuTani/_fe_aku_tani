@@ -8,6 +8,10 @@ export const metadata: Metadata = {
   title: "Arsitektur | AkuTani",
   description:
     "Pipeline, API, dan teknologi di balik setiap rekomendasi tanaman AkuTani.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ArsitekturPage() {

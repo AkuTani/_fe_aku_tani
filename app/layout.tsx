@@ -8,8 +8,14 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AkuTani — Teman Bertani Cerdas",
-  description: "Pantau cuaca, temukan rekomendasi tanaman, dan konsultasi AI.",
+  metadataBase: new URL("https://www.akutani.web.id"),
+  title: "AkuTani — Cek Kecocokan Tanaman dengan Iklim Lahan",
+  description:
+    "AkuTani mencocokkan kondisi iklim lokal lahan Anda dari BMKG dengan kebutuhan agronomis setiap komoditas.",
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

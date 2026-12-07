@@ -5,6 +5,10 @@ export const metadata: Metadata = {
   title: "Cari Tanaman | AkuTani",
   description:
     "Cari tanaman dan lihat kebutuhan tumbuh serta panduan singkatnya.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function TanamanPage() {

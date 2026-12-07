@@ -40,6 +40,10 @@ export async function generateMetadata({
   return {
     title: `${plant.name} | AkuTani`,
     description: plant.description,
+    robots: {
+      index: false,
+      follow: false,
+    },
   };
 }
 
@@ -79,7 +83,10 @@ export default async function PlantDetailPage({ params }: PlantPageProps) {
       <SiteNav />
 
       <div className="mx-auto mt-6 w-[calc(100%-2rem)] max-w-6xl sm:mt-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[#8A928B]">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5 text-xs text-[#8A928B]"
+        >
           <Link href="/" className="transition hover:text-[#4B6B00]">
             Home
           </Link>
@@ -157,7 +164,10 @@ export default async function PlantDetailPage({ params }: PlantPageProps) {
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {needs.map((need) => (
-              <div key={need.label} className="rounded-2xl bg-[#F4F7EC] px-4 py-4">
+              <div
+                key={need.label}
+                className="rounded-2xl bg-[#F4F7EC] px-4 py-4"
+              >
                 <dt className="flex items-center gap-1.5 text-[11px] text-[#6A842C]">
                   {need.icon}
                   {need.label}
@@ -175,7 +185,10 @@ export default async function PlantDetailPage({ params }: PlantPageProps) {
             <h2 className="text-lg font-semibold">Panduan singkat</h2>
             <ul className="mt-4 space-y-3">
               {plant.tips.map((tip, index) => (
-                <li key={tip} className="flex gap-3 text-sm leading-relaxed text-[#5B665F]">
+                <li
+                  key={tip}
+                  className="flex gap-3 text-sm leading-relaxed text-[#5B665F]"
+                >
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E7F2D4] text-[11px] font-semibold text-[#4B6B00]">
                     {index + 1}
                   </span>
@@ -205,19 +218,21 @@ export default async function PlantDetailPage({ params }: PlantPageProps) {
               </p>
 
               <ul className="mt-4 space-y-2">
-                {["Suhu & kelembapan lahan", "Pola hujan bulan ini", "Rekomendasi waktu tanam"].map(
-                  (item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2 text-[13px] text-[#5B665F]"
-                    >
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F7E4] text-[#7C9C3C]">
-                        <Check aria-hidden="true" size={12} />
-                      </span>
-                      {item}
-                    </li>
-                  ),
-                )}
+                {[
+                  "Suhu & kelembapan lahan",
+                  "Pola hujan bulan ini",
+                  "Rekomendasi waktu tanam",
+                ].map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-center gap-2 text-[13px] text-[#5B665F]"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F1F7E4] text-[#7C9C3C]">
+                      <Check aria-hidden="true" size={12} />
+                    </span>
+                    {item}
+                  </li>
+                ))}
               </ul>
 
               <button

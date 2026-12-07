@@ -9,6 +9,10 @@ import Image from "next/image";
 export const metadata: Metadata = {
   title: "Daftar | Aku Tani",
   description: "Daftar akun portal petani Aku Tani.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 type JsonKind = "plain" | "key" | "string" | "number";

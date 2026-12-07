@@ -10,6 +10,10 @@ import { getWeather } from "./weather";
 export const metadata: Metadata = {
   title: "Masuk | Aku Tani",
   description: "Masuk ke portal petani Aku Tani.",
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 const CROPS = [
