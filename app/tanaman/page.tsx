@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { PlantSearch } from "@/components/plant-search";
+import { KatalogTanamanView } from "@/components/katalog-tanaman";
 
 export const metadata: Metadata = {
-  title: "Cari Tanaman | AkuTani",
+  title: "Katalog Tanaman & Komoditas | AkuTani",
   description:
-    "Cari tanaman dan lihat kebutuhan tumbuh serta panduan singkatnya.",
+    "Katalog ringkas tanaman dan komoditas AkuTani untuk memindai kebutuhan tumbuh dan kecocokan lahan.",
   robots: {
     index: false,
     follow: false,
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 };
 
 export default function TanamanPage() {
-  return <PlantSearch />;
+  return <KatalogTanamanView />;
 }
