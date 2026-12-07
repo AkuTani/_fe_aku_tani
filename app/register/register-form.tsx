@@ -1,13 +1,6 @@
 "use client";
 
 import {
-  getErrorMessage,
-  login,
-  register as registerUser,
-  saveToken,
-} from "@/lib/api";
-
-import {
   AlertCircleIcon,
   ArrowLeft,
   ArrowRight,
@@ -234,6 +227,11 @@ export default function RegisterForm() {
       return;
     }
 
+    if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
+      setError("Username harus 3-20 karakter.");
+      return;
+    }
+
     if (password.length < 8) {
       setError("Kata sandi minimal 8 karakter.");
       return;
@@ -261,25 +259,40 @@ export default function RegisterForm() {
 
     setError("");
     setLoading(true);
+
     try {
-      await registerUser({
-        username: username.trim(),
-        email: email.trim(),
-        password,
-        province_id: provinceId,
-        regency_id: regencyId,
-        district_id: districtId,
-        village_id: villageId,
-        adm4,
-        address: address.trim() || undefined,
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username.trim(),
+          email: email.trim(),
+          password,
+          provinceId,
+          regencyId,
+          districtId,
+          villageId,
+          adm4,
+          address: address.trim(),
+        }),
       });
 
-      const session = await login({ username: username.trim(), password });
-      saveToken(session.access_token);
-      setSuccess("Akun berhasil dibuat. Mengalihkan ke dashboard...");
-      router.push("/home");
-    } catch (err) {
-      setError(getErrorMessage(err));
+      const result = (await response.json()) as {
+        error?: string;
+        authenticated?: boolean;
+        message?: string;
+      };
+
+      if (!response.ok) {
+        setError(result.error ?? "Pendaftaran gagal.");
+        return;
+      }
+
+      setSuccess(result.message ?? "Akun berhasil dibuat. Mengalihkan...");
+      router.replace(result.authenticated ? "/home" : "/login");
+      router.refresh();
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
     } finally {
       setLoading(false);
     }

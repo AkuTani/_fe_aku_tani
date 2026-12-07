@@ -1,17 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ApiError, clearToken, getProfile, getToken, type User } from "@/lib/api";
+import { getProfile, type User } from "@/lib/api";
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!getToken()) {
-      return;
-    }
-
     let alive = true;
 
     async function load() {
@@ -20,10 +16,8 @@ export function useSession() {
       try {
         const profile = await getProfile();
         if (alive) setUser(profile);
-      } catch (error) {
-        if (error instanceof ApiError && error.status === 401) {
-          clearToken();
-        }
+      } catch {
+        if (alive) setUser(null);
       } finally {
         if (alive) setLoading(false);
       }

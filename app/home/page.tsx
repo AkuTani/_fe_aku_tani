@@ -18,11 +18,7 @@ import {
   UserRound,
   Wind,
 } from "lucide-react";
-import {
-  getToken,
-  getWeatherNow,
-  type WeatherNow,
-} from "@/lib/api";
+import { getWeatherNow, type WeatherNow } from "@/lib/api";
 import { useSession } from "@/lib/use-session";
 import { demoPlants } from "@/lib/plants";
 import { SiteNav } from "@/components/site-nav";
@@ -61,32 +57,12 @@ function WeatherGlyph({ description }: { description: string }) {
 export default function Home() {
   const router = useRouter();
   const { user, loading: userLoading } = useSession();
-  const [ready, setReady] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
 
   const [weather, setWeather] = useState<WeatherNow | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState(false);
   const [weatherKey, setWeatherKey] = useState(0);
-
-  useEffect(() => {
-    let alive = true;
-
-    async function checkToken() {
-      if (!getToken()) {
-        router.replace("/login");
-        return;
-      }
-
-      if (alive) setReady(true);
-    }
-
-    void checkToken();
-
-    return () => {
-      alive = false;
-    };
-  }, [router]);
 
   useEffect(() => {
     let alive = true;
@@ -104,11 +80,10 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
-    if (!userLoading && !getToken()) {
+    if (!userLoading && !user) {
       router.replace("/login");
     }
-  }, [ready, userLoading, router]);
+  }, [userLoading, user, router]);
 
   const adm4 = user?.adm4;
 
@@ -139,13 +114,11 @@ export default function Home() {
     };
   }, [adm4, weatherKey]);
 
-  if (!ready) {
+  if (userLoading || !user) {
     return <PageLoader />;
   }
 
-  const displayName = user?.username
-    ? capitalize(user.username)
-    : "Petani";
+  const displayName = user?.username ? capitalize(user.username) : "Petani";
   const greeting = now ? greetingFor(now.getHours()) : "Selamat datang";
   const dateLabel = now
     ? now.toLocaleDateString("id-ID", {
@@ -224,7 +197,9 @@ export default function Home() {
                   <>
                     <dl className="mt-4 grid grid-cols-3 divide-x divide-[#DCEAC0] rounded-xl bg-[#EBF4D3] px-1 py-3 text-center">
                       <Metric
-                        icon={<Droplets aria-hidden="true" className="h-4 w-4" />}
+                        icon={
+                          <Droplets aria-hidden="true" className="h-4 w-4" />
+                        }
                         label="Kelembapan"
                         value={`${Math.round(weather.humidity)}%`}
                       />

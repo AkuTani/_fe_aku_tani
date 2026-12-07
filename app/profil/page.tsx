@@ -12,7 +12,6 @@ import {
   Sprout,
   UserRound,
 } from "lucide-react";
-import { clearToken } from "@/lib/api";
 import { useSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
 import { SiteNav } from "@/components/site-nav";
@@ -43,12 +42,17 @@ export default function ProfilPage() {
   const regionFull =
     [region?.village, region?.district, region?.regency, region?.province]
       .filter(Boolean)
-      .join(", ") || user?.adm4 || "-";
+      .join(", ") ||
+    user?.adm4 ||
+    "-";
 
-  function handleLogout() {
-    clearToken();
-    router.replace("/login");
-    router.refresh();
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
   }
 
   return (
@@ -138,11 +142,19 @@ export default function ProfilPage() {
 
                 <div className="mt-6 flex flex-wrap gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7EC] px-3 py-1.5 text-xs text-[#5B665F]">
-                    <MapPin aria-hidden="true" size={13} className="text-[#7C9C3C]" />
+                    <MapPin
+                      aria-hidden="true"
+                      size={13}
+                      className="text-[#7C9C3C]"
+                    />
                     {regionChip}
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7EC] px-3 py-1.5 text-xs text-[#5B665F]">
-                    <CalendarDays aria-hidden="true" size={13} className="text-[#7C9C3C]" />
+                    <CalendarDays
+                      aria-hidden="true"
+                      size={13}
+                      className="text-[#7C9C3C]"
+                    />
                     Bergabung sejak {joined}
                   </span>
                 </div>

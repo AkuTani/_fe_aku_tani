@@ -6,6 +6,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import {
+  AlertCircleIcon,
   ArrowRight,
   Eye,
   EyeOff,
@@ -13,21 +14,55 @@ import {
   UserLock,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const inputClass =
   "h-12 w-full rounded-xl border border-gray-200 bg-white text-sm outline-none transition placeholder:text-gray-400 focus:border-[#3F7D26] focus:ring-2 focus:ring-[#3F7D26]/15";
 
 export default function LoginForm() {
+  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
 
-    // TODO: hubungkan ke route autentikasi (mis. /api/auth/login).
-    // Nilai input tersedia di state `email` dan `password`.
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail || !password) {
+      setError("Email dan password wajib diisi.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmedEmail, password }),
+      });
+
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setError(result.error ?? "Gagal masuk.");
+        return;
+      }
+
+      router.replace("/home");
+      router.refresh();
+    } catch {
+      setError("Tidak dapat terhubung ke server.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -65,6 +100,7 @@ export default function LoginForm() {
             Lupa kata sandi?
           </button>
         </div>
+
         <div className="relative mt-2">
           <InputGroup className={`${inputClass}`}>
             <InputGroupInput
@@ -81,6 +117,7 @@ export default function LoginForm() {
               <UserLock />
             </InputGroupAddon>
           </InputGroup>
+
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
@@ -94,22 +131,33 @@ export default function LoginForm() {
         </div>
       </div>
 
+      {error ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-semibold">Gagal masuk</p>
+            <p className="mt-0.5">{error}</p>
+          </div>
+        </div>
+      ) : null}
+
       <button
         type="submit"
+        disabled={isSubmitting}
         data-anim="submit"
-        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]"
+        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-wait disabled:opacity-70"
       >
-        Masuk ke AkuTani
+        {isSubmitting ? "Memproses..." : "Masuk ke AkuTani"}
         <ArrowRight
           size={17}
           className="transition-transform group-hover:translate-x-0.5"
         />
       </button>
 
-      <p
-        data-anim="signup"
-        className="pt-1 text-center text-sm text-gray-500"
-      >
+      <p data-anim="signup" className="pt-1 text-center text-sm text-gray-500">
         Belum memiliki akun?{" "}
         <Link
           href="/register"

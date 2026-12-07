@@ -1,5 +1,4 @@
-const BASE_URL = "/backend";
-const TOKEN_KEY = "akutani_token";
+const BASE_URL = "/api/proxy";
 
 export type User = {
   id: number;
@@ -13,14 +12,6 @@ export type User = {
   address: string | null;
   created_at: string;
   updated_at: string;
-};
-
-export type LoginResponse = {
-  access_token: string;
-  token_type: "Bearer";
-  expires_in: string;
-  user: User;
-  message: string;
 };
 
 export type Plant = {
@@ -62,44 +53,32 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_KEY);
-}
-
-export function saveToken(
-  token: string,
-  maxAgeSeconds = 60 * 60 * 24 * 7,
-): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(TOKEN_KEY, token);
-  document.cookie = `${TOKEN_KEY}=${token}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax`;
-}
-
-export function clearToken(): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.removeItem(TOKEN_KEY);
-  document.cookie = `${TOKEN_KEY}=; path=/; max-age=0; SameSite=Lax`;
-}
-
 function extractMessage(body: unknown): string {
-  if (body && typeof body === "object" && "message" in body) {
-    const message = (body as { message: unknown }).message;
-    if (Array.isArray(message)) return message.join(", ");
-    if (typeof message === "string") return message;
+  if (body && typeof body === "object") {
+    if ("message" in body) {
+      const message = (body as { message: unknown }).message;
+      if (Array.isArray(message)) return message.join(", ");
+      if (typeof message === "string") return message;
+    }
+    if ("error" in body) {
+      const error = (body as { error: unknown }).error;
+      if (typeof error === "string") return error;
+    }
   }
   return "Terjadi kesalahan. Coba lagi.";
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
-  headers.set("Content-Type", "application/json");
-  const token = getToken();
-  if (token) headers.set("Authorization", `Bearer ${token}`);
+
+  if (init.body !== undefined) {
+    headers.set("Content-Type", "application/json");
+  }
 
   const response = await fetch(`${BASE_URL}${path}`, {
     ...init,
     headers,
+    credentials: "same-origin",
     cache: "no-store",
   });
 
@@ -107,45 +86,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const body = await response.json().catch(() => null);
     throw new ApiError(extractMessage(body), response.status);
   }
+
   return (await response.json()) as T;
 }
 
-export function login(input: {
-  email?: string;
-  username?: string;
-  password: string;
-}) {
-  return request<LoginResponse>("/api/users/login", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export type RegisterInput = {
-  username: string;
-  email: string;
-  password: string;
-  province_id: string;
-  regency_id: string;
-  district_id: string;
-  village_id: string;
-  adm4: string;
-  address?: string;
-};
-
-export function register(input: RegisterInput) {
-  return request<{ _safeuser: User; message: string }>("/api/users/register", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
 export function getProfile() {
-  return request<User>("/api/users/profile");
+  return request<User>("/users/profile");
 }
 
 export function resolvePlant(name: string, aliases: string[] = []) {
-  return request<Plant>("/api/plants/resolve", {
+  return request<Plant>("/plants/resolve", {
     method: "POST",
     body: JSON.stringify({ name, aliases }),
   });
@@ -171,24 +121,31 @@ type BmkgResponse = {
 
 export async function getWeatherNow(adm4: string): Promise<WeatherNow> {
   const body = await request<BmkgResponse>(
-    `/api/bmkg/weather?adm4=${encodeURIComponent(adm4)}`,
+    `/bmkg/weather?adm4=${encodeURIComponent(adm4)}`,
   );
+
   const entries = (body.data ?? []).flatMap((day) => (day.cuaca ?? []).flat());
   const now = Date.now();
+
   const closest = entries.reduce<BmkgEntry | null>((best, entry) => {
     if (!best) return entry;
     const diff = Math.abs(new Date(entry.local_datetime).getTime() - now);
     const bestDiff = Math.abs(new Date(best.local_datetime).getTime() - now);
     return diff < bestDiff ? entry : best;
   }, null);
+
   if (!closest) throw new ApiError("Data cuaca tidak tersedia.", 404);
-  const l = body.lokasi ?? {};
+
+  const location = body.lokasi ?? {};
+
   return {
     temp: closest.t,
     humidity: closest.hu,
     wind: closest.ws,
     description: closest.weather_desc,
-    location: [l.desa, l.kecamatan, l.kotkab].filter(Boolean).join(", "),
+    location: [location.desa, location.kecamatan, location.kotkab]
+      .filter(Boolean)
+      .join(", "),
   };
 }
 
