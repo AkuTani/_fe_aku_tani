@@ -39,6 +39,9 @@ export type WeatherNow = {
   temp: number;
   humidity: number;
   wind: number;
+  rain: number | null;
+  pressure: number | null;
+  cloudCover: number | null;
   description: string;
   location: string;
 };
@@ -106,6 +109,10 @@ type BmkgEntry = {
   t: number;
   hu: number;
   ws: number;
+  tp?: number | null;
+  tcc?: number | null;
+  pressure?: number | null;
+  p?: number | null;
   weather_desc: string;
 };
 
@@ -142,6 +149,14 @@ export async function getWeatherNow(adm4: string): Promise<WeatherNow> {
     temp: closest.t,
     humidity: closest.hu,
     wind: closest.ws,
+    rain: typeof closest.tp === "number" ? closest.tp : null,
+    pressure:
+      typeof closest.pressure === "number"
+        ? closest.pressure
+        : typeof closest.p === "number"
+          ? closest.p
+          : null,
+    cloudCover: typeof closest.tcc === "number" ? closest.tcc : null,
     description: closest.weather_desc,
     location: [location.desa, location.kecamatan, location.kotkab]
       .filter(Boolean)

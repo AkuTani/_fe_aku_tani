@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bot, Send } from "lucide-react";
+import type { HomeRecommendation } from "@/lib/home-recommendations";
+
+type Message = {
+  role: "bot" | "user";
+  text: string;
+};
+
+type HomeAssistantProps = {
+  regionLabel: string;
+  topRecommendation: HomeRecommendation;
+  weather: { temp: number; humidity: number } | null;
+};
+
+const suggestions = ["Fitur utama", "Sumber BMKG", "Ubah lokasi"];
+
+export function HomeAssistant({
+  regionLabel,
+  topRecommendation,
+  weather,
+}: HomeAssistantProps) {
+  const [customMessages, setCustomMessages] = useState<Message[] | null>(null);
+  const [input, setInput] = useState("");
+  const [pending, setPending] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  const intro = useMemo<Message[]>(() => {
+    const weatherLine = weather
+      ? `Suhu ${Math.round(weather.temp)}°C dan kelembapan ${Math.round(
+          weather.humidity,
+        )}% dari kode adm4 ${regionLabel} cocok dengan rentang tumbuh optimal (${
+          topRecommendation.tempIdeal[0]
+        }–${topRecommendation.tempIdeal[1]}°C).`
+      : `Skor ${topRecommendation.score}% berasal dari kecocokan suhu, kelembapan, dan ketinggian lahan di ${regionLabel}.`;
+
+    return [
+      {
+        role: "bot",
+        text: `Halo! Ada yang bisa dibantu soal cara kerja API BMKG atau analisis kecocokan tanaman di ${regionLabel}?`,
+      },
+      {
+        role: "user",
+        text: `Mengapa ${topRecommendation.name} mendapat skor ${topRecommendation.score}%?`,
+      },
+      { role: "bot", text: weatherLine },
+    ];
+  }, [regionLabel, topRecommendation, weather]);
+
+  const messages = customMessages ?? intro;
+
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (element) element.scrollTop = element.scrollHeight;
+  }, [messages, pending]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  function send(value: string) {
+    const text = value.trim();
+    if (!text || pending) return;
+
+    const nextMessages: Message[] = [...messages, { role: "user", text }];
+    setCustomMessages(nextMessages);
+    setInput("");
+    setPending(true);
+
+    timeoutRef.current = window.setTimeout(() => {
+      setCustomMessages((current) => [
+        ...(current ?? nextMessages),
+        {
+          role: "bot",
+          text: `Mode pratinjau: jawaban asisten AI belum tersambung ke model. Data cuaca dan rekomendasi di halaman ini tetap dihitung dari BMKG dan kurasi AkuTani.`,
+        },
+      ]);
+      setPending(false);
+    }, 650);
+  }
+
+  return (
+    <aside
+      aria-label="Asisten AkuTani"
+      className="flex h-[min(620px,calc(100vh-6rem))] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-[#E5E7E1] bg-white md:sticky md:top-20 md:self-start"
+    >
+      <div className="flex items-start justify-between gap-3 p-5">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0C0C0C] text-white">
+            <Bot aria-hidden="true" size={19} strokeWidth={1.8} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate text-[15px] font-semibold tracking-tight">
+              Asisten AkuTani
+            </h2>
+            <p className="mt-0.5 truncate text-[11px] text-[#7A7A7A]">
+              Tanya fitur &amp; alur sistem
+            </p>
+          </div>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E9F7EE] px-2.5 py-1 text-[10px] font-semibold text-[#1F7A44]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#25A35A]" />
+          Aktif
+        </span>
+      </div>
+
+      <div
+        ref={scrollRef}
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto border-y border-[#EEF0EB] bg-[#FCFCFA] px-4 py-5 sm:px-5"
+      >
+        {messages.map((message, index) => (
+          <div
+            key={`${message.role}-${index}`}
+            className={
+              message.role === "user"
+                ? "flex flex-col items-end"
+                : "flex flex-col items-start"
+            }
+          >
+            <span
+              className={`mb-1.5 text-[10px] ${
+                message.role === "user"
+                  ? "pr-1 text-[#8A8A8A]"
+                  : "pl-1 text-[#1F7A44]"
+              }`}
+            >
+              {message.role === "user" ? "Anda" : "AkuTani Bot"}
+            </span>
+            <p
+              className={`max-w-[92%] rounded-2xl px-3.5 py-3 text-[12px] leading-relaxed ${
+                message.role === "user"
+                  ? "bg-[#0C0C0C] text-white"
+                  : "border border-[#E8EAE5] bg-white text-[#2B2B2B]"
+              }`}
+            >
+              {message.text}
+            </p>
+          </div>
+        ))}
+
+        {pending ? (
+          <div className="flex flex-col items-start">
+            <span className="mb-1.5 pl-1 text-[10px] text-[#1F7A44]">
+              AkuTani Bot
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-2xl border border-[#E8EAE5] bg-white px-3.5 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A] [animation-delay:-0.2s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A] [animation-delay:-0.1s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A]" />
+            </span>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="px-4 pt-3 sm:px-5">
+        <div className="flex flex-wrap gap-1.5">
+          {suggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              type="button"
+              onClick={() => {
+                setInput(suggestion);
+                inputRef.current?.focus();
+              }}
+              className="rounded-full border border-[#E5E7E1] bg-white px-2.5 py-1 text-[10px] font-medium text-[#5B5B5B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] hover:text-[#1F2A24]"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          send(input);
+        }}
+        className="flex items-center gap-2 p-4 sm:p-5"
+      >
+        <input
+          ref={inputRef}
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder="Tanya asisten AkuTani..."
+          aria-label="Tanya asisten AkuTani"
+          className="h-10 min-w-0 flex-1 rounded-full border border-[#E5E7E1] bg-[#FAFAF8] px-4 text-[12px] text-[#1B1B1B] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#BFCBB6] focus:bg-white focus:ring-2 focus:ring-black/5"
+        />
+        <button
+          type="submit"
+          aria-label="Kirim pertanyaan"
+          disabled={!input.trim() || pending}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0C0C0C] text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Send aria-hidden="true" size={15} />
+        </button>
+      </form>
+    </aside>
+  );
+}
