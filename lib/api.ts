@@ -1,4 +1,4 @@
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+const BASE_URL = process.env.API_BASE_URL ?? "http://localhost:3000";
 const TOKEN_KEY = "akutani_token";
 
 export type User = {
@@ -53,7 +53,10 @@ export type WeatherNow = {
 };
 
 export class ApiError extends Error {
-  constructor(message: string, public status: number) {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
     super(message);
     this.name = "ApiError";
   }
@@ -64,7 +67,10 @@ export function getToken(): string | null {
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
-export function saveToken(token: string, maxAgeSeconds = 60 * 60 * 24 * 7): void {
+export function saveToken(
+  token: string,
+  maxAgeSeconds = 60 * 60 * 24 * 7,
+): void {
   if (typeof window === "undefined") return;
   window.localStorage.setItem(TOKEN_KEY, token);
   document.cookie = `${TOKEN_KEY}=${token}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax`;
@@ -104,7 +110,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function login(input: { email?: string; username?: string; password: string }) {
+export function login(input: {
+  email?: string;
+  username?: string;
+  password: string;
+}) {
   return request<LoginResponse>("/api/users/login", {
     method: "POST",
     body: JSON.stringify(input),
@@ -150,7 +160,12 @@ type BmkgEntry = {
 };
 
 type BmkgResponse = {
-  lokasi?: { provinsi?: string; kotkab?: string; kecamatan?: string; desa?: string };
+  lokasi?: {
+    provinsi?: string;
+    kotkab?: string;
+    kecamatan?: string;
+    desa?: string;
+  };
   data?: Array<{ cuaca?: BmkgEntry[][] }>;
 };
 
