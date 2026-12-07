@@ -1,50 +1,80 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
-  CalendarDays,
+  ArrowRight,
+  Check,
+  House,
+  Info,
   LogOut,
   Mail,
-  MapPin,
-  PencilLine,
-  ShieldCheck,
   Sprout,
   UserRound,
 } from "lucide-react";
+import { getWeatherNow, type User } from "@/lib/api";
 import { useSession } from "@/lib/use-session";
-import { useRegionName } from "@/lib/use-region";
-import { SiteNav } from "@/components/site-nav";
+import { useRegionName, type RegionName } from "@/lib/use-region";
+
+const inputClass =
+  "h-10 w-full rounded-lg border border-[#E4E4E4] bg-[#FBFBFB] px-3 text-sm text-[#1B1B1B] outline-none transition placeholder:text-[#A0A0A0] focus:border-[#1B1B1B] focus:bg-white focus:ring-2 focus:ring-black/5";
+
+const readonlyClass =
+  "h-10 w-full rounded-lg border border-[#E9E9E9] bg-[#F6F6F6] px-3 text-sm text-[#5E5E5E] outline-none";
+
+type WeatherState = "idle" | "loading" | "synced" | "error";
+
+function displayNameFrom(username: string) {
+  const parts = username.split(/[._\-\s]+/).filter(Boolean);
+
+  if (parts.length === 0) return username;
+
+  return parts
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function initialsFrom(name: string) {
+  const words = name.split(/\s+/).filter(Boolean);
+
+  if (words.length >= 2) {
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+
+  return name.slice(0, 2).toUpperCase();
+}
+
+function titleCase(value: string | null) {
+  if (!value) return "";
+
+  return value
+    .toLowerCase()
+    .split(" ")
+    .map((word) => {
+      if (!word) return word;
+      if (word.length <= 3) return word.toUpperCase();
+      return word.charAt(0).toUpperCase() + word.slice(1);
+    })
+    .join(" ");
+}
+
+function shortJoined(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return date.toLocaleDateString("id-ID", {
+    month: "short",
+    year: "numeric",
+  });
+}
 
 export default function ProfilPage() {
   const router = useRouter();
   const { user, loading } = useSession();
   const { region, loading: regionLoading } = useRegionName(user);
-
-  const initials = user?.username
-    ? user.username.slice(0, 2).toUpperCase()
-    : undefined;
-
-  const joined = user
-    ? new Date(user.created_at).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "";
-
-  const regionChip = region?.district
-    ? [region.district, region.regency].filter(Boolean).join(", ")
-    : regionLoading
-      ? "Memuat wilayah..."
-      : `Kode wilayah ${user?.adm4 ?? "-"}`;
-
-  const regionFull =
-    [region?.village, region?.district, region?.regency, region?.province]
-      .filter(Boolean)
-      .join(", ") ||
-    user?.adm4 ||
-    "-";
 
   async function handleLogout() {
     try {
@@ -56,219 +86,568 @@ export default function ProfilPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F8F9F6] pb-16 text-[#1F2A24]">
-      <SiteNav initials={initials} />
-
-      <div className="mx-auto mt-8 w-[calc(100%-2rem)] max-w-4xl sm:mt-10">
-        <header>
-          <p className="flex items-center gap-2 text-xs font-medium text-[#6B746D]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7C9C3C]" />
-            Akun & lahan
-          </p>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Profil
-          </h1>
-          <p className="mt-1.5 text-sm text-[#6B746D]">
-            Data ini dipakai untuk prakiraan cuaca dan analisis lokasi lahanmu.
-          </p>
-        </header>
-
-        {loading ? (
-          <div className="mt-6 space-y-4">
-            <div className="h-56 animate-pulse rounded-3xl bg-white" />
-            <div className="grid gap-4 sm:grid-cols-2">
-              {[0, 1, 2, 3].map((item) => (
-                <div
-                  key={item}
-                  className="h-24 animate-pulse rounded-3xl bg-white"
-                />
-              ))}
-            </div>
-          </div>
-        ) : !user ? (
-          <section className="mt-6 rounded-3xl border border-[#E7E8E0] bg-white p-8 text-center shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E7F2D4] text-[#4B6B00]">
-              <UserRound aria-hidden="true" className="h-7 w-7" />
-            </span>
-            <h2 className="mt-4 text-lg font-semibold">
-              Kamu belum masuk ke akun
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-[#6B746D]">
-              Masuk atau daftar dulu supaya data lokasi dan prakiraan cuaca
-              lahammu bisa ditampilkan.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <Link
-                href="/login"
-                className="rounded-full bg-[#2E4A32] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#243B28]"
-              >
-                Masuk
-              </Link>
-              <Link
-                href="/register"
-                className="rounded-full border border-[#E7E8E0] bg-white px-5 py-2.5 text-sm font-semibold text-[#2E4A32] transition hover:bg-[#F3F8E8]"
-              >
-                Daftar akun
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <>
-            <section className="mt-6 overflow-hidden rounded-3xl border border-[#E7E8E0] bg-white shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
-              <div className="h-28 bg-[linear-gradient(110deg,#2E4A32_0%,#4F6B1C_100%)] sm:h-32" />
-
-              <div className="px-5 pb-6 sm:px-7">
-                <div className="-mt-10 flex flex-wrap items-end justify-between gap-4 sm:-mt-12">
-                  <div className="flex items-end gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#E7F2D4] text-2xl font-bold text-[#2E4A32] ring-4 ring-white sm:h-24 sm:w-24 sm:text-3xl"
-                    >
-                      {initials}
-                    </span>
-                    <div className="pb-1">
-                      <h2 className="text-xl font-bold tracking-tight">
-                        {user.username}
-                      </h2>
-                      <p className="text-sm text-[#6B746D]">{user.email}</p>
-                    </div>
-                  </div>
-
-                  <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-[#E7F2D4] px-3 py-1 text-[11px] font-semibold text-[#4B6B00]">
-                    <ShieldCheck aria-hidden="true" size={13} />
-                    Akun aktif
-                  </span>
-                </div>
-
-                <div className="mt-6 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7EC] px-3 py-1.5 text-xs text-[#5B665F]">
-                    <MapPin
-                      aria-hidden="true"
-                      size={13}
-                      className="text-[#7C9C3C]"
-                    />
-                    {regionChip}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F7EC] px-3 py-1.5 text-xs text-[#5B665F]">
-                    <CalendarDays
-                      aria-hidden="true"
-                      size={13}
-                      className="text-[#7C9C3C]"
-                    />
-                    Bergabung sejak {joined}
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            <section
-              aria-label="Detail akun"
-              className="mt-4 grid gap-4 sm:grid-cols-2"
+    <main className="min-h-screen bg-white text-[#161616]">
+      <div className="flex min-h-screen w-full flex-col bg-white">
+        <header className="border-b border-[#ECECEC] px-4 py-3 sm:px-7">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-6">
+            <Link
+              href="/"
+              aria-label="AkuTani, ke halaman utama"
+              className="flex min-w-0 items-center gap-2.5"
             >
-              <InfoCard
-                icon={<Mail aria-hidden="true" size={16} />}
-                label="Email"
-                value={user.email}
+              <Image
+                src="/logo-wordmark.png"
+                alt="AkuTani"
+                width={753}
+                height={461}
+                priority
+                className="h-10 w-auto object-contain sm:h-12"
               />
-              <InfoCard
-                icon={<MapPin aria-hidden="true" size={16} />}
-                label="Wilayah lahan"
-                value={regionFull}
-                muted={!region}
-              />
-              <InfoCard
-                icon={<Sprout aria-hidden="true" size={16} />}
-                label="Alamat lahan"
-                value={user.address?.trim() || "Belum diisi"}
-                muted={!user.address?.trim()}
-              />
-              <InfoCard
-                icon={<CalendarDays aria-hidden="true" size={16} />}
-                label="Terdaftar"
-                value={joined}
-              />
-            </section>
+              <span className="hidden rounded-full bg-[#F3F3F3] px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] uppercase sm:inline">
+                L060
+              </span>
+            </Link>
 
-            <section className="mt-4 rounded-3xl border border-[#E7E8E0] bg-white p-5 shadow-[0_1px_2px_rgba(31,42,36,0.04)] sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold">Pengaturan akun</h2>
-                  <p className="mt-0.5 text-xs text-[#8A928B]">
-                    Ubah data profil dan lokasi lahan.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled
-                  className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-[#F4F7EC] px-4 py-2 text-xs font-semibold text-[#7C9C3C]"
-                >
-                  <PencilLine aria-hidden="true" size={14} />
-                  Ubah profil
-                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#4B6B00]">
-                    Segera
-                  </span>
-                </button>
-              </div>
+            <nav
+              aria-label="Navigasi utama"
+              className="justify-self-center flex items-center gap-0.5 rounded-full border border-[#E6E6E6] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+            >
+              <HeaderLink href="/home" icon={<House size={14} />} label="Home" />
+              <HeaderLink
+                href="/tanaman"
+                icon={<Sprout size={14} />}
+                label="Tanaman"
+              />
+              <Link
+                href="/profil"
+                aria-current="page"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#0C0C0C] px-3 py-1.5 text-xs font-semibold text-white sm:px-4"
+              >
+                <UserRound aria-hidden="true" size={14} />
+                <span className="hidden sm:inline">Profile</span>
+              </Link>
+            </nav>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#EFF1E9] pt-5">
-                <p className="max-w-md text-xs leading-relaxed text-[#8A928B]">
-                  Keluar akan menghapus sesi di perangkat ini. Data akun dan
-                  lahan tetap tersimpan.
-                </p>
+            <div className="flex items-center gap-2 sm:gap-4">
+              {user ? (
+                <span className="hidden max-w-[140px] truncate rounded-full bg-[#F3F3F3] px-3 py-1.5 text-xs text-[#3E3E3E] sm:inline">
+                  @{user.username}
+                </span>
+              ) : null}
+              {user ? (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#F0C9C4] bg-[#FDF3F1] px-4 py-2 text-xs font-semibold text-[#B4442F] transition hover:bg-[#FBE7E3]"
+                  className="text-xs font-medium text-[#3E3E3E] transition hover:text-black sm:text-sm"
                 >
-                  <LogOut aria-hidden="true" size={14} />
-                  Keluar dari akun
+                  Keluar
                 </button>
-              </div>
-            </section>
+              ) : (
+                <Link
+                  href="/login"
+                  className="rounded-full bg-[#0C0C0C] px-4 py-1.5 text-xs font-semibold text-white"
+                >
+                  Masuk
+                </Link>
+              )}
+            </div>
+          </div>
+        </header>
 
-            <p className="mt-6 text-center text-[11px] text-[#9AA29B]">
-              Ingin mencari tanaman?{" "}
-              <Link
-                href="/tanaman"
-                className="font-semibold text-[#4B6B00] hover:underline"
-              >
-                Buka halaman pencarian
-              </Link>
-              .
+        <div className="flex-1 px-4 py-7 sm:px-7 sm:py-9">
+          <div className="mx-auto w-full max-w-6xl">
+            {loading ? (
+              <ProfileSkeleton />
+            ) : !user ? (
+              <GuestState />
+            ) : (
+              <ProfileDetails
+                key={user.id}
+                user={user}
+                region={region}
+                regionLoading={regionLoading}
+                onLogout={handleLogout}
+              />
+            )}
+          </div>
+        </div>
+
+        <footer className="border-t border-[#ECECEC] px-4 py-4 sm:px-7">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-[10px] text-[#8A8A8A] sm:text-[11px]">
+            <p>© 2026 AkuTani · Dashboard Iklim &amp; Komoditas</p>
+            <p className="font-mono tracking-[0.14em] uppercase">
+              Iklim · Tanaman · Presisi
             </p>
-          </>
-        )}
+          </div>
+        </footer>
       </div>
     </main>
   );
 }
 
-function InfoCard({
+function ProfileDetails({
+  user,
+  region,
+  regionLoading,
+  onLogout,
+}: {
+  user: User;
+  region: RegionName | null;
+  regionLoading: boolean;
+  onLogout: () => void;
+}) {
+  const baseName = displayNameFrom(user.username);
+  const initial = {
+    name: baseName,
+    username: user.username,
+    email: user.email,
+    address: user.address ?? "",
+  };
+
+  const [name, setName] = useState(initial.name);
+  const [username, setUsername] = useState(initial.username);
+  const [email, setEmail] = useState(initial.email);
+  const [address, setAddress] = useState(initial.address);
+  const [notice, setNotice] = useState("");
+  const weather = useWeatherStatus(user.adm4);
+
+  const initials = initialsFrom(name || baseName);
+  const handle = username ? `@${username.replace(/^@/, "")}` : "";
+
+  const dirty =
+    name !== initial.name ||
+    username !== initial.username ||
+    email !== initial.email ||
+    address !== initial.address;
+
+  const province = titleCase(region?.province ?? "");
+  const regency = titleCase(region?.regency ?? "");
+  const district = titleCase(region?.district ?? "");
+  const village = titleCase(region?.village ?? "");
+
+  const regionLineOne =
+    village || district
+      ? [village ? `Desa ${village}` : null, district ? `Kec. ${district}` : null]
+          .filter(Boolean)
+          .join(", ")
+      : regionLoading
+        ? "Memuat wilayah..."
+        : "Wilayah belum terpetakan";
+
+  const regionLineTwo =
+    [regency, province].filter(Boolean).join(", ") ||
+    (user.adm4 ? `Kode wilayah ${user.adm4}` : "Lengkapi data wilayah akun");
+
+  const weatherLabel =
+    weather === "synced"
+      ? "Tersinkron"
+      : weather === "loading"
+        ? "Memeriksa..."
+        : weather === "error"
+          ? "Tidak tersedia"
+          : "Menunggu data";
+
+  const weatherClass =
+    weather === "synced"
+      ? "text-[#1B7A43]"
+      : weather === "error"
+        ? "text-[#B4442F]"
+        : "text-[#7A7A7A]";
+
+  function handleReset() {
+    setName(initial.name);
+    setUsername(initial.username);
+    setEmail(initial.email);
+    setAddress(initial.address);
+    setNotice("");
+  }
+
+  function handleSave() {
+    setNotice(
+      dirty
+        ? "Perubahan hanya tersimpan di halaman ini. Penyimpanan ke server belum aktif."
+        : "Belum ada perubahan untuk disimpan.",
+    );
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-[32px]">
+            Profil &amp; Lokasi Lahan
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
+            Kelola informasi akun petani, alamat lahan terdaftar, dan
+            sinkronisasi kode wilayah BMKG.
+          </p>
+        </div>
+
+        {user.adm4 ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F0FAF3] px-3 py-1.5 text-[11px] font-medium text-[#1B7A43]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#25A35A]" />
+            adm4 Terverifikasi
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+        <div className="space-y-5">
+          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5">
+            <div className="flex items-center gap-3.5">
+              <span
+                aria-hidden="true"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0C0C0C] text-base font-semibold text-white"
+              >
+                {initials || "AT"}
+              </span>
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-semibold tracking-tight">
+                  {name || baseName}
+                </h2>
+                <p className="truncate text-xs text-[#6B6B6B]">{handle}</p>
+              </div>
+            </div>
+
+            <div className="my-4 border-t border-[#EDEDED]" />
+
+            <dl className="space-y-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <dt className="shrink-0 text-xs text-[#6B6B6B]">Email</dt>
+                <dd className="min-w-0 break-all text-right text-xs font-medium text-[#2B2B2B]">
+                  {user.email}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-xs text-[#6B6B6B]">Bergabung</dt>
+                <dd className="text-xs font-medium text-[#2B2B2B]">
+                  {shortJoined(user.created_at)}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#1B7A43] uppercase">
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    user.adm4 ? "bg-[#25A35A]" : "bg-[#BDBDBD]"
+                  }`}
+                />
+                {user.adm4 ? "Wilayah BMKG aktif" : "Wilayah BMKG belum aktif"}
+              </span>
+              {user.adm4 ? (
+                <span className="shrink-0 font-mono text-[10px] text-[#8A8A8A]">
+                  {user.adm4}
+                </span>
+              ) : null}
+            </div>
+
+            <h3 className="mt-4 text-base font-semibold tracking-tight">
+              {regionLineOne}
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
+              {regionLineTwo}
+            </p>
+
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#F6F6F6] px-3 py-2.5">
+              <span className="text-[11px] text-[#6B6B6B]">
+                Status API Cuaca
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${weatherClass}`}
+              >
+                {weather === "synced" ? (
+                  <Check aria-hidden="true" size={12} />
+                ) : null}
+                {weatherLabel}
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <div className="min-w-0">
+          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:p-6">
+            <h2 className="text-xl font-semibold tracking-tight">
+              Informasi Akun
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#7A7A7A]">
+              Identitas dasar akun yang ditampilkan pada dashboard AkuTani.
+            </p>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <Field label="Nama lengkap">
+                <input
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="name"
+                  className={inputClass}
+                />
+              </Field>
+
+              <Field label="Nama pengguna">
+                <input
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                  autoComplete="username"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+
+            <div className="mt-4">
+              <Field label="Email">
+                <div className="relative">
+                  <Mail
+                    aria-hidden="true"
+                    size={15}
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#8A8A8A]"
+                  />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    autoComplete="email"
+                    className={`${inputClass} pl-9`}
+                  />
+                </div>
+              </Field>
+            </div>
+
+            <div className="my-6 border-t border-[#EDEDED]" />
+
+            <h2 className="text-xl font-semibold tracking-tight">
+              Alamat Lahan &amp; Wilayah BMKG
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[#7A7A7A]">
+              Alamat ini menentukan kode adm4 yang digunakan untuk menarik data
+              cuaca BMKG pada halaman Home.
+            </p>
+
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <Field label="Provinsi">
+                <input
+                  readOnly
+                  value={province || "—"}
+                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
+                />
+              </Field>
+              <Field label="Kota / Kabupaten">
+                <input
+                  readOnly
+                  value={regency || "—"}
+                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
+                />
+              </Field>
+              <Field label="Kecamatan">
+                <input
+                  readOnly
+                  value={district || "—"}
+                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
+                />
+              </Field>
+              <Field label="Desa / Kelurahan">
+                <input
+                  readOnly
+                  value={village || "—"}
+                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
+                />
+              </Field>
+            </div>
+
+            <div className="mt-4">
+              <Field label="Alamat lengkap lahan">
+                <input
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="Contoh: Jl. Raya Punten No. 14, RT 02/RW 04"
+                  autoComplete="street-address"
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+
+            <div className="mt-4">
+              <Field label="Kode wilayah BMKG (adm4)">
+                <input
+                  readOnly
+                  value={user.adm4 || "—"}
+                  className={`${readonlyClass} font-mono text-xs`}
+                />
+              </Field>
+              <p className="mt-2 text-[11px] leading-relaxed text-[#8A8A8A]">
+                Dipetakan otomatis dari desa &amp; kecamatan terdaftar untuk
+                sinkronisasi API BMKG.
+              </p>
+            </div>
+
+            <div className="mt-6 border-t border-[#EDEDED] pt-5">
+              {notice ? (
+                <p
+                  role="status"
+                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#F6F6F6] px-3 py-2.5 text-[11px] leading-relaxed text-[#5E5E5E]"
+                >
+                  <Info
+                    aria-hidden="true"
+                    size={14}
+                    className="mt-0.5 shrink-0"
+                  />
+                  {notice}
+                </p>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  disabled={!dirty}
+                  className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:text-[#B5B5B5]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626]"
+                >
+                  Simpan perubahan
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:px-6">
+            <div>
+              <h2 className="text-base font-semibold tracking-tight">
+                Sesi Akun
+              </h2>
+              <p className="mt-0.5 text-xs text-[#7A7A7A]">
+                Akhiri sesi masuk Anda pada perangkat ini.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-2 rounded-full border border-[#F0C9C4] bg-white px-4 py-2 text-xs font-semibold text-[#B4442F] transition hover:bg-[#FDF3F1]"
+            >
+              <LogOut aria-hidden="true" size={14} />
+              Keluar dari akun
+            </button>
+          </section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function useWeatherStatus(adm4: string): WeatherState {
+  const [weather, setWeather] = useState<WeatherState>(
+    adm4 ? "loading" : "idle",
+  );
+
+  useEffect(() => {
+    if (!adm4) return;
+
+    let alive = true;
+
+    getWeatherNow(adm4)
+      .then(() => {
+        if (alive) setWeather("synced");
+      })
+      .catch(() => {
+        if (alive) setWeather("error");
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [adm4]);
+
+  return weather;
+}
+
+function HeaderLink({
+  href,
   icon,
   label,
-  value,
-  muted = false,
 }: {
+  href: string;
   icon: React.ReactNode;
   label: string;
-  value: string;
-  muted?: boolean;
 }) {
   return (
-    <div className="rounded-3xl border border-[#E7E8E0] bg-white p-5 shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
-      <div className="flex items-center gap-2 text-[#7C9C3C]">
-        {icon}
-        <span className="text-[11px] font-medium uppercase tracking-wide text-[#8A928B]">
-          {label}
-        </span>
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-[#5E5E5E] transition hover:bg-[#F4F4F4] hover:text-[#1B1B1B] sm:px-4"
+    >
+      <span className="text-[#6B6B6B]">{icon}</span>
+      <span className="hidden sm:inline">{label}</span>
+    </Link>
+  );
+}
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-xs font-medium text-[#5B5B5B]">
+        {label}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="animate-pulse">
+      <div className="h-9 w-72 rounded-lg bg-[#F1F1F1]" />
+      <div className="mt-2 h-4 w-[420px] max-w-full rounded bg-[#F5F5F5]" />
+      <div className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+        <div className="space-y-5">
+          <div className="h-[190px] rounded-2xl bg-[#F5F5F5]" />
+          <div className="h-[170px] rounded-2xl bg-[#F5F5F5]" />
+        </div>
+        <div className="h-[540px] rounded-2xl bg-[#F5F5F5]" />
       </div>
-      <p
-        className={`mt-2 break-words text-sm font-semibold ${
-          muted ? "text-[#9AA29B]" : "text-[#1F2A24]"
-        }`}
-      >
-        {value}
+    </div>
+  );
+}
+
+function GuestState() {
+  return (
+    <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E1E1E1] bg-[#F7F7F7] text-[#1B1B1B]">
+        <UserRound aria-hidden="true" size={26} strokeWidth={1.7} />
+      </span>
+      <h1 className="mt-5 text-2xl font-bold tracking-tight">
+        Kamu belum masuk ke akun
+      </h1>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
+        Masuk atau daftar dulu supaya profil, alamat lahan, dan prakiraan cuaca
+        wilayahmu bisa ditampilkan.
       </p>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626]"
+        >
+          Masuk
+          <ArrowRight aria-hidden="true" size={14} />
+        </Link>
+        <Link
+          href="/register"
+          className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7]"
+        >
+          Daftar akun
+        </Link>
+      </div>
     </div>
   );
 }

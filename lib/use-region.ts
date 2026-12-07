@@ -43,25 +43,25 @@ export function useRegionName(user: User | null) {
       setLoading(true);
 
       try {
-        const provinces = await load("provinces", fetchProvinces);
+        const [provinces, regencies, districts, villages] = await Promise.all([
+          load("provinces", fetchProvinces),
+          load(`regencies:${user.province_id}`, () =>
+            fetchRegencies(user.province_id),
+          ),
+          load(`districts:${user.regency_id}`, () =>
+            fetchDistricts(user.regency_id),
+          ),
+          load(`villages:${user.district_id}`, () =>
+            fetchVillages(user.district_id),
+          ),
+        ]);
+
         const province =
           provinces.find((item) => item.id === user.province_id)?.name ?? null;
-
-        const regencies = await load(`regencies:${user.province_id}`, () =>
-          fetchRegencies(user.province_id),
-        );
         const regency =
           regencies.find((item) => item.id === user.regency_id)?.name ?? null;
-
-        const districts = await load(`districts:${user.regency_id}`, () =>
-          fetchDistricts(user.regency_id),
-        );
         const district =
           districts.find((item) => item.id === user.district_id)?.name ?? null;
-
-        const villages = await load(`villages:${user.district_id}`, () =>
-          fetchVillages(user.district_id),
-        );
         const village =
           villages.find((item) => item.id === user.village_id)?.name ?? null;
 

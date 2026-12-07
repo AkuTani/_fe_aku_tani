@@ -2,65 +2,136 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LayoutGrid, Search, UserRound } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { House, Leaf, UserRound } from "lucide-react";
+import type { User } from "@/lib/api";
+import { useSession } from "@/lib/use-session";
 
 const links = [
-  { href: "/home", label: "Home", icon: LayoutGrid },
-  { href: "/tanaman", label: "Cari Tanaman", icon: Search },
+  { href: "/home", label: "Home", icon: House },
+  { href: "/tanaman", label: "Tanaman", icon: Leaf },
+  { href: "/profil", label: "Profile", icon: UserRound },
 ];
 
-type SiteNavProps = {
-  initials?: string;
+type NavShellProps = {
+  user: User | null;
+  loading?: boolean;
+  onLogout?: () => void;
 };
 
-export function SiteNav({ initials }: SiteNavProps) {
+type SiteNavProps = {
+  user?: User | null;
+  onLogout?: () => void;
+};
+
+export function SiteNav({ user, onLogout }: SiteNavProps) {
+  // Halaman yang sudah punya data sesi (mis. Home) mengirim `user` langsung.
+  // Halaman lain memakai jalur sesi mandiri di bawah supaya nav tetap lengkap.
+  if (user !== undefined) {
+    return <NavShell user={user} onLogout={onLogout} />;
+  }
+
+  return <SessionSiteNav />;
+}
+
+function SessionSiteNav() {
+  const router = useRouter();
+  const { user, loading } = useSession();
+
+  async function handleLogout() {
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } finally {
+      router.replace("/login");
+      router.refresh();
+    }
+  }
+
+  return <NavShell user={user} loading={loading} onLogout={handleLogout} />;
+}
+
+function NavShell({ user, loading, onLogout }: NavShellProps) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-3 z-30 mx-auto mt-4 flex w-[calc(100%-1.5rem)] max-w-6xl items-center justify-between gap-2 rounded-2xl border border-[#E7E8E0] bg-white/95 px-3 py-2 shadow-[0_2px_12px_rgba(31,42,36,0.05)] backdrop-blur sm:gap-4 sm:rounded-full sm:px-5 sm:py-2.5">
-      <Link href="/" aria-label="AkuTani, ke halaman utama" className="flex shrink-0 items-center">
-        <Image
-          src="/logo-wordmark.png"
-          alt="AkuTani"
-          width={753}
-          height={461}
-          priority
-          className="h-10 w-auto object-contain sm:h-11"
-        />
-      </Link>
+    <header className="sticky top-0 z-40 border-b border-[#E7E9E4] bg-white/95 backdrop-blur">
+      <div className="mx-auto grid h-16 w-full max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6">
+        <Link
+          href="/home"
+          aria-label="AkuTani, ke halaman utama"
+          className="flex min-w-0 items-center gap-2 justify-self-start"
+        >
+          <Image
+            src="/logo-wordmark.png"
+            alt="AkuTani"
+            width={753}
+            height={461}
+            priority
+            className="h-10 w-auto object-contain sm:h-12"
+          />
+          <span className="hidden rounded-full bg-[#F3F3F1] px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] uppercase md:inline">
+            Logo
+          </span>
+        </Link>
 
-      <nav aria-label="Navigasi utama" className="flex items-center gap-1">
-        {links.map(({ href, label, icon: Icon }) => {
-          const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+        <nav
+          aria-label="Navigasi utama"
+          className="flex items-center gap-0.5 rounded-full border border-[#E8EAE5] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+        >
+          {links.map(({ href, label, icon: Icon }) => {
+            const active =
+              href === "/home"
+                ? pathname === "/home" || pathname === "/"
+                : pathname.startsWith(href);
 
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              aria-label={label}
-              className={`flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition sm:px-4 ${
-                active
-                  ? "border-[#CFE3AE] bg-[#E7F2D4] text-[#2E4A32]"
-                  : "border-transparent text-[#5B665F] hover:bg-[#F5F6F1]"
-              }`}
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                aria-label={label}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition sm:px-3.5 sm:text-xs ${
+                  active
+                    ? "bg-[#0C0C0C] text-white"
+                    : "text-[#5E5E5E] hover:bg-[#F4F4F2] hover:text-[#1B1B1B]"
+                }`}
+              >
+                <Icon aria-hidden="true" size={14} />
+                <span className="hidden sm:inline">{label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex min-w-0 items-center gap-2 justify-self-end sm:gap-4">
+          {loading ? (
+            <span className="h-7 w-20 animate-pulse rounded-full bg-[#F1F1EF]" />
+          ) : user ? (
+            <span className="hidden max-w-[150px] truncate rounded-full bg-[#F3F3F1] px-3 py-1.5 text-[11px] text-[#5E5E5E] sm:inline-flex">
+              @{user.username}
+            </span>
+          ) : null}
+
+          {loading ? (
+            <span className="h-7 w-12 animate-pulse rounded-full bg-[#F1F1EF]" />
+          ) : user && onLogout ? (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="text-xs font-medium text-[#3E3E3E] transition hover:text-black sm:text-[13px]"
             >
-              <Icon aria-hidden="true" size={15} />
-              <span className="hidden sm:inline">{label}</span>
+              Keluar
+            </button>
+          ) : (
+            <Link
+              href="/login"
+              className="rounded-full bg-[#0C0C0C] px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#262626] sm:text-xs"
+            >
+              Masuk
             </Link>
-          );
-        })}
-      </nav>
-
-      <Link
-        href="/profil"
-        aria-label="Buka profil"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2E4A32] text-xs font-semibold text-white ring-2 ring-white transition hover:ring-[#CFE3AE] sm:h-10 sm:w-10 sm:text-sm"
-      >
-        {initials ? initials : <UserRound aria-hidden="true" size={17} />}
-      </Link>
+          )}
+        </div>
+      </div>
     </header>
   );
 }
