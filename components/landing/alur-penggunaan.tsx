@@ -118,7 +118,7 @@ export function AlurPenggunaan() {
         <div className="text-center">
           <p
             data-motion="reveal"
-            className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#7C9C3C]"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#4B6B00]"
           >
             Alur Penggunaan
           </p>
@@ -130,7 +130,7 @@ export function AlurPenggunaan() {
           </h2>
           <p
             data-motion="reveal"
-            className="mx-auto mt-4 max-w-[540px] text-[12px] leading-relaxed text-gray-500"
+            className="mx-auto mt-4 max-w-[540px] text-[13px] leading-relaxed text-gray-500"
           >
             Dirancang ringkas agar petani dan pengelola lahan bisa langsung
             memeriksa kecocokan komoditas.
@@ -139,7 +139,7 @@ export function AlurPenggunaan() {
       </div>
 
       <div className="mt-14 lg:mt-16">
-        <div className="scrollbar-hide overflow-x-auto pb-4 lg:overflow-visible lg:pb-0">
+        <div className="scrollbar-hide overflow-x-auto pb-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] lg:overflow-visible lg:pb-0">
           <div
             ref={trackRef}
             role="list"
@@ -159,7 +159,7 @@ export function AlurPenggunaan() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAF3DC] text-[#4B6B00]">
                       <Icon size={20} />
                     </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-gray-400">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B6B]">
                       {step.label}
                     </span>
                   </div>
@@ -171,7 +171,7 @@ export function AlurPenggunaan() {
                     {step.description}
                   </p>
 
-                  <span className="mt-auto pt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-[#7C9C3C]">
+                  <span className="mt-auto pt-6 font-mono text-[11px] uppercase tracking-[0.16em] text-[#4B6B00]">
                     0{index + 1} / 04
                   </span>
                 </div>
@@ -181,7 +181,7 @@ export function AlurPenggunaan() {
         </div>
       </div>
 
-      <p className="mt-5 text-center font-mono text-[9px] uppercase tracking-[0.16em] text-gray-400">
+      <p className="mt-5 text-center font-mono text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">
         <span className="lg:hidden">Geser ke samping untuk melihat tahapan</span>
         <span className="hidden lg:inline">
           Scroll untuk menelusuri setiap tahap

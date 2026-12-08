@@ -175,7 +175,7 @@ export default function Home() {
       )}% di ${village ? `Desa ${village}` : "lokasi lahanmu"} berada tepat di rentang optimal pertumbuhan umbi ${topRecommendation.name}.`
     : topRecommendation.description;
 
-  const updatedLabel = updatedAt ? "baru saja" : "menunggu data BMKG";
+  const updatedLabel = updatedAt ? "kurasi indikatif" : "menunggu data BMKG";
 
   const weatherDescription = weather
     ? capitalize(weather.description)
@@ -285,9 +285,7 @@ export default function Home() {
               <MetricCard
                 icon={<Droplets aria-hidden="true" className="h-4 w-4" />}
                 label="Kelembapan"
-                value={
-                  weather ? `${Math.round(weather.humidity)}%` : "—"
-                }
+                value={weather ? `${Math.round(weather.humidity)}%` : "—"}
                 accent
               />
               <MetricCard
@@ -336,8 +334,8 @@ export default function Home() {
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
                 Peringkat kecocokan tertinggi berdasarkan iklim mikro{" "}
-                {village ? `Desa ${village}` : "lokasi lahanmu"} (diperbarui{" "}
-                {updatedLabel}).
+                {village ? `Desa ${village}` : "lokasi lahanmu"} ({updatedLabel}
+                ).
               </p>
               <span className="mt-3 inline-flex rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] text-[#6B6B6B]">
                 {homeRecommendations.length} dari {HOME_TOTAL_COMMODITIES}{" "}
@@ -443,13 +441,7 @@ function MetricCard({
   );
 }
 
-function IdealChip({
-  label,
-  tone,
-}: {
-  label: string;
-  tone?: "green";
-}) {
+function IdealChip({ label, tone }: { label: string; tone?: "green" }) {
   return (
     <span
       className={`rounded-full border px-3 py-1.5 text-[10px] ${

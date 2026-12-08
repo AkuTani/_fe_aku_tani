@@ -61,7 +61,7 @@ export function TentangAkutani() {
         <div>
           <p
             data-motion="reveal"
-            className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#7C9C3C]"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#4B6B00]"
           >
             Tentang AkuTani
           </p>
@@ -111,10 +111,10 @@ export function TentangAkutani() {
           className="rounded-2xl border border-[#E7E8E0] bg-[#FAFAF8] p-6 sm:p-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gray-500">
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B]">
               Dari literatur ke keputusan
             </p>
-            <span className="rounded-full border border-[#D9E4C9] bg-white px-2.5 py-1 font-mono text-[9px] text-[#4B6B00]">
+            <span className="rounded-full border border-[#D9E4C9] bg-white px-2.5 py-1 font-mono text-[11px] text-[#4B6B00]">
               3 sumber data
             </span>
           </div>
@@ -133,11 +133,11 @@ export function TentangAkutani() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-semibold">{source.title}</p>
-                    <p className="mt-0.5 truncate text-[10.5px] text-gray-500">
+                    <p className="mt-0.5 truncate text-[12px] text-[#6B6B6B]">
                       {source.detail}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full border border-[#E0E0DA] px-2 py-0.5 font-mono text-[8.5px] tracking-wide text-gray-400">
+                  <span className="shrink-0 rounded-full border border-[#E0E0DA] px-2 py-0.5 font-mono text-[11px] tracking-wide text-[#6B6B6B]">
                     {source.badge}
                   </span>
                 </div>
@@ -145,7 +145,7 @@ export function TentangAkutani() {
             })}
           </div>
 
-          <div className="my-4 flex items-center gap-3 font-mono text-[9px] uppercase tracking-[0.16em] text-gray-400">
+          <div className="my-4 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#6B6B6B]">
             <span className="h-px flex-1 bg-[#E7E8E0]" />
             dianalisis menjadi
             <span className="h-px flex-1 bg-[#E7E8E0]" />
@@ -155,11 +155,11 @@ export function TentangAkutani() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[13px] font-semibold">Oryza Sativa L.</p>
-                <p className="mt-1 text-[10.5px] text-white/45">
+                <p className="mt-1 text-[12px] text-white/60">
                   Suhu 20-25°C · RH 76% · Matahari Penuh
                 </p>
               </div>
-              <span className="shrink-0 rounded-full border border-[#33552A] bg-[#152410] px-2.5 py-1 font-mono text-[9px] text-[#8BD267]">
+              <span className="shrink-0 rounded-full border border-[#33552A] bg-[#152410] px-2.5 py-1 font-mono text-[11px] text-[#8BD267]">
                 Suitable: true
               </span>
             </div>
@@ -167,7 +167,7 @@ export function TentangAkutani() {
               {checks.map((check) => (
                 <span
                   key={check}
-                  className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[8.5px] text-white/45"
+                  className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[11px] text-white/60"
                 >
                   {check}
                 </span>
@@ -175,7 +175,7 @@ export function TentangAkutani() {
             </div>
           </div>
 
-          <p className="mt-4 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-gray-400">
+          <p className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.14em] text-[#6B6B6B]">
             Setiap tanaman baru = +1 profil di katalog
           </p>
         </div>

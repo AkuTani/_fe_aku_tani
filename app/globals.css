@@ -118,7 +118,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
@@ -178,6 +178,11 @@
       animation-delay: 0.3s;
       animation-duration: 0.55s;
     }
+
+    [data-motion="hero-panel"] {
+      animation-delay: 0.05s;
+      animation-duration: 0.7s;
+    }
   }
 }
 
@@ -195,6 +200,11 @@
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #3f7d26;
+  outline-offset: 2px;
 }
 
 .scrollbar-hide::-webkit-scrollbar {

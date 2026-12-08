@@ -1,10 +1,9 @@
 import { getMarketingPlants } from "@/lib/plant-catalog";
-import { HeroCatalogReveal } from "./hero-catalog-reveal";
 import { PlantRail } from "./plant-rail";
 
 export function HeroCatalogSkeleton() {
   return (
-    <div className="mt-14 w-full max-w-[960px] rounded-2xl bg-[#0A0A0A] p-5 text-left text-white sm:p-7">
+    <div className="mt-12 w-full max-w-[960px] rounded-2xl bg-[#0A0A0A] p-5 text-left text-white sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-2">
           <div className="h-2 w-24 animate-pulse rounded bg-white/10" />
@@ -23,7 +22,7 @@ export function HeroCatalogSkeleton() {
         {Array.from({ length: 5 }).map((_, index) => (
           <div
             key={index}
-            className="h-[197px] w-[200px] shrink-0 animate-pulse rounded-xl border border-white/10 bg-[#111111] sm:h-[207px] sm:w-[168px]"
+            className="h-[197px] w-[200px] shrink-0 animate-pulse rounded-xl border border-white/10 bg-[#111111] sm:h-[207px] sm:w-[168px] lg:w-[calc((100%-3rem)/5)]"
           />
         ))}
       </div>
@@ -38,14 +37,14 @@ export async function HeroCatalog() {
   const plants = await getMarketingPlants();
 
   return (
-    <HeroCatalogReveal>
-      <div className="mt-14 w-full max-w-[960px] rounded-2xl bg-[#0A0A0A] p-5 text-left text-white selection:bg-[#8BD267]/25 selection:text-white sm:p-7">
+    <div data-motion="hero-panel" className="flex w-full justify-center">
+      <div className="mt-12 w-full max-w-[960px] rounded-2xl bg-[#0A0A0A] p-5 text-left text-white selection:bg-[#8BD267]/25 selection:text-white sm:p-7">
         <PlantRail plants={plants} />
 
         <p className="mt-4 text-[12px] leading-relaxed text-white/55">
           Sebagian profil tanaman dibuat AI dan belum diverifikasi.
         </p>
       </div>
-    </HeroCatalogReveal>
+    </div>
   );
 }

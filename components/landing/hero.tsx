@@ -6,7 +6,7 @@ import { HeroCatalog, HeroCatalogSkeleton } from "./hero-catalog";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-[#F7F7F5] px-5 py-16 selection:bg-[#E7F2D4] selection:text-[#16240F] sm:px-8 sm:py-12">
+    <section className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col justify-center overflow-hidden bg-[#F7F7F5] px-5 py-16 selection:bg-[#E7F2D4] selection:text-[#16240F] sm:px-8 sm:py-9">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 opacity-40"
@@ -31,7 +31,7 @@ export function Hero() {
       <div className="mx-auto flex w-full max-w-[1120px] flex-col items-center text-center">
         <span
           data-motion="hero-badge"
-          className="inline-flex items-center gap-2 rounded-full border border-[#D9E4C9] bg-white/70 px-4 py-2 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#4B6B00]"
+          className="inline-flex items-center gap-2 rounded-full border border-[#D9E4C9] bg-white/70 px-4 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#4B6B00]"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#7C9C3C]" />
           Integrasi Data Cuaca BMKG
@@ -39,10 +39,9 @@ export function Hero() {
 
         <h1
           data-motion="hero-title"
-          className="mt-8 w-full max-w-[760px] text-[32px] font-bold leading-[1.1] tracking-tight sm:text-[46px]"
+          className="mt-8 w-full max-w-[760px] text-balance text-[32px] font-bold leading-[1.1] tracking-tight md:text-[46px]"
         >
-          Ketahui tanaman paling cocok
-          <br className="hidden sm:block" /> sebelum Anda mulai menanam.
+          Ketahui tanaman paling cocok sebelum Anda mulai menanam.
         </h1>
 
         <p

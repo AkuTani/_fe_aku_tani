@@ -6,7 +6,7 @@ export const UI_CSS = `
 }
 .akutani-figure-head{
   display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;
-  padding:4px 6px 8px;color:#8a928b;font-size:9px;font-weight:700;
+  padding:4px 6px 8px;color:#6b6b6b;font-size:11px;font-weight:700;
   letter-spacing:.12em;text-transform:uppercase;
 }
 .akutani-figure-art svg{display:block;width:100%;height:auto;overflow:visible}
@@ -18,10 +18,10 @@ export const UI_CSS = `
 .akutani-dot.warn{background:#b7791f}
 .akutani-readout strong{font-size:13px;letter-spacing:-.01em}
 .akutani-value{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:11px;color:#6b746d}
-.akutani-status{margin-left:auto;padding:4px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.03em}
+.akutani-status{margin-left:auto;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.03em}
 .akutani-status.ok{background:#e6f2d4;color:#35561a}
 .akutani-status.warn{background:#f6e8cd;color:#7a4f10}
-.akutani-note{margin:8px 4px 0;font-size:10.5px;line-height:1.5;color:#8a928b}
+.akutani-note{margin:8px 4px 0;font-size:12px;line-height:1.5;color:#6b6b6b}
 .akutani-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 4px 0}
 .akutani-chip{
   flex:1 1 0;min-width:110px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
@@ -31,24 +31,25 @@ export const UI_CSS = `
 }
 .akutani-chip:hover{border-color:#c8d0b7;transform:translateY(-1px)}
 .akutani-chip.active{border-color:#8aa35a;background:#f1f6e5;box-shadow:inset 0 0 0 1px #8aa35a}
+.akutani-chip:focus-visible{outline:2px solid #3f7d26;outline-offset:2px}
 .akutani-chip span{font-size:11px;font-weight:800}
-.akutani-chip small{font-size:9.5px;color:#8a928b;font-weight:600}
+.akutani-chip small{font-size:11px;color:#6b6b6b;font-weight:600}
 .akutani-legend{
   display:flex;flex-wrap:wrap;gap:12px 18px;margin:12px 4px 0;padding-top:10px;
-  border-top:1px solid #e7e8e0;color:#8a928b;font-size:9.5px;font-weight:600;
+  border-top:1px solid #e7e8e0;color:#6b6b6b;font-size:12px;font-weight:600;
 }
 .akutani-legend span{display:inline-flex;align-items:center;gap:6px}
 .akutani-legend i{display:inline-block;width:14px;height:4px;border-radius:999px}
 .akutani-legend .arc{background:#435e19}
 .akutani-legend .ideal{background:#8a6a3a;height:2px}
 .akutani-legend .sample{background:#435e19;height:2px}
-.akutani-hint{margin:8px 4px 0;font-size:9.5px;color:#8a928b}
+.akutani-hint{margin:8px 4px 0;font-size:12px;color:#6b6b6b}
 @media (max-width:880px){
   .akutani-chips{gap:6px}
   .akutani-chip{min-width:0;flex:1 1 calc(33.333% - 4px);padding:8px}
-  .akutani-chip span{font-size:10px}
-  .akutani-chip small{font-size:8.5px}
-  .akutani-figure-head{font-size:8px;letter-spacing:.08em}
+  .akutani-chip span{font-size:11px}
+  .akutani-chip small{font-size:11px}
+  .akutani-figure-head{font-size:11px;letter-spacing:.08em}
 }
 @media (max-width:560px){
   .akutani-figure-card{padding:10px 10px 12px;border-radius:20px}

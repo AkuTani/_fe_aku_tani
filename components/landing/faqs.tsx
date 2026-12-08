@@ -39,7 +39,7 @@ export function Faqs() {
         <div className="text-center">
           <p
             data-motion="reveal"
-            className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#7C9C3C]"
+            className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#4B6B00]"
           >
             Pertanyaan Umum
           </p>
@@ -66,11 +66,11 @@ export function Faqs() {
               open={index === 0}
               className="group rounded-xl border border-[#E7E8E0] bg-white px-6 py-5"
             >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 rounded-sm text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
                 <span>{faq.question}</span>
                 <ChevronDown
                   size={16}
-                  className="shrink-0 text-gray-400 transition group-open:rotate-180"
+                  className="shrink-0 text-[#6B6B6B] transition group-open:rotate-180"
                 />
               </summary>
               <p className="mt-3 max-w-[720px] text-[12px] leading-relaxed text-gray-500">
