@@ -1,90 +1,78 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Bot, Send } from "lucide-react";
-import type { HomeRecommendation } from "@/lib/home-recommendations";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AlertCircle, Bot, Send } from "lucide-react";
+import { ApiError, sendChat, type ChatTurn } from "@/lib/api";
 
 type Message = {
-  role: "bot" | "user";
+  role: "user" | "assistant";
   text: string;
 };
 
 type HomeAssistantProps = {
   regionLabel: string;
-  topRecommendation: HomeRecommendation;
   weather: { temp: number; humidity: number } | null;
 };
 
-const suggestions = ["Fitur utama", "Sumber BMKG", "Ubah lokasi"];
+const DEFAULT_SUGGESTIONS = ["Fitur utama", "Sumber BMKG", "Ubah lokasi"];
 
-export function HomeAssistant({
-  regionLabel,
-  topRecommendation,
-  weather,
-}: HomeAssistantProps) {
-  const [customMessages, setCustomMessages] = useState<Message[] | null>(null);
+export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>(DEFAULT_SUGGESTIONS);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [needsLogin, setNeedsLogin] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<number | null>(null);
 
-  const intro = useMemo<Message[]>(() => {
-    const weatherLine = weather
-      ? `Suhu ${Math.round(weather.temp)}°C dan kelembapan ${Math.round(
-          weather.humidity,
-        )}% dari kode adm4 ${regionLabel} cocok dengan rentang tumbuh optimal (${
-          topRecommendation.tempIdeal[0]
-        }–${topRecommendation.tempIdeal[1]}°C).`
-      : `Skor ${topRecommendation.score}% berasal dari kecocokan suhu, kelembapan, dan ketinggian lahan di ${regionLabel}.`;
-
-    return [
-      {
-        role: "bot",
-        text: `Halo! Ada yang bisa dibantu soal cara kerja API BMKG atau analisis kecocokan tanaman di ${regionLabel}?`,
-      },
-      {
-        role: "user",
-        text: `Mengapa ${topRecommendation.name} mendapat skor ${topRecommendation.score}%?`,
-      },
-      { role: "bot", text: weatherLine },
-    ];
-  }, [regionLabel, topRecommendation, weather]);
-
-  const messages = customMessages ?? intro;
+  const welcome = weather
+    ? `Halo! Saya Asisten AkuTani. Cuaca di ${regionLabel} saat ini ${Math.round(
+        weather.temp,
+      )}°C dengan kelembapan ${Math.round(
+        weather.humidity,
+      )}%. Tanya apa saja soal tanaman atau cara pakai AkuTani.`
+    : `Halo! Saya Asisten AkuTani. Tanya apa saja soal tanaman, cuaca, atau cara pakai AkuTani di ${regionLabel}.`;
 
   useEffect(() => {
     const element = scrollRef.current;
     if (element) element.scrollTop = element.scrollHeight;
-  }, [messages, pending]);
+  }, [messages, pending, error, needsLogin, welcome]);
 
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current !== null) {
-        window.clearTimeout(timeoutRef.current);
-      }
-    };
-  }, []);
-
-  function send(value: string) {
+  async function send(value: string) {
     const text = value.trim();
     if (!text || pending) return;
 
-    const nextMessages: Message[] = [...messages, { role: "user", text }];
-    setCustomMessages(nextMessages);
+    const history: ChatTurn[] = messages.slice(-10).map((message) => ({
+      role: message.role,
+      content: message.text,
+    }));
+
+    setMessages((current) => [...current, { role: "user", text }]);
     setInput("");
     setPending(true);
+    setError(null);
+    setNeedsLogin(false);
 
-    timeoutRef.current = window.setTimeout(() => {
-      setCustomMessages((current) => [
-        ...(current ?? nextMessages),
-        {
-          role: "bot",
-          text: `Mode pratinjau: jawaban asisten AI belum tersambung ke model. Data cuaca dan rekomendasi di halaman ini tetap dihitung dari BMKG dan kurasi AkuTani.`,
-        },
+    try {
+      const reply = await sendChat(text, history);
+      setMessages((current) => [
+        ...current,
+        { role: "assistant", text: reply.answer },
       ]);
+      if (reply.suggestions?.length) {
+        setSuggestions(reply.suggestions.slice(0, 3));
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setNeedsLogin(true);
+      } else {
+        setError("Asisten sedang tidak bisa dihubungi. Coba lagi sebentar.");
+      }
+    } finally {
       setPending(false);
-    }, 650);
+    }
   }
 
   return (
@@ -116,6 +104,15 @@ export function HomeAssistant({
         ref={scrollRef}
         className="min-h-0 flex-1 space-y-5 overflow-y-auto border-y border-[#EEF0EB] bg-[#FCFCFA] px-4 py-5 sm:px-5"
       >
+        <div className="flex flex-col items-start">
+          <span className="mb-1.5 pl-1 text-[10px] text-[#1F7A44]">
+            AkuTani Bot
+          </span>
+          <p className="max-w-[92%] rounded-2xl border border-[#E8EAE5] bg-white px-3.5 py-3 text-[12px] leading-relaxed text-[#2B2B2B]">
+            {welcome}
+          </p>
+        </div>
+
         {messages.map((message, index) => (
           <div
             key={`${message.role}-${index}`}
@@ -157,6 +154,27 @@ export function HomeAssistant({
               <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A]" />
             </span>
           </div>
+        ) : null}
+
+        {error ? (
+          <p className="flex items-start gap-2 rounded-xl bg-[#FAF4F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#8A5A4A]">
+            <AlertCircle
+              aria-hidden="true"
+              size={13}
+              className="mt-0.5 shrink-0"
+            />
+            {error}
+          </p>
+        ) : null}
+
+        {needsLogin ? (
+          <p className="rounded-xl bg-[#FAF4F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#8A5A4A]">
+            Sesi kamu sudah berakhir.{" "}
+            <Link href="/login" className="font-semibold underline">
+              Masuk ulang
+            </Link>{" "}
+            untuk memakai asisten.
+          </p>
         ) : null}
       </div>
 

@@ -46,6 +46,16 @@ export type WeatherNow = {
   location: string;
 };
 
+export type ChatTurn = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export type ChatReply = {
+  answer: string;
+  suggestions?: string[];
+};
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -95,6 +105,16 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export function getProfile() {
   return request<User>("/users/profile");
+}
+
+export function sendChat(message: string, history: ChatTurn[] = []) {
+  return request<ChatReply>("/chat", {
+    method: "POST",
+    body: JSON.stringify({
+      message,
+      history: history.slice(-10),
+    }),
+  });
 }
 
 export function resolvePlant(name: string, aliases: string[] = []) {

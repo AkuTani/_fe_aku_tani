@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
-const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg"]);
+const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg", "chat"]);
 
 async function handler(
   request: Request,
