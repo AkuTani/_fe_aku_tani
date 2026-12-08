@@ -6,7 +6,7 @@ import type { MarketingPlant } from "@/lib/plant-catalog";
 
 function Stat({ label }: { label: string }) {
   return (
-    <span className="rounded-full border border-white/10 bg-white/[0.02] px-2 py-0.5 font-mono text-[8.5px] text-white/50">
+    <span className="shrink-0 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.02] px-2 py-0.5 font-mono text-[9px] text-white/60">
       {label}
     </span>
   );
@@ -19,17 +19,17 @@ function PlantCard({ plant }: { plant: MarketingPlant }) {
         <div className="min-w-0">
           <p className="truncate text-[12.5px] font-semibold">{plant.name}</p>
           {plant.scientificName ? (
-            <p className="mt-0.5 truncate text-[9.5px] italic text-white/35">
+            <p className="mt-0.5 truncate text-[9.5px] italic text-white/50">
               {plant.scientificName}
             </p>
           ) : null}
         </div>
-        <span className="shrink-0 rounded-full border border-[#33552A] bg-[#152410] px-2 py-0.5 font-mono text-[8px] font-medium text-[#8BD267]">
+        <span className="shrink-0 rounded-full border border-[#33552A] bg-[#152410] px-2 py-0.5 font-mono text-[9px] font-medium text-[#8BD267]">
           {plant.verified ? "Verified" : "AI"}
         </span>
       </div>
 
-      <p className="mt-3 line-clamp-2 text-[10px] leading-relaxed text-white/45">
+      <p className="mt-3 line-clamp-2 text-[10px] leading-relaxed text-white/55">
         {plant.description}
       </p>
 
@@ -40,6 +40,34 @@ function PlantCard({ plant }: { plant: MarketingPlant }) {
         {plant.water ? <Stat label={`Air ${plant.water}`} /> : null}
       </div>
     </div>
+  );
+}
+
+function RailButton({
+  direction,
+  disabled,
+  onClick,
+}: {
+  direction: "left" | "right";
+  disabled: boolean;
+  onClick: () => void;
+}) {
+  const Icon = direction === "left" ? ChevronLeft : ChevronRight;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={
+        direction === "left"
+          ? "Geser komoditas ke kiri"
+          : "Geser komoditas ke kanan"
+      }
+      className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 text-white/60 transition hover:border-[#8BD267]/60 hover:text-[#8BD267] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8BD267] disabled:pointer-events-none disabled:border-white/5 disabled:text-white/20"
+    >
+      <Icon size={14} strokeWidth={1.75} />
+    </button>
   );
 }
 
@@ -85,49 +113,62 @@ export function PlantRail({ plants }: { plants: MarketingPlant[] }) {
   };
 
   return (
-    <div className="relative mt-5">
-      <div
-        ref={railRef}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {plants.map((plant) => (
-          <PlantCard key={plant.id} plant={plant} />
-        ))}
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        <div>
+          <p className="font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-[#8BD267]">
+            Katalog Tanaman
+          </p>
+          <h2 className="mt-1.5 text-[20px] font-semibold tracking-[-0.01em]">
+            Data agronomis dari API AkuTani
+          </h2>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 font-mono text-[9px] text-white/60">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#8BD267]" />
+            {plants.length} komoditas
+          </span>
+          <div className="hidden items-center gap-1.5 sm:flex">
+            <RailButton
+              direction="left"
+              disabled={!canScrollLeft}
+              onClick={() => scrollByCards(-1)}
+            />
+            <RailButton
+              direction="right"
+              disabled={!canScrollRight}
+              onClick={() => scrollByCards(1)}
+            />
+          </div>
+        </div>
       </div>
 
-      {canScrollLeft ? (
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#0A0A0A] to-transparent" />
-      ) : null}
-      {canScrollRight ? (
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#0A0A0A] to-transparent" />
-      ) : null}
+      {plants.length > 0 ? (
+        <>
+          <div
+            ref={railRef}
+            tabIndex={0}
+            role="region"
+            aria-label="Katalog komoditas AkuTani"
+            className="mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8BD267]/50 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {plants.map((plant) => (
+              <PlantCard key={plant.id} plant={plant} />
+            ))}
+          </div>
 
-      {canScrollLeft ? (
-        <button
-          type="button"
-          onClick={() => scrollByCards(-1)}
-          aria-label="Geser komoditas ke kiri"
-          className="absolute left-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A]/90 text-white/70 backdrop-blur transition hover:border-[#8BD267] hover:text-[#8BD267]"
-        >
-          <ChevronLeft size={16} />
-        </button>
-      ) : null}
-      {canScrollRight ? (
-        <button
-          type="button"
-          onClick={() => scrollByCards(1)}
-          aria-label="Geser komoditas ke kanan"
-          className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0A0A0A]/90 text-white/70 backdrop-blur transition hover:border-[#8BD267] hover:text-[#8BD267]"
-        >
-          <ChevronRight size={16} />
-        </button>
-      ) : null}
-
-      {canScrollRight ? (
-        <p className="mt-3 font-mono text-[8.5px] uppercase tracking-[0.16em] text-white/30">
-          Geser ke samping untuk melihat komoditas lainnya
+          {canScrollRight ? (
+            <p className="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/50 sm:hidden">
+              Geser ke samping untuk melihat komoditas lainnya
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <p className="mt-6 font-mono text-[12px] leading-relaxed text-white/55">
+          Katalog tanaman belum tersedia. Periksa koneksi ke API server.
         </p>
-      ) : null}
+      )}
     </div>
   );
 }

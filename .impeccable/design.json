@@ -1,0 +1,683 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T04:48:47.554Z",
+  "title": "Design System: AkuTani",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Near-Black Ink",
+        "canonical": "#0A0A0A",
+        "tonalRamp": [
+          "oklch(0.20 0.007 89.9)",
+          "oklch(0.30 0.012 89.9)",
+          "oklch(0.40 0.012 89.9)",
+          "oklch(0.50 0.012 89.9)",
+          "oklch(0.60 0.012 89.9)",
+          "oklch(0.70 0.012 89.9)",
+          "oklch(0.80 0.012 89.9)",
+          "oklch(0.90 0.007 89.9)"
+        ],
+        "purpose": "Every primary action, active nav item, and dark data panel."
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Ink Hover",
+        "canonical": "#1B2A10",
+        "tonalRamp": [
+          "oklch(0.20 0.026 133.5)",
+          "oklch(0.30 0.048 133.5)",
+          "oklch(0.40 0.044 133.5)",
+          "oklch(0.50 0.041 133.5)",
+          "oklch(0.60 0.037 133.5)",
+          "oklch(0.70 0.033 133.5)",
+          "oklch(0.80 0.029 133.5)",
+          "oklch(0.90 0.014 133.5)"
+        ],
+        "purpose": "Hover fill on primary pills; a green-black that lets the brand surface on interaction."
+      },
+      "ink-body": {
+        "role": "neutral",
+        "displayName": "Ink Body",
+        "canonical": "#1A1A1A",
+        "tonalRamp": [
+          "oklch(0.20 0.007 89.9)",
+          "oklch(0.30 0.012 89.9)",
+          "oklch(0.40 0.012 89.9)",
+          "oklch(0.50 0.012 89.9)",
+          "oklch(0.60 0.012 89.9)",
+          "oklch(0.70 0.012 89.9)",
+          "oklch(0.80 0.012 89.9)",
+          "oklch(0.90 0.007 89.9)"
+        ],
+        "purpose": "Headings and paragraph text on paper surfaces."
+      },
+      "ink-botanical": {
+        "role": "neutral",
+        "displayName": "Botanical Ink",
+        "canonical": "#1F2A24",
+        "tonalRamp": [
+          "oklch(0.20 0.010 161.0)",
+          "oklch(0.30 0.018 161.0)",
+          "oklch(0.40 0.017 161.0)",
+          "oklch(0.50 0.016 161.0)",
+          "oklch(0.60 0.014 161.0)",
+          "oklch(0.70 0.013 161.0)",
+          "oklch(0.80 0.012 161.0)",
+          "oklch(0.90 0.007 161.0)"
+        ],
+        "purpose": "Text on plant-data cards; a near-black carrying a green cast."
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "#F7F7F5",
+        "tonalRamp": [
+          "oklch(0.20 0.007 106.4)",
+          "oklch(0.30 0.012 106.4)",
+          "oklch(0.40 0.012 106.4)",
+          "oklch(0.50 0.012 106.4)",
+          "oklch(0.60 0.012 106.4)",
+          "oklch(0.70 0.012 106.4)",
+          "oklch(0.80 0.012 106.4)",
+          "oklch(0.90 0.007 106.4)"
+        ],
+        "purpose": "Marketing page ground and footer."
+      },
+      "paper-panel": {
+        "role": "neutral",
+        "displayName": "Panel Paper",
+        "canonical": "#FAFAF8",
+        "tonalRamp": [
+          "oklch(0.20 0.007 106.4)",
+          "oklch(0.30 0.012 106.4)",
+          "oklch(0.40 0.012 106.4)",
+          "oklch(0.50 0.012 106.4)",
+          "oklch(0.60 0.012 106.4)",
+          "oklch(0.70 0.012 106.4)",
+          "oklch(0.80 0.012 106.4)",
+          "oklch(0.90 0.007 106.4)"
+        ],
+        "purpose": "Framed sections and inset cards sitting on Warm Paper."
+      },
+      "paper-dim": {
+        "role": "neutral",
+        "displayName": "Dim Paper",
+        "canonical": "#F7F7F2",
+        "tonalRamp": [
+          "oklch(0.20 0.007 106.5)",
+          "oklch(0.30 0.012 106.5)",
+          "oklch(0.40 0.012 106.5)",
+          "oklch(0.50 0.012 106.5)",
+          "oklch(0.60 0.012 106.5)",
+          "oklch(0.70 0.012 106.5)",
+          "oklch(0.80 0.012 106.5)",
+          "oklch(0.90 0.007 106.5)"
+        ],
+        "purpose": "Data strips inside white cards."
+      },
+      "canvas-app": {
+        "role": "neutral",
+        "displayName": "Dashboard Canvas",
+        "canonical": "#F4F5F2",
+        "tonalRamp": [
+          "oklch(0.20 0.007 121.6)",
+          "oklch(0.30 0.012 121.6)",
+          "oklch(0.40 0.012 121.6)",
+          "oklch(0.50 0.012 121.6)",
+          "oklch(0.60 0.012 121.6)",
+          "oklch(0.70 0.012 121.6)",
+          "oklch(0.80 0.012 121.6)",
+          "oklch(0.90 0.007 121.6)"
+        ],
+        "purpose": "App shell ground beneath white cards."
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#E7E8E0",
+        "tonalRamp": [
+          "oklch(0.20 0.007 112.4)",
+          "oklch(0.30 0.012 112.4)",
+          "oklch(0.40 0.012 112.4)",
+          "oklch(0.50 0.012 112.4)",
+          "oklch(0.60 0.012 112.4)",
+          "oklch(0.70 0.012 112.4)",
+          "oklch(0.80 0.012 112.4)",
+          "oklch(0.90 0.007 112.4)"
+        ],
+        "purpose": "Universal 1px border on paper surfaces."
+      },
+      "hairline-cool": {
+        "role": "neutral",
+        "displayName": "Cool Hairline",
+        "canonical": "#E5E7E1",
+        "tonalRamp": [
+          "oklch(0.20 0.007 121.6)",
+          "oklch(0.30 0.012 121.6)",
+          "oklch(0.40 0.012 121.6)",
+          "oklch(0.50 0.012 121.6)",
+          "oklch(0.60 0.012 121.6)",
+          "oklch(0.70 0.012 121.6)",
+          "oklch(0.80 0.012 121.6)",
+          "oklch(0.90 0.007 121.6)"
+        ],
+        "purpose": "1px border inside app surfaces."
+      },
+      "olive": {
+        "role": "primary",
+        "displayName": "Field Olive",
+        "canonical": "#4B6B00",
+        "tonalRamp": [
+          "oklch(0.20 0.054 127.3)",
+          "oklch(0.30 0.108 127.3)",
+          "oklch(0.40 0.118 127.3)",
+          "oklch(0.50 0.124 127.3)",
+          "oklch(0.60 0.115 127.3)",
+          "oklch(0.70 0.105 127.3)",
+          "oklch(0.80 0.096 127.3)",
+          "oklch(0.90 0.048 127.3)"
+        ],
+        "purpose": "Brand accent on light: inline links, icon glyphs, score text."
+      },
+      "leaf": {
+        "role": "secondary",
+        "displayName": "Leaf Green",
+        "canonical": "#3F7D26",
+        "tonalRamp": [
+          "oklch(0.20 0.056 138.1)",
+          "oklch(0.30 0.113 138.1)",
+          "oklch(0.40 0.123 138.1)",
+          "oklch(0.50 0.133 138.1)",
+          "oklch(0.60 0.129 138.1)",
+          "oklch(0.70 0.119 138.1)",
+          "oklch(0.80 0.109 138.1)",
+          "oklch(0.90 0.054 138.1)"
+        ],
+        "purpose": "Interaction green: hover text, focus borders, GET labels."
+      },
+      "lime-olive": {
+        "role": "secondary",
+        "displayName": "Lime Olive",
+        "canonical": "#7C9C3C",
+        "tonalRamp": [
+          "oklch(0.20 0.047 125.4)",
+          "oklch(0.30 0.095 125.4)",
+          "oklch(0.40 0.105 125.4)",
+          "oklch(0.50 0.115 125.4)",
+          "oklch(0.60 0.124 125.4)",
+          "oklch(0.70 0.124 125.4)",
+          "oklch(0.80 0.114 125.4)",
+          "oklch(0.90 0.058 125.4)"
+        ],
+        "purpose": "Annotation green: scientific names, eyebrows, bullet dots."
+      },
+      "forest": {
+        "role": "secondary",
+        "displayName": "Forest Shade",
+        "canonical": "#2E4A32",
+        "tonalRamp": [
+          "oklch(0.20 0.025 148.0)",
+          "oklch(0.30 0.050 148.0)",
+          "oklch(0.40 0.052 148.0)",
+          "oklch(0.50 0.048 148.0)",
+          "oklch(0.60 0.044 148.0)",
+          "oklch(0.70 0.040 148.0)",
+          "oklch(0.80 0.036 148.0)",
+          "oklch(0.90 0.018 148.0)"
+        ],
+        "purpose": "Secondary filled action inside data surfaces."
+      },
+      "result-green": {
+        "role": "secondary",
+        "displayName": "Result Green",
+        "canonical": "#1F7A44",
+        "tonalRamp": [
+          "oklch(0.20 0.050 152.6)",
+          "oklch(0.30 0.100 152.6)",
+          "oklch(0.40 0.109 152.6)",
+          "oklch(0.50 0.118 152.6)",
+          "oklch(0.60 0.111 152.6)",
+          "oklch(0.70 0.102 152.6)",
+          "oklch(0.80 0.094 152.6)",
+          "oklch(0.90 0.047 152.6)"
+        ],
+        "purpose": "Passing values, active telemetry status, humidity accents."
+      },
+      "console-lime": {
+        "role": "tertiary",
+        "displayName": "Console Lime",
+        "canonical": "#8BD267",
+        "tonalRamp": [
+          "oklch(0.20 0.048 136.1)",
+          "oklch(0.30 0.099 136.1)",
+          "oklch(0.40 0.111 136.1)",
+          "oklch(0.50 0.123 136.1)",
+          "oklch(0.60 0.135 136.1)",
+          "oklch(0.70 0.147 136.1)",
+          "oklch(0.80 0.157 136.1)",
+          "oklch(0.90 0.080 136.1)"
+        ],
+        "purpose": "Values and status dots inside near-black panels only."
+      },
+      "signal-lime": {
+        "role": "tertiary",
+        "displayName": "Signal Lime",
+        "canonical": "#55FF00",
+        "tonalRamp": [
+          "oklch(0.20 0.076 139.8)",
+          "oklch(0.30 0.159 139.8)",
+          "oklch(0.40 0.180 139.8)",
+          "oklch(0.50 0.202 139.8)",
+          "oklch(0.60 0.223 139.8)",
+          "oklch(0.70 0.244 139.8)",
+          "oklch(0.80 0.265 139.8)",
+          "oklch(0.90 0.152 139.8)"
+        ],
+        "purpose": "A single live marker on the dark auth console: location pin and current condition."
+      },
+      "lime-tint": {
+        "role": "tertiary",
+        "displayName": "Lime Tint",
+        "canonical": "#E7F2D4",
+        "tonalRamp": [
+          "oklch(0.20 0.010 123.6)",
+          "oklch(0.30 0.021 123.6)",
+          "oklch(0.40 0.024 123.6)",
+          "oklch(0.50 0.027 123.6)",
+          "oklch(0.60 0.031 123.6)",
+          "oklch(0.70 0.034 123.6)",
+          "oklch(0.80 0.037 123.6)",
+          "oklch(0.90 0.022 123.6)"
+        ],
+        "purpose": "Background of a passing chip or an icon tile on light."
+      },
+      "lime-wash": {
+        "role": "tertiary",
+        "displayName": "Lime Wash",
+        "canonical": "#F3F8E8",
+        "tonalRamp": [
+          "oklch(0.20 0.007 121.0)",
+          "oklch(0.30 0.012 121.0)",
+          "oklch(0.40 0.012 121.0)",
+          "oklch(0.50 0.014 121.0)",
+          "oklch(0.60 0.016 121.0)",
+          "oklch(0.70 0.017 121.0)",
+          "oklch(0.80 0.019 121.0)",
+          "oklch(0.90 0.011 121.0)"
+        ],
+        "purpose": "Faintest hover and empty-state tint."
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Amber Signal",
+        "canonical": "#B7791F",
+        "tonalRamp": [
+          "oklch(0.20 0.047 70.4)",
+          "oklch(0.30 0.094 70.4)",
+          "oklch(0.40 0.104 70.4)",
+          "oklch(0.50 0.113 70.4)",
+          "oklch(0.60 0.122 70.4)",
+          "oklch(0.70 0.118 70.4)",
+          "oklch(0.80 0.109 70.4)",
+          "oklch(0.90 0.055 70.4)"
+        ],
+        "purpose": "Caution, marginal reading, non-GET method."
+      },
+      "clay": {
+        "role": "tertiary",
+        "displayName": "Clay Alert",
+        "canonical": "#B3261E",
+        "tonalRamp": [
+          "oklch(0.20 0.076 28.7)",
+          "oklch(0.30 0.151 28.7)",
+          "oklch(0.40 0.165 28.7)",
+          "oklch(0.50 0.178 28.7)",
+          "oklch(0.60 0.165 28.7)",
+          "oklch(0.70 0.152 28.7)",
+          "oklch(0.80 0.138 28.7)",
+          "oklch(0.90 0.069 28.7)"
+        ],
+        "purpose": "Failing score or invalid field; the only red."
+      },
+      "clay-wash": {
+        "role": "tertiary",
+        "displayName": "Clay Wash",
+        "canonical": "#FBE9E7",
+        "tonalRamp": [
+          "oklch(0.20 0.007 25.2)",
+          "oklch(0.30 0.012 25.2)",
+          "oklch(0.40 0.012 25.2)",
+          "oklch(0.50 0.013 25.2)",
+          "oklch(0.60 0.015 25.2)",
+          "oklch(0.70 0.016 25.2)",
+          "oklch(0.80 0.018 25.2)",
+          "oklch(0.90 0.011 25.2)"
+        ],
+        "purpose": "Background of a failing score chip."
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Graphite",
+        "canonical": "#6B6B6B",
+        "tonalRamp": [
+          "oklch(0.20 0.007 89.9)",
+          "oklch(0.30 0.012 89.9)",
+          "oklch(0.40 0.012 89.9)",
+          "oklch(0.50 0.012 89.9)",
+          "oklch(0.60 0.012 89.9)",
+          "oklch(0.70 0.012 89.9)",
+          "oklch(0.80 0.012 89.9)",
+          "oklch(0.90 0.007 89.9)"
+        ],
+        "purpose": "Secondary paragraphs and descriptions."
+      },
+      "sage": {
+        "role": "neutral",
+        "displayName": "Sage Muted",
+        "canonical": "#6B746D",
+        "tonalRamp": [
+          "oklch(0.20 0.007 152.4)",
+          "oklch(0.30 0.012 152.4)",
+          "oklch(0.40 0.014 152.4)",
+          "oklch(0.50 0.015 152.4)",
+          "oklch(0.60 0.015 152.4)",
+          "oklch(0.70 0.014 152.4)",
+          "oklch(0.80 0.012 152.4)",
+          "oklch(0.90 0.007 152.4)"
+        ],
+        "purpose": "Descriptions on plant and catalog surfaces."
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash Label",
+        "canonical": "#8A928B",
+        "tonalRamp": [
+          "oklch(0.20 0.007 149.1)",
+          "oklch(0.30 0.012 149.1)",
+          "oklch(0.40 0.012 149.1)",
+          "oklch(0.50 0.012 149.1)",
+          "oklch(0.60 0.013 149.1)",
+          "oklch(0.70 0.013 149.1)",
+          "oklch(0.80 0.012 149.1)",
+          "oklch(0.90 0.007 149.1)"
+        ],
+        "purpose": "Meta labels, stat labels, disabled values."
+      }
+    },
+    "typographyMeta": {
+      "display-xl": {
+        "displayName": "Display XL",
+        "purpose": "Anatomy headline on the landing page; the largest type in the system."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Hero headline on marketing surfaces."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings on marketing and long-form pages."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, dashboard section headers, dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions and paragraphs; secondary body drops to 12–13px in Muted Graphite."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Form labels, helper text, table cells, chip text."
+      },
+      "label": {
+        "displayName": "Instrument Label",
+        "purpose": "Monospace uppercase metadata: sources, region codes, step indices, timestamps."
+      },
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "A single live reading, such as dashboard temperature."
+      }
+    },
+    "shadows": [
+      {
+        "name": "rest",
+        "value": "0 1px 2px rgba(31,42,36,0.04)",
+        "purpose": "Every white card on paper or canvas; default state only."
+      },
+      {
+        "name": "lift",
+        "value": "0 12px 28px rgba(31,42,36,0.08)",
+        "purpose": "Hover on a clickable plant or catalog card, paired with translateY(-2px)."
+      },
+      {
+        "name": "lift-sm",
+        "value": "0 8px 20px rgba(20,40,25,0.06)",
+        "purpose": "Hover on small recommendation tiles."
+      },
+      {
+        "name": "nav",
+        "value": "0 1px 2px rgba(0,0,0,0.03)",
+        "purpose": "The floating navigation pill."
+      }
+    ],
+    "motion": [
+      {
+        "name": "power3-out",
+        "value": "cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "GSAP power3.out equivalent; entrance and reveal easing."
+      },
+      {
+        "name": "reveal",
+        "value": "opacity 0 → 1, translateY(26px) → 0, 0.65s",
+        "purpose": "Scroll-triggered section reveal; fires once at 88% viewport, 0.07s stagger."
+      },
+      {
+        "name": "hero-intro",
+        "value": "opacity 0 → 1, translateY(30px) → 0, 0.5–0.7s",
+        "purpose": "Landing hero and header entrance, staggered top to bottom."
+      },
+      {
+        "name": "hover",
+        "value": "200ms ease",
+        "purpose": "Border, color, shadow, and 2px lift on cards and buttons."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce disables all GSAP reveals",
+        "purpose": "Content is visible by default; motion only sets initial opacity under no-preference."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single near-black pill that starts every primary journey; hover turns green-black.",
+      "html": "<button class=\"ds-btn-primary\">Coba cek kecocokan tanaman<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"15\" height=\"15\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:#0A0A0A;color:#fff;padding:12px 24px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .2s ease,transform .2s ease}\n.ds-btn-primary:hover{background:#1B2A10}\n.ds-btn-primary:active{transform:translateY(1px)}\n.ds-btn-primary:focus-visible{outline:2px solid #3F7D26;outline-offset:2px}"
+    },
+    {
+      "name": "Compact Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-compact",
+      "description": "The same ink pill at header scale, used for 'Daftar', 'Masuk', and in-app actions.",
+      "html": "<button class=\"ds-btn-compact\">Daftar</button>",
+      "css": ".ds-btn-compact{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:#0A0A0A;color:#fff;padding:8px 16px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .2s ease}\n.ds-btn-compact:hover{background:#1B2A10}\n.ds-btn-compact:focus-visible{outline:2px solid #3F7D26;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White hairline pill for the option beside the primary action.",
+      "html": "<button class=\"ds-btn-secondary\">Lihat alur kerja</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #D8D8D2;border-radius:999px;background:#fff;color:#1A1A1A;padding:10px 20px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:border-color .2s ease,color .2s ease}\n.ds-btn-secondary:hover{border-color:#B9C9A6;color:#3F7D26}\n.ds-btn-secondary:focus-visible{outline:2px solid #3F7D26;outline-offset:2px}"
+    },
+    {
+      "name": "Forest Search Button",
+      "kind": "button",
+      "refersTo": "button-forest",
+      "description": "The one green fill: submit or select inside a data surface.",
+      "html": "<button class=\"ds-btn-forest\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"16\" height=\"16\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>Cari tanaman</button>",
+      "css": ".ds-btn-forest{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:#2E4A32;color:#fff;padding:14px 24px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:14px;font-weight:600;line-height:1;cursor:pointer;transition:background .2s ease}\n.ds-btn-forest:hover{background:#243B28}\n.ds-btn-forest:focus-visible{outline:2px solid #3F7D26;outline-offset:2px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Tinted field with a leading icon that rings in lime olive when focused.",
+      "html": "<div class=\"ds-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"18\" height=\"18\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-search-input\" type=\"text\" placeholder=\"Coba: cabai, tomat, kemangi...\" aria-label=\"Nama tanaman\"></div>",
+      "css": ".ds-search{position:relative;display:flex;align-items:center;width:100%;max-width:560px}\n.ds-search svg{position:absolute;left:16px;color:#8A928B;pointer-events:none}\n.ds-search-input{width:100%;height:48px;border:0;border-radius:14px;background:#F4F7EC;color:#1F2A24;padding:0 16px 0 44px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:14px;outline:none;transition:box-shadow .2s ease,background .2s ease}\n.ds-search-input::placeholder{color:#9AA29B}\n.ds-search-input:focus{background:#fff;box-shadow:0 0 0 2px #7C9C3C}"
+    },
+    {
+      "name": "Plant Card",
+      "kind": "card",
+      "refersTo": "card-plant",
+      "description": "Photograph header, botanical name, two-line description, and a four-cell range strip.",
+      "html": "<a class=\"ds-plant-card\" href=\"#\"><span class=\"ds-plant-photo\"></span><span class=\"ds-plant-body\"><span class=\"ds-plant-head\"><span><span class=\"ds-plant-name\">Cabai</span><span class=\"ds-plant-sci\">Capsicum annuum L.</span></span><span class=\"ds-plant-arrow\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></span></span><span class=\"ds-plant-desc\">Tanaman perdu semusim dengan rasa pedas dari famili Solanaceae.</span><span class=\"ds-plant-strip\"><span><b>Suhu ideal</b>15–32 °C</span><span><b>Kelembapan</b>50–80%</span><span><b>Kebutuhan air</b>Sedang</span><span><b>Cahaya</b>Matahari penuh</span></span></span></a>",
+      "css": ".ds-plant-card{display:flex;flex-direction:column;overflow:hidden;border:1px solid #E7E8E0;border-radius:22px;background:#fff;color:#1F2A24;text-decoration:none;box-shadow:0 1px 2px rgba(31,42,36,.04);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}\n.ds-plant-card:hover{transform:translateY(-2px);border-color:#CFE3AE;box-shadow:0 12px 28px rgba(31,42,36,.08)}\n.ds-plant-photo{display:block;height:176px;background:#EBF4D3}\n.ds-plant-body{display:block;padding:20px}\n.ds-plant-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}\n.ds-plant-name{display:block;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.01em;line-height:1.3}\n.ds-plant-sci{display:block;font-size:12px;font-style:italic;color:#7C9C3C}\n.ds-plant-arrow{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:32px;height:32px;border-radius:999px;background:#F3F6EC;color:#4B6B00;margin-top:4px}\n.ds-plant-card:hover .ds-plant-arrow{background:#E7F2D4}\n.ds-plant-desc{display:block;margin-top:8px;font-size:14px;line-height:1.6;color:#6B746D}\n.ds-plant-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px;padding:16px;border-radius:18px;background:#F7F7F2}\n.ds-plant-strip b{display:block;font-size:11px;font-weight:400;color:#8A928B}\n.ds-plant-strip span{font-size:14px;font-weight:600;color:#1F2A24}"
+    },
+    {
+      "name": "Score Chip",
+      "kind": "chip",
+      "refersTo": "chip-score-ok",
+      "description": "Compact confidence badge; passes read olive on lime, failures clay on clay wash.",
+      "html": "<span class=\"ds-chip-ok\">94%</span><span class=\"ds-chip-low\">42%</span>",
+      "css": ".ds-chip-ok,.ds-chip-low{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;font-size:11px;font-weight:600;line-height:1.2}\n.ds-chip-ok{background:#E7F2D4;color:#4B6B00}\n.ds-chip-low{background:#FBE9E7;color:#B3261E}"
+    },
+    {
+      "name": "Instrument Panel",
+      "kind": "custom",
+      "refersTo": "panel-console",
+      "description": "The near-black shelf that presents live or structured data with a lime mono source label.",
+      "html": "<div class=\"ds-console\"><div class=\"ds-console-head\"><div><p class=\"ds-console-eyebrow\">Katalog Tanaman</p><p class=\"ds-console-title\">Data agronomis dari API AkuTani</p></div><span class=\"ds-console-badge\"><i></i>6 komoditas</span></div><div class=\"ds-console-row\"><span class=\"ds-console-item\"><b>Cabai</b><small>Capsicum annuum L.</small></span><span class=\"ds-console-item\"><b>Padi</b><small>Oryza sativa L.</small></span><span class=\"ds-console-item\"><b>Jagung</b><small>Zea mays</small></span></div><p class=\"ds-console-note\">Sebagian profil tanaman dibuat AI dan belum diverifikasi.</p></div>",
+      "css": ".ds-console{border-radius:18px;background:#0A0A0A;color:#fff;padding:22px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif}\n.ds-console-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}\n.ds-console-eyebrow{margin:0;font-family:ui-monospace,\"SF Mono\",Menlo,Consolas,monospace;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#8BD267}\n.ds-console-title{margin:6px 0 0;font-size:15px;font-weight:600}\n.ds-console-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;font-family:ui-monospace,\"SF Mono\",Menlo,Consolas,monospace;font-size:9px;color:rgba(255,255,255,.45)}\n.ds-console-badge i{width:6px;height:6px;border-radius:999px;background:#8BD267}\n.ds-console-row{display:flex;gap:12px;margin-top:20px;overflow:hidden}\n.ds-console-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(255,255,255,.1);border-radius:14px;background:#111;padding:14px}\n.ds-console-item b{font-size:13px;font-weight:600}\n.ds-console-item small{font-size:11px;color:rgba(255,255,255,.45);font-style:italic}\n.ds-console-note{margin:16px 0 0;font-size:9px;color:rgba(255,255,255,.3)}"
+    },
+    {
+      "name": "Navigation Pill Switcher",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "The floating three-item switcher; the current section fills near-black.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Navigasi utama\"><a class=\"ds-nav-item\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/></svg>Home</a><a class=\"ds-nav-item ds-nav-active\" href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8a7 7 0 0 1-7 7Z\"/></svg>Tanaman</a><a class=\"ds-nav-item\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"14\" height=\"14\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/></svg>Profile</a></nav>",
+      "css": ".ds-nav{display:inline-flex;align-items:center;gap:2px;border:1px solid #E8EAE5;border-radius:999px;background:#fff;padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.03);font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif}\n.ds-nav-item{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:500;color:#5E5E5E;text-decoration:none;transition:background .2s ease,color .2s ease}\n.ds-nav-item:hover{background:#F4F4F2;color:#1B1B1B}\n.ds-nav-active,.ds-nav-active:hover{background:#0C0C0C;color:#fff}\n.ds-nav-item:focus-visible{outline:2px solid #3F7D26;outline-offset:2px}"
+    },
+    {
+      "name": "Metric Tile",
+      "kind": "card",
+      "description": "The compact weather reading inside the dashboard telemetry card.",
+      "html": "<div class=\"ds-metric\"><div class=\"ds-metric-head\"><span>Kelembapan</span><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"16\" height=\"16\" aria-hidden=\"true\"><path d=\"M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z\"/></svg></div><p class=\"ds-metric-value\">74%</p></div>",
+      "css": ".ds-metric{border-radius:14px;background:#F6F7F4;padding:14px;font-family:\"Plus Jakarta Sans\",ui-sans-serif,system-ui,sans-serif;min-width:140px}\n.ds-metric-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#7A7A7A}\n.ds-metric-head svg{color:#6B7A6F}\n.ds-metric-value{margin:16px 0 0;font-size:22px;font-weight:600;letter-spacing:-0.02em;line-height:1;color:#1F8A4C}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Grow Bench",
+    "overview": "AkuTani is presented as a bench where a crop is actually tested: a warm paper surface, a hairline-drawn card, a small monospaced annotation in the corner, and a live reading from BMKG. The interface borrows the grammar of a field instrument rather than the grammar of a farm brand. The photography is the only organic element; everything else is ruled, labelled, and measured.\n\nThe system runs on two materials. Paper — off-white, flat, ruled by one-pixel warm hairlines — carries explanation, browsing, and forms. Ink — a near-black panel with lime monospace values — carries anything that is live, structured, or machine-produced: the commodity shelf on the landing page, the BMKG response in registration, the telemetry tiles on the dashboard. Green never decorates. It encodes: olive for brand and labels, leaf for interaction, result green for a passing score, amber and clay for warnings and failures. There is no pastoral motif and no illustration: the plant photography supplies the life, and the layout supplies the measurement.\n\nDensity is compact and deliberately quiet. Type is small, tracking is tight on headlines and wide on labels, radii are generous, shadows are almost absent. The result reads as precise, legible on a mid-range phone, and honest about its data — the kind of interface that shows its sources instead of asking for trust.",
+    "keyCharacteristics": [
+      "Warm paper ground with white cards separated by one-pixel `#E7E8E0` hairlines, not shadows.",
+      "Near-black pills for every primary action; green is reserved for labels, links, status, and data.",
+      "Monospaced uppercase micro-labels (9–11px, 0.12–0.3em tracking) acting as instrument annotations.",
+      "At most one near-black data panel per view, used to display live or structured readings.",
+      "Full-radius pills for actions and chips; 18–22px cards; 24–28px framed panels.",
+      "Real produce photography, cropped edge-to-edge into card headers, never illustration or gradient."
+    ],
+    "rules": [
+      {
+        "name": "Black Handle Rule",
+        "body": "Every primary action is a near-black pill (#0A0A0A, hover #1B2A10 on marketing surfaces, #262626 in app chrome) with white text. Brand greens never fill a primary button; they are ink for labels, links, and status.",
+        "section": "colors"
+      },
+      {
+        "name": "One Dark Panel Rule",
+        "body": "At most one near-black panel per viewport, and only where live or structured data is shown. If a screen has two, one of them is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "Signal Ladder Rule",
+        "body": "Green intensity tracks confidence: olive for brand and labels, lime olive for annotations, result green for a passing value, console lime only on ink, signal lime only for a live reading on the auth console, amber for caution, clay for failure. Never use a green to mean \"danger\" or a red to mean \"brand\".",
+        "section": "colors"
+      },
+      {
+        "name": "Instrument Label Rule",
+        "body": "Any text in monospace, uppercase, and wide-tracked is metadata and must carry real metadata — a source, a region code, a step index, an update time. Never use the instrument label for prose, slogans, or decorative filler.",
+        "section": "typography"
+      },
+      {
+        "name": "Tight Display Rule",
+        "body": "Headlines are 700 weight with letter-spacing between -0.02em and -0.04em and line-height at or below 1.15. If a headline needs a third line, shorten the copy rather than loosening the tracking.",
+        "section": "typography"
+      },
+      {
+        "name": "Root Type Rule",
+        "body": "Type is set once on the root element by the loaded font class. The theme's `--font-sans` token still points at an unused `--font-poppins`, so do not apply `font-sans` utilities to new elements; inherit the root family instead.",
+        "section": "typography"
+      },
+      {
+        "name": "Two Widths Rule",
+        "body": "Marketing is 1120px; product is 1320px; reading surfaces are 860px. Do not invent a fourth content width for a new page.",
+        "section": "layout"
+      },
+      {
+        "name": "Rail Rule",
+        "body": "Sequences of four or more items scroll horizontally with snap points on touch, and may pin-scroll at `lg`. Never wrap a process into a grid of unequal cards.",
+        "section": "layout"
+      },
+      {
+        "name": "Hairline First Rule",
+        "body": "If two surfaces need separating, reach for a 1px `#E7E8E0` border before a shadow. A shadow that is visible at rest is wrong.",
+        "section": "elevation"
+      },
+      {
+        "name": "Lift-Only-On-Hover Rule",
+        "body": "Motion and shadow appear as a response to pointer or focus, never as permanent decoration. Dark panels never lift.",
+        "section": "elevation"
+      },
+      {
+        "name": "Pill-For-Press Rule",
+        "body": "Anything clickable that is not a card or a text link is a full-radius pill. Squares are for icon tiles only.",
+        "section": "shapes"
+      },
+      {
+        "name": "One-Stroke Rule",
+        "body": "A surface has exactly one border, 1px. Never stack a border and a ring at rest, and never use a 2px stroke for decoration.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do make the primary action a near-black pill (#0A0A0A, hover #1B2A10) with white 12px/600 text.",
+      "Do place a monospaced uppercase label above every block of data, at 9–11px with 0.14–0.3em tracking, and let it state a real source, code, or index.",
+      "Do separate white cards with a 1px `#E7E8E0` hairline on Warm Paper before reaching for any shadow.",
+      "Do use real produce photography, `object-cover`, clipped to the card radius, with a `#EBF4D3` tint behind it.",
+      "Do keep the measured rhythm: 1120px marketing container, 96/128px section padding, 16–24px card padding.",
+      "Do show provenance wherever a number appears — \"BMKG\", the adm4 code, the update time, or \"contoh data\" when the data is illustrative.",
+      "Do round every pressable chip, filter, badge, and action to 999px."
+    ],
+    "donts": [
+      "Don't fill a primary button with olive, lime, or result green. Only Forest Shade (#2E4A32) may fill a green action, and only for search or selection inside data surfaces.",
+      "Don't introduce gradients, glassmorphism, colored glows, or decorative blur; the hero's monochrome ribbon is the only atmospheric layer allowed.",
+      "Don't put two near-black panels in one viewport, and don't use an ink panel for anything other than live or structured data.",
+      "Don't use more than one 42px metric per screen group, and don't set display type above 56px.",
+      "Don't use the monospace stack for headlines, buttons, or body copy — it is an annotation voice only.",
+      "Don't exceed 24px for an icon in body content — 12–20px is the working range — or go thicker than a 1.9 stroke; icon-led tiles stay 36–44px square with 10–14px radius.",
+      "Don't separate surfaces with a 2px border, a double border, or a visible resting shadow."
+    ]
+  }
+}
