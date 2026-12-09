@@ -1,0 +1,821 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  CircleAlert,
+  CloudRain,
+  Droplets,
+  Info,
+  Minus,
+  RefreshCw,
+  Sparkles,
+  Sprout,
+  Thermometer,
+  Wind,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  getErrorMessage,
+  getPlantForecast,
+  getPlantSuitability,
+  getPlants,
+  type ForecastDay,
+  type ForecastDayStatus,
+  type PlantForecast,
+  type PlantSuitability,
+  type PlantSuitabilityCheck,
+  type SuitabilityLocation,
+} from "@/lib/api";
+import {
+  entryFromApi,
+  plantSlug,
+  type KatalogEntry,
+} from "@/lib/katalog-tanaman";
+import { PageLoader } from "@/components/page-loader";
+import { PlantPhoto } from "@/components/plant-photo";
+import { SiteNav } from "@/components/site-nav";
+
+const MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+
+const FIELD_META: Record<
+  PlantSuitabilityCheck["field"],
+  { label: string; icon: LucideIcon }
+> = {
+  temperature: { label: "Suhu", icon: Thermometer },
+  humidity: { label: "Kelembapan", icon: Droplets },
+  wind: { label: "Angin", icon: Wind },
+  rain: { label: "Hujan", icon: CloudRain },
+  month: { label: "Bulan tanam", icon: CalendarDays },
+};
+
+const STATUS_META: Record<
+  ForecastDayStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  suitable: {
+    label: "Cocok",
+    badge: "bg-[#E8F3D6] text-[#4B6B00]",
+    dot: "bg-[#6FA43A]",
+  },
+  not_suitable: {
+    label: "Kurang cocok",
+    badge: "bg-[#FBE9E7] text-[#B3261E]",
+    dot: "bg-[#D4544A]",
+  },
+  unknown: {
+    label: "Belum tersedia",
+    badge: "bg-[#F1F1EF] text-[#6B6B6B]",
+    dot: "bg-[#A6A6A6]",
+  },
+};
+
+const CHECK_META: Record<
+  PlantSuitabilityCheck["status"],
+  { label: string; icon: LucideIcon; className: string }
+> = {
+  pass: { label: "Lolos", icon: Check, className: "text-[#2F7D32]" },
+  fail: { label: "Tidak lolos", icon: X, className: "text-[#B3261E]" },
+  skipped: { label: "Data kosong", icon: Minus, className: "text-[#8A8A8A]" },
+};
+
+const WARNING_LABEL: Record<string, string> = {
+  unverified_profile: "Profil tanaman belum diverifikasi.",
+  duplicate_profile: "Profil tanaman mirip dengan tanaman lain.",
+  year_round_months: "Bulan tanam berlaku sepanjang tahun.",
+  stale_forecast: "Prakiraan BMKG sudah kedaluwarsa.",
+  partial_window: "Sebagian slot prakiraan belum tersedia.",
+  partial_day: "Data prakiraan hari ini belum lengkap.",
+  no_data: "Data prakiraan untuk tanggal ini belum tersedia.",
+};
+
+type AnalysisState = {
+  entry: KatalogEntry | null;
+  suitability: PlantSuitability | null;
+  forecast: PlantForecast | null;
+  loading: boolean;
+  error: string;
+  forecastError: string;
+  notFound: boolean;
+};
+
+const INITIAL_STATE: AnalysisState = {
+  entry: null,
+  suitability: null,
+  forecast: null,
+  loading: true,
+  error: "",
+  forecastError: "",
+  notFound: false,
+};
+
+function formatLocal(value: string | null): string {
+  if (!value) return "—";
+
+  const [datePart, timePart = ""] = value.split(" ");
+  const [year, month, day] = datePart.split("-").map(Number);
+
+  if (!year || !month || !day) return value;
+
+  const [hour = 0, minute = 0] = timePart.split(":").map(Number);
+
+  return `${day} ${MONTH_SHORT[month - 1] ?? ""} ${String(hour).padStart(
+    2,
+    "0",
+  )}.${String(minute).padStart(2, "0")}`;
+}
+
+function formatWindow(window: {
+  from: string | null;
+  to: string | null;
+}): string {
+  if (!window.from && !window.to) return "Rentang prakiraan belum tersedia";
+  return `${formatLocal(window.from)} – ${formatLocal(window.to)}`;
+}
+
+function formatDay(value: string, index: number): string {
+  if (index === 0) return "Hari ini";
+  if (index === 1) return "Besok";
+
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("id-ID", {
+    weekday: "long",
+    timeZone: "UTC",
+  });
+}
+
+function formatDateShort(value: string): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+}
+
+function formatLocation(location: SuitabilityLocation | null): string {
+  if (!location) return "Lokasi lahan";
+
+  return (
+    [location.desa, location.kecamatan, location.kotkab]
+      .filter(Boolean)
+      .join(", ") || location.adm4
+  );
+}
+
+export function PlantAnalysisView({ slug }: { slug: string }) {
+  const [reloadKey, setReloadKey] = useState(0);
+  const [state, setState] = useState<AnalysisState>(INITIAL_STATE);
+
+  useEffect(() => {
+    let alive = true;
+    const normalized = slug.trim().toLowerCase();
+
+    (async () => {
+      try {
+        const plants = await getPlants();
+        const plant = plants.find(
+          (item) => plantSlug(item.canonical_name) === normalized,
+        );
+
+        if (!alive) return;
+
+        if (!plant) {
+          setState({ ...INITIAL_STATE, loading: false, notFound: true });
+          return;
+        }
+
+        const entry = entryFromApi(plant);
+        const [suitability, forecast] = await Promise.allSettled([
+          getPlantSuitability(plant.id),
+          getPlantForecast(plant.id, 3),
+        ]);
+
+        if (!alive) return;
+
+        setState({
+          entry,
+          suitability:
+            suitability.status === "fulfilled" ? suitability.value : null,
+          forecast: forecast.status === "fulfilled" ? forecast.value : null,
+          loading: false,
+          error:
+            suitability.status === "rejected"
+              ? getErrorMessage(suitability.reason)
+              : "",
+          forecastError:
+            forecast.status === "rejected"
+              ? getErrorMessage(forecast.reason)
+              : "",
+          notFound: false,
+        });
+      } catch (caught) {
+        if (!alive) return;
+
+        setState({
+          ...INITIAL_STATE,
+          loading: false,
+          error: getErrorMessage(caught),
+        });
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [slug, reloadKey]);
+
+  function retry() {
+    setState({ ...INITIAL_STATE });
+    setReloadKey((key) => key + 1);
+  }
+
+  if (state.loading) {
+    return <PageLoader label="Menyiapkan analisis tanaman..." />;
+  }
+
+  if (state.notFound) {
+    return (
+      <AnalysisShell>
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#E5E7E1] bg-white p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
+            <Sprout aria-hidden="true" size={26} />
+          </span>
+          <h1 className="mt-4 text-xl font-semibold tracking-tight">
+            Tanaman tidak ditemukan
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#6B6B6B]">
+            Tidak ada tanaman dengan slug{" "}
+            <span className="font-mono text-[12px]">{slug}</span> di katalog
+            AkuTani.
+          </p>
+          <Link
+            href="/tanaman"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
+          >
+            <ArrowLeft aria-hidden="true" size={14} />
+            Kembali ke katalog
+          </Link>
+        </div>
+      </AnalysisShell>
+    );
+  }
+
+  if (!state.entry) {
+    return (
+      <AnalysisShell>
+        <div className="mx-auto max-w-lg rounded-3xl border border-[#F0D9D2] bg-[#FDF7F5] p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#B4442F]">
+            <CircleAlert aria-hidden="true" size={26} />
+          </span>
+          <h1 className="mt-4 text-xl font-semibold tracking-tight">
+            Analisis belum bisa dimuat
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#7A5B54]">
+            {state.error || "Terjadi kesalahan saat mengambil data tanaman."}
+          </p>
+          <button
+            type="button"
+            onClick={retry}
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
+          >
+            <RefreshCw aria-hidden="true" size={14} />
+            Coba lagi
+          </button>
+        </div>
+      </AnalysisShell>
+    );
+  }
+
+  return (
+    <PlantAnalysisContent
+      entry={state.entry}
+      suitability={state.suitability}
+      forecast={state.forecast}
+      error={state.error}
+      forecastError={state.forecastError}
+      onRetry={retry}
+    />
+  );
+}
+
+function PlantAnalysisContent({
+  entry,
+  suitability,
+  forecast,
+  error,
+  forecastError,
+  onRetry,
+}: {
+  entry: KatalogEntry;
+  suitability: PlantSuitability | null;
+  forecast: PlantForecast | null;
+  error: string;
+  forecastError: string;
+  onRetry: () => void;
+}) {
+  const sourceLabel = entry.verified
+    ? "Terverifikasi"
+    : entry.source === "AI"
+      ? "Profil AI"
+      : "Kurasi";
+
+  return (
+    <AnalysisShell>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/tanaman"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B6B00] transition hover:gap-2.5"
+        >
+          <ArrowLeft aria-hidden="true" size={15} />
+          Kembali ke katalog
+        </Link>
+
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-4 py-2 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F7FAF3]"
+        >
+          <RefreshCw aria-hidden="true" size={13} />
+          Perbarui analisis
+        </button>
+      </div>
+
+      <section className="mt-5 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="relative h-56 overflow-hidden rounded-3xl border border-[#E5E7E1] bg-[#EBF4D3] lg:h-auto lg:min-h-[290px]">
+          <PlantPhoto
+            src={entry.image}
+            alt={`Foto ${entry.name}`}
+            className="h-full w-full object-cover"
+          />
+          <span className="absolute top-4 left-4 rounded-full border border-[#CFE3AE] bg-white/92 px-2.5 py-1 text-[10px] font-semibold text-[#2F5B1E] backdrop-blur">
+            {sourceLabel}
+          </span>
+        </div>
+
+        <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
+          <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4B6B00] uppercase">
+            Analisis Kecocokan
+          </p>
+          <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+            {entry.name}
+          </h1>
+          {entry.scientificName ? (
+            <p className="mt-1 text-sm italic text-[#7C9C3C]">
+              {entry.scientificName}
+            </p>
+          ) : null}
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#5E5E5E]">
+            {entry.description}
+          </p>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            <InfoChip label="Suhu" value={entry.temp} />
+            <InfoChip label="RH" value={entry.humidity} />
+            <InfoChip label="Hujan" value={entry.rain} />
+            <InfoChip label="Cahaya" value={entry.light} />
+            {entry.water !== "—" ? (
+              <InfoChip label="Air" value={entry.water} />
+            ) : null}
+            {entry.months !== "—" ? (
+              <InfoChip label="Bulan tanam" value={entry.months} />
+            ) : null}
+          </div>
+        </div>
+      </section>
+
+      <TodaySection suitability={suitability} error={error} onRetry={onRetry} />
+
+      <ForecastSection
+        forecast={forecast}
+        error={forecastError}
+        onRetry={onRetry}
+      />
+
+      <NeedsSection entry={entry} />
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#DCEAC0] bg-[#F3F8E8] p-5">
+        <p className="text-sm text-[#2F5B1E]">
+          Bandingkan dengan tanaman lain untuk menemukan yang paling sesuai.
+        </p>
+        <Link
+          href="/tanaman"
+          className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
+        >
+          Lihat semua tanaman
+          <ArrowRight aria-hidden="true" size={14} />
+        </Link>
+      </div>
+    </AnalysisShell>
+  );
+}
+
+function TodaySection({
+  suitability,
+  error,
+  onRetry,
+}: {
+  suitability: PlantSuitability | null;
+  error: string;
+  onRetry: () => void;
+}) {
+  if (!suitability) {
+    return (
+      <section className="mt-5 rounded-3xl border border-[#F0D9D2] bg-[#FDF7F5] p-6 sm:p-7">
+        <div className="flex items-start gap-3">
+          <CircleAlert
+            aria-hidden="true"
+            size={18}
+            className="mt-0.5 shrink-0 text-[#B4442F]"
+          />
+          <div>
+            <h2 className="text-base font-semibold tracking-tight">
+              Analisis hari ini belum tersedia
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-[#7A5B54]">
+              {error || "Coba muat ulang analisis beberapa saat lagi."}
+            </p>
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E8C9C1] bg-white px-4 py-2 text-xs font-semibold text-[#B4442F] transition hover:bg-[#FFF8F5]"
+            >
+              <RefreshCw aria-hidden="true" size={13} />
+              Coba lagi
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const status: ForecastDayStatus = suitability.suitable
+    ? "suitable"
+    : "not_suitable";
+  const judged = suitability.checks.filter(
+    (check) => check.status !== "skipped",
+  ).length;
+  const passed = suitability.checks.filter(
+    (check) => check.status === "pass",
+  ).length;
+
+  return (
+    <section className="mt-5 overflow-hidden rounded-3xl border border-[#E5E7E1] bg-white">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EEF0EB] p-6 sm:p-7">
+        <div>
+          <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#8A928B] uppercase">
+            Hasil hari ini
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            {suitability.suitable
+              ? "Cocok untuk ditanam"
+              : "Belum cocok untuk ditanam"}
+          </h2>
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-relaxed text-[#6B6B6B]">
+            <span>{formatLocation(suitability.location)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatWindow(suitability.window)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{suitability.window.slots} slot prakiraan</span>
+          </p>
+        </div>
+
+        <div className="flex flex-col items-end gap-2">
+          <StatusBadge status={status} />
+          <ConfidenceBadge confidence={suitability.confidence} />
+        </div>
+      </div>
+
+      <div className="p-6 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold tracking-tight">
+            Pemeriksaan kondisi
+          </h3>
+          <p className="text-[11px] text-[#8A928B]">
+            {judged > 0
+              ? `${passed} dari ${judged} pemeriksaan lolos`
+              : "Belum ada data yang bisa dinilai"}
+          </p>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {suitability.checks.map((check) => (
+            <CheckCard key={check.field} check={check} />
+          ))}
+        </div>
+
+        <Warnings warnings={suitability.warnings} />
+      </div>
+    </section>
+  );
+}
+
+function ForecastSection({
+  forecast,
+  error,
+  onRetry,
+}: {
+  forecast: PlantForecast | null;
+  error: string;
+  onRetry: () => void;
+}) {
+  if (!forecast) {
+    return (
+      <section className="mt-5 rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
+        <h2 className="text-xl font-semibold tracking-tight">
+          Prakiraan beberapa hari ke depan
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
+          {error || "Prakiraan belum tersedia."}
+        </p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-4 py-2 text-xs font-semibold text-[#2B2B2B] transition hover:bg-[#F7F8F5]"
+        >
+          <RefreshCw aria-hidden="true" size={13} />
+          Coba lagi
+        </button>
+      </section>
+    );
+  }
+
+  const { summary } = forecast;
+
+  return (
+    <section className="mt-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight">
+            Prakiraan {summary.days} hari
+          </h2>
+          <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
+            {summary.allSuitable
+              ? "Semua hari dalam prakiraan cocok untuk tanaman ini."
+              : `${summary.suitableDays} hari cocok, ${summary.notSuitableDays} kurang cocok${
+                  summary.unknownDays > 0
+                    ? `, ${summary.unknownDays} belum tersedia`
+                    : ""
+                }.`}
+          </p>
+        </div>
+        <span className="rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[11px] text-[#6B6B6B]">
+          {formatLocation(forecast.location)}
+        </span>
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        {forecast.days.map((day, index) => (
+          <ForecastDayCard key={day.date} day={day} index={index} />
+        ))}
+      </div>
+
+      {error ? (
+        <p role="status" className="mt-3 text-[11px] text-[#B4442F]">
+          {error}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
+  const judged = day.checks.filter(
+    (check) => check.status !== "skipped",
+  ).length;
+  const passed = day.checks.filter((check) => check.status === "pass").length;
+
+  return (
+    <article className="flex flex-col rounded-3xl border border-[#E5E7E1] bg-white p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-[10px] font-semibold tracking-[0.12em] text-[#8A928B] uppercase">
+            {formatDay(day.date, index)}
+          </p>
+          <p className="mt-1 text-sm font-semibold">
+            {formatDateShort(day.date)}
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <StatusBadge status={day.status} />
+          <ConfidenceBadge confidence={day.confidence} />
+        </div>
+      </div>
+
+      <p className="mt-3 text-[11px] leading-relaxed text-[#6B6B6B]">
+        {formatWindow(day.window)}
+      </p>
+      <p className="mt-0.5 text-[11px] text-[#8A928B]">
+        {day.window.slots} slot ·{" "}
+        {judged > 0 ? `${passed}/${judged} lolos` : "data belum cukup"}
+      </p>
+
+      <details className="group mt-4 border-t border-[#EEF0EB] pt-3">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-medium text-[#5B665F] [&::-webkit-details-marker]:hidden">
+          Rincian pemeriksaan
+          <ChevronDown
+            aria-hidden="true"
+            size={13}
+            className="shrink-0 transition group-open:rotate-180"
+          />
+        </summary>
+        <div className="mt-3 space-y-2">
+          {day.checks.map((check) => (
+            <CheckCard key={`${day.date}-${check.field}`} check={check} />
+          ))}
+        </div>
+      </details>
+
+      <Warnings warnings={day.warnings} />
+    </article>
+  );
+}
+
+function NeedsSection({ entry }: { entry: KatalogEntry }) {
+  const rows = [
+    { label: "Suhu ideal", value: entry.temp },
+    { label: "Kelembapan", value: entry.humidity },
+    { label: "Toleransi hujan", value: entry.rain },
+    { label: "Angin maksimum", value: entry.wind },
+    { label: "Kebutuhan cahaya", value: entry.light },
+    { label: "Kebutuhan air", value: entry.water },
+    { label: "Bulan tanam", value: entry.months },
+  ].filter((row) => row.value && row.value !== "—");
+
+  return (
+    <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
+        <h2 className="text-lg font-semibold tracking-tight">
+          Kebutuhan tumbuh
+        </h2>
+        <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
+          Profil agronomis dari database AkuTani.
+        </p>
+
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          {rows.map((row) => (
+            <div key={row.label} className="rounded-2xl bg-[#F7F8F5] px-4 py-3">
+              <dt className="text-[11px] text-[#8A928B]">{row.label}</dt>
+              <dd className="mt-1 text-sm font-semibold text-[#2B2B2B]">
+                {row.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
+        <h2 className="text-lg font-semibold tracking-tight">Catatan tanah</h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#5E5E5E]">
+          {entry.soil}
+        </p>
+
+        <div className="mt-5 rounded-2xl bg-[#F1F7E4] p-4">
+          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#4B6B00]">
+            <Sparkles aria-hidden="true" size={12} />
+            Sumber data
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-[#5B6B3A]">
+            {entry.verified
+              ? "Profil tanaman sudah diverifikasi."
+              : entry.source === "AI"
+                ? "Profil tanaman dibuat AI dan belum diverifikasi."
+                : "Profil tanaman hasil kurasi."}{" "}
+            Kecocokan dihitung dari prakiraan BMKG untuk lokasi lahanmu.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CheckCard({ check }: { check: PlantSuitabilityCheck }) {
+  const field = FIELD_META[check.field];
+  const status = CHECK_META[check.status];
+  const FieldIcon = field.icon;
+  const StatusIcon = status.icon;
+
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border border-[#EEF0EB] bg-[#FCFCFA] p-3.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#5B665F] ring-1 ring-[#EEF0EB]">
+        <FieldIcon aria-hidden="true" size={16} />
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[13px] font-semibold text-[#2B2B2B]">
+            {field.label}
+          </p>
+          <span
+            className={`inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold ${status.className}`}
+          >
+            <StatusIcon aria-hidden="true" size={12} />
+            {status.label}
+          </span>
+        </div>
+        <p className="mt-1 text-[11px] leading-relaxed text-[#6B6B6B]">
+          {check.reason}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: ForecastDayStatus }) {
+  const meta = STATUS_META[status];
+
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold ${meta.badge}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      {meta.label}
+    </span>
+  );
+}
+
+function ConfidenceBadge({
+  confidence,
+}: {
+  confidence: "low" | "normal" | "unknown";
+}) {
+  if (confidence === "unknown") return null;
+
+  const low = confidence === "low";
+
+  return (
+    <span
+      className={`text-[10px] font-medium ${
+        low ? "text-[#8A5B00]" : "text-[#6B6B6B]"
+      }`}
+    >
+      {low ? "Keyakinan rendah" : "Keyakinan normal"}
+    </span>
+  );
+}
+
+function Warnings({ warnings }: { warnings: string[] }) {
+  const unique = [...new Set(warnings)];
+  if (unique.length === 0) return null;
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[#F0E4C8] bg-[#FDF8EC] p-4">
+      <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8A5B00]">
+        <Info aria-hidden="true" size={12} />
+        Catatan
+      </p>
+      <ul className="mt-2 space-y-1 text-[11px] leading-relaxed text-[#7A5B12]">
+        {unique.map((warning) => (
+          <li key={warning}>• {WARNING_LABEL[warning] ?? warning}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function InfoChip({ label, value }: { label: string; value: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7E1] bg-[#F7F8F5] px-3 py-1.5 text-[11px] text-[#8A928B]">
+      {label}
+      <span className="font-semibold text-[#2B2B2B]">{value}</span>
+    </span>
+  );
+}
+
+function AnalysisShell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="min-h-screen bg-[#FFFFFF] text-[#171717]">
+      <SiteNav />
+      <div className="mx-auto w-full max-w-[1120px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        {children}
+      </div>
+    </main>
+  );
+}

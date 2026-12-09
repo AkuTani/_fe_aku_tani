@@ -42,7 +42,7 @@ export function entryFromApi(plant: Plant): KatalogEntry {
 
   return {
     id: plant.id,
-    slug: slugify(plant.canonical_name),
+    slug: plantSlug(plant.canonical_name),
     name: capitalize(plant.canonical_name),
     scientificName: plant.scientific_name,
     description:
@@ -259,7 +259,7 @@ function capitalize(value: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function slugify(value: string): string {
+export function plantSlug(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, "-");
 }
 

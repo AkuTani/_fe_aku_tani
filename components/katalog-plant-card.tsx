@@ -1,4 +1,5 @@
-import { ChartBar, ChevronDown, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ChartBar, ChevronDown, Sparkles } from "lucide-react";
 import type { KatalogTanaman } from "@/lib/katalog-tanaman";
 import { PlantPhoto } from "@/components/plant-photo";
 
@@ -148,14 +149,19 @@ export function KatalogPlantCard({
         ) : null}
 
         <div className="mt-auto pt-3">
-          <button
-            type="button"
+          <Link
+            href={`/tanaman/${plant.slug}`}
             aria-label={`Analisis ${plant.name}`}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#171A16] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A16] sm:text-sm"
+            className="group/analisis inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#171A16] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A16] sm:text-sm"
           >
             <ChartBar aria-hidden="true" size={15} />
             Analisis
-          </button>
+            <ArrowRight
+              aria-hidden="true"
+              size={13}
+              className="transition-transform group-hover/analisis:translate-x-0.5"
+            />
+          </Link>
         </div>
       </div>
     </article>

@@ -170,6 +170,92 @@ export function getPlants() {
   return request<Plant[]>("/plants");
 }
 
+export type SuitabilityCheckGroup = "weather" | "season";
+export type SuitabilityCheckField =
+  | "temperature"
+  | "humidity"
+  | "wind"
+  | "rain"
+  | "month";
+export type SuitabilityCheckStatus = "pass" | "fail" | "skipped";
+
+export type PlantSuitabilityCheck = {
+  group: SuitabilityCheckGroup;
+  field: SuitabilityCheckField;
+  status: SuitabilityCheckStatus;
+  reason: string;
+};
+
+export type SuitabilityLocation = {
+  adm4: string;
+  desa?: string;
+  kecamatan?: string;
+  kotkab?: string;
+  timezone?: string;
+};
+
+export type SuitabilityWindow = {
+  from: string | null;
+  to: string | null;
+  slots: number;
+};
+
+export type PlantSuitability = {
+  suitable: boolean;
+  confidence: "low" | "normal";
+  warnings: string[];
+  plant: {
+    id: number;
+    canonical_name: string;
+    verified: boolean;
+    photo_url: string | null;
+  };
+  location: SuitabilityLocation;
+  window: SuitabilityWindow;
+  checks: PlantSuitabilityCheck[];
+};
+
+export type ForecastDayStatus = "suitable" | "not_suitable" | "unknown";
+
+export type ForecastDay = {
+  date: string;
+  status: ForecastDayStatus;
+  suitable: boolean | null;
+  confidence: "unknown" | "low" | "normal";
+  warnings: string[];
+  window: SuitabilityWindow;
+  checks: PlantSuitabilityCheck[];
+};
+
+export type PlantForecast = {
+  plant: {
+    id: number;
+    canonical_name: string;
+    verified: boolean;
+    photo_url: string | null;
+  };
+  location: SuitabilityLocation;
+  summary: {
+    days: number;
+    suitableDays: number;
+    notSuitableDays: number;
+    unknownDays: number;
+    partialDays: number;
+    allSuitable: boolean;
+  };
+  days: ForecastDay[];
+};
+
+export function getPlantSuitability(id: number) {
+  return request<PlantSuitability>(`/plants/${id}/suitability`);
+}
+
+export function getPlantForecast(id: number, days = 3) {
+  return request<PlantForecast>(
+    `/plants/${id}/suitability/forecast?days=${days}`,
+  );
+}
+
 export function resolvePlant(name: string, aliases: string[] = []) {
   return request<Plant>("/plants/resolve", {
     method: "POST",
