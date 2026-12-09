@@ -3,7 +3,30 @@ import type { KatalogTanaman } from "@/lib/katalog-tanaman";
 import { PlantPhoto } from "@/components/plant-photo";
 
 export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
-  const healthy = plant.score >= 70;
+  const scoreLabel = plant.score === null ? "—" : `${plant.score}%`;
+
+  const badgeClass =
+    plant.score === null
+      ? "bg-[#F1F1EF] text-[#6B6B6B]"
+      : plant.verdict === "limited"
+        ? "bg-[#FDF3DE] text-[#8A5B00]"
+        : plant.verdict === "suitable"
+          ? "bg-[#E8F3D6] text-[#4B6B00]"
+          : "bg-[#FBE9E7] text-[#B3261E]";
+
+  const verdictLabel =
+    plant.verdict === "limited"
+      ? "Data terbatas"
+      : plant.verdict === "suitable"
+        ? "Cocok"
+        : "Kurang cocok";
+
+  const verdictClass =
+    plant.verdict === "limited"
+      ? "text-[#8A5B00]"
+      : plant.verdict === "suitable"
+        ? "text-[#4B6B00]"
+        : "text-[#B3261E]";
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ECECE6] bg-white shadow-[0_1px_2px_rgba(23,26,22,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#DCEAC0] hover:shadow-[0_10px_24px_rgba(23,26,22,0.08)]">
@@ -21,19 +44,23 @@ export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
             <h2 className="truncate text-base font-bold tracking-tight text-[#171A16] sm:text-[17px]">
               {plant.name}
             </h2>
-            <p className="truncate text-xs italic text-[#8A928B]">
-              {plant.scientificName}
-            </p>
+            {plant.scientificName ? (
+              <p className="truncate text-xs italic text-[#8A928B]">
+                {plant.scientificName}
+              </p>
+            ) : null}
           </div>
-          <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-              healthy
-                ? "bg-[#E8F3D6] text-[#4B6B00]"
-                : "bg-[#FBE9E7] text-[#B3261E]"
-            }`}
-          >
-            {plant.score}%
-          </span>
+
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${badgeClass}`}
+            >
+              {scoreLabel}
+            </span>
+            <span className={`text-[10px] font-medium ${verdictClass}`}>
+              {verdictLabel}
+            </span>
+          </div>
         </div>
 
         <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#6B6F6A] sm:text-[13px]">
