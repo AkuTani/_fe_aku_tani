@@ -1,4 +1,12 @@
+import {
+  rainFromWeather,
+  type SuitabilitySlot,
+} from "@/lib/suitability";
+
 const BASE_URL = "/api/proxy";
+
+/** Dipancarkan saat API mengembalikan 401 agar sesi di klien ikut dibersihkan. */
+export const UNAUTHORIZED_EVENT = "akutani:unauthorized";
 
 export type User = {
   id: number;
@@ -86,6 +94,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     const body = await response.json().catch(() => null);
     throw new ApiError(extractMessage(body), response.status);
   }
@@ -132,6 +143,10 @@ export function updatePassword(input: UpdatePasswordInput) {
   });
 }
 
+export function getPlants() {
+  return request<Plant[]>("/plants");
+}
+
 export function resolvePlant(name: string, aliases: string[] = []) {
   return request<Plant>("/plants/resolve", {
     method: "POST",
@@ -157,6 +172,7 @@ type BmkgResponse = {
     kotkab?: string;
     kecamatan?: string;
     desa?: string;
+    timezone?: string;
   };
   data?: Array<{ cuaca?: BmkgEntry[][] }>;
 };
@@ -197,6 +213,123 @@ export async function getWeatherNow(adm4: string): Promise<WeatherNow> {
       .filter(Boolean)
       .join(", "),
   };
+}
+
+export type WeatherSlot = SuitabilitySlot & {
+  time: number;
+  localDatetime: string;
+  precipitation: number | null;
+  pressure: number | null;
+  cloudCover: number | null;
+};
+
+export type WeatherWindow = {
+  /** Slot 24 jam ke depan. Bila BMKG sudah tidak punya slot berjalan, dipakai slot terdekat. */
+  slots: WeatherSlot[];
+  current: WeatherNow;
+  localMonth: number;
+  stale: boolean;
+};
+
+/**
+ * Ambil satu respons BMKG lalu pakai untuk chip cuaca sekaligus perhitungan
+ * skor semua tanaman, supaya katalog hanya memanggil cuaca satu kali.
+ */
+export async function getWeatherWindow(adm4: string): Promise<WeatherWindow> {
+  const body = await request<BmkgResponse>(
+    `/bmkg/weather?adm4=${encodeURIComponent(adm4)}`,
+  );
+
+  const offset = offsetFor(body.lokasi?.timezone);
+  const now = Date.now();
+  const parsed = (body.data ?? [])
+    .flatMap((day) => (day.cuaca ?? []).flat())
+    .map((entry) => toWeatherSlot(entry, offset))
+    .filter((slot): slot is WeatherSlot => slot !== null)
+    .sort((a, b) => a.time - b.time);
+
+  if (parsed.length === 0) {
+    throw new ApiError("Data cuaca tidak tersedia.", 404);
+  }
+
+  const current = parsed.reduce((best, slot) =>
+    Math.abs(slot.time - now) < Math.abs(best.time - now) ? slot : best,
+  );
+
+  const horizon = now + 24 * 60 * 60 * 1000;
+  let slots = parsed
+    .filter((slot) => slot.time >= now && slot.time < horizon)
+    .slice(0, 8);
+  const stale = slots.length === 0;
+  if (stale) slots = [current];
+
+  const location = body.lokasi ?? {};
+
+  return {
+    slots,
+    stale,
+    localMonth: Number(slots[0].localDatetime.slice(5, 7)),
+    current: {
+      temp: current.temp,
+      humidity: current.humidity,
+      wind: current.wind,
+      rain: current.precipitation,
+      pressure: current.pressure,
+      cloudCover: current.cloudCover,
+      description: current.description,
+      location: [location.desa, location.kecamatan, location.kotkab]
+        .filter(Boolean)
+        .join(", "),
+    },
+  };
+}
+
+function toWeatherSlot(entry: BmkgEntry, offset: string): WeatherSlot | null {
+  if (!entry.local_datetime) return null;
+
+  const time = new Date(
+    `${entry.local_datetime.replace(" ", "T")}${offset}`,
+  ).getTime();
+  if (Number.isNaN(time)) return null;
+
+  const description = entry.weather_desc ?? "Tidak diketahui";
+  const precipitation = typeof entry.tp === "number" ? entry.tp : null;
+
+  return {
+    time,
+    localDatetime: entry.local_datetime,
+    temp: entry.t,
+    humidity: entry.hu,
+    wind: entry.ws,
+    rain: rainFromWeather(description, precipitation),
+    description,
+    precipitation,
+    pressure:
+      typeof entry.pressure === "number"
+        ? entry.pressure
+        : typeof entry.p === "number"
+          ? entry.p
+          : null,
+    cloudCover: typeof entry.tcc === "number" ? entry.tcc : null,
+  };
+}
+
+function offsetFor(timezone?: string): string {
+  if (
+    timezone?.includes("Jayapura") ||
+    timezone === "+0900" ||
+    timezone === "+09:00"
+  ) {
+    return "+09:00";
+  }
+  if (
+    timezone?.includes("Makassar") ||
+    timezone === "+0800" ||
+    timezone === "+08:00"
+  ) {
+    return "+08:00";
+  }
+  return "+07:00";
 }
 
 export function getErrorMessage(error: unknown): string {

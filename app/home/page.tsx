@@ -11,14 +11,13 @@ import {
   Droplets,
   Gauge,
   Leaf,
-  Loader2,
   MapPin,
   RefreshCw,
   Sun,
   Wind,
 } from "lucide-react";
 import { getWeatherNow, type WeatherNow } from "@/lib/api";
-import { useSession } from "@/lib/use-session";
+import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
 import {
   HOME_TOTAL_COMMODITIES,
@@ -27,6 +26,7 @@ import {
 } from "@/lib/home-recommendations";
 import { SiteNav } from "@/components/site-nav";
 import { HomeAssistant } from "@/components/home-assistant";
+import { PageLoader } from "@/components/page-loader";
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -90,12 +90,6 @@ export default function Home() {
   const [weatherKey, setWeatherKey] = useState(0);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
-  useEffect(() => {
-    if (!userLoading && !user) {
-      router.replace("/login");
-    }
-  }, [userLoading, user, router]);
-
   const adm4 = user?.adm4;
 
   useEffect(() => {
@@ -129,12 +123,9 @@ export default function Home() {
   }, [adm4, weatherKey]);
 
   async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
+    await logoutSession();
+    router.replace("/login");
+    router.refresh();
   }
 
   if (userLoading || !user) {
@@ -474,18 +465,5 @@ function RecommendationCard({ item }: { item: HomeRecommendation }) {
         {item.description}
       </p>
     </Link>
-  );
-}
-
-function PageLoader() {
-  return (
-    <main className="flex min-h-screen items-center justify-center bg-[#F4F5F2] text-[#1B1B1B]">
-      <div className="flex flex-col items-center gap-3">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5E7E1] bg-white">
-          <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
-        </span>
-        <p className="text-sm text-[#6B6B6B]">Menyiapkan dashboard...</p>
-      </div>
-    </main>
   );
 }

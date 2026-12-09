@@ -3,14 +3,15 @@ import type { NextRequest } from "next/server";
 
 const SESSION_COOKIE = "akutani_token";
 
+/** Halaman yang butuh sesi; dicek optimistis lewat keberadaan cookie. */
+const PROTECTED_PREFIXES = ["/home", "/profil", "/tanaman"];
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const isProtected =
-    pathname === "/home" ||
-    pathname.startsWith("/home/") ||
-    pathname === "/profil" ||
-    pathname.startsWith("/profil/");
+  const isProtected = PROTECTED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
 
   if (isProtected && !request.cookies.get(SESSION_COOKIE)?.value) {
     const url = request.nextUrl.clone();
@@ -23,5 +24,12 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/home", "/home/:path*", "/profil", "/profil/:path*"],
+  matcher: [
+    "/home",
+    "/home/:path*",
+    "/profil",
+    "/profil/:path*",
+    "/tanaman",
+    "/tanaman/:path*",
+  ],
 };

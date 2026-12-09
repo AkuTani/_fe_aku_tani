@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ProtectedRoute } from "@/components/protected-route";
 
 export const metadata: Metadata = {
   title: "Profile & Lokasi Lahan — AkuTani",
@@ -15,5 +16,5 @@ export default function ProfileLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return children;
+  return <ProtectedRoute>{children}</ProtectedRoute>;
 }
