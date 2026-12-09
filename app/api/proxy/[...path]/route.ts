@@ -5,7 +5,7 @@ const API_BASE_URL = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
 const CATALOG_API_BASE_URL = (
   process.env.CATALOG_API_BASE_URL ?? ""
 ).replace(/\/+$/, "");
-const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg"]);
+const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg", "chat"]);
 /** Data katalog/cuaca boleh diarahkan ke server lain tanpa memindah auth. */
 const CATALOG_PREFIXES = new Set(["plants", "bmkg"]);
 

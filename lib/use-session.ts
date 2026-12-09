@@ -21,12 +21,23 @@ const CHECK_INTERVAL_MS = 1000;
 const CHANNEL_NAME = "akutani-auth";
 const LOGOUT_MESSAGE = "logout";
 
+export type SessionStatus =
+  | "loading"
+  | "authenticated"
+  | "unauthenticated"
+  | "error";
+
 type SessionState = {
   user: User | null;
   loading: boolean;
+  status: SessionStatus;
 };
 
-const INITIAL_STATE: SessionState = { user: null, loading: true };
+const INITIAL_STATE: SessionState = {
+  user: null,
+  loading: true,
+  status: "loading",
+};
 
 let state = INITIAL_STATE;
 const listeners = new Set<() => void>();
@@ -51,7 +62,11 @@ function emit() {
 function setState(next: SessionState) {
   // Bandingkan referensi user supaya hasil refresh profil (mis. username
   // berubah) tetap diterapkan walau id-nya sama.
-  if (next.user === state.user && next.loading === state.loading) {
+  if (
+    next.user === state.user &&
+    next.loading === state.loading &&
+    next.status === state.status
+  ) {
     return;
   }
   state = next;
@@ -59,7 +74,7 @@ function setState(next: SessionState) {
 }
 
 function clearSession() {
-  setState({ user: null, loading: false });
+  setState({ user: null, loading: false, status: "unauthenticated" });
 }
 
 function authChannel(): BroadcastChannel | null {
@@ -78,14 +93,21 @@ function loadProfile(): Promise<void> {
   profileRequest = (async () => {
     try {
       const user = await getProfile();
-      setState({ user, loading: false });
+      setState({ user, loading: false, status: "authenticated" });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         clearSession();
+      } else if (state.user) {
+        // Profil lama tetap dipakai: gangguan jaringan bukan berarti logout.
+        setState({
+          user: state.user,
+          loading: false,
+          status: "authenticated",
+        });
       } else {
-        // Gangguan jaringan bukan berarti sesi berakhir: biarkan halaman
-        // menunggu, lalu coba lagi saat cek cookie berikutnya berhasil.
-        setState({ user: state.user, loading: state.user === null });
+        // Belum ada profil dan server tidak bisa dihubungi. Tampilkan error,
+        // lalu cek cookie berikutnya akan mencoba lagi.
+        setState({ user: null, loading: false, status: "error" });
       }
     } finally {
       profileRequest = null;
@@ -196,7 +218,7 @@ async function refreshProfile(): Promise<User | null> {
 
   try {
     const user = await getProfile();
-    setState({ user, loading: false });
+    setState({ user, loading: false, status: "authenticated" });
     return user;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

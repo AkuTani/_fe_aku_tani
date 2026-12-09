@@ -1,7 +1,7 @@
 export type HomeRecommendation = {
   rank: number;
+  slug: string;
   name: string;
-  score: number;
   description: string;
   tempIdeal: [number, number];
   humidityIdeal: [number, number];
@@ -9,49 +9,53 @@ export type HomeRecommendation = {
 };
 
 /**
- * Kurasi komoditas untuk ringkasan Home.
+ * Kurasi tanaman untuk ringkasan Home.
  *
- * Skor di sini adalah skor indikatif kurasi, bukan hasil model AI. Nilai cuaca
- * yang ditampilkan di kartu telemetry tetap diambil langsung dari BMKG.
+ * Slug harus sama dengan entri di `lib/plants.ts` supaya kartu bisa membuka
+ * halaman detail /tanaman/[slug]. Nilai cuaca di kartu telemetry tetap diambil
+ * langsung dari BMKG.
  */
 export const homeRecommendations: HomeRecommendation[] = [
   {
     rank: 1,
-    name: "Kentang Granola",
-    score: 96,
+    slug: "kangkung",
+    name: "Kangkung",
     description:
-      "Suhu sejuk dan kelembapan stabil di dataran tinggi mendukung pembentukan umbi yang seragam.",
-    tempIdeal: [16, 22],
-    humidityIdeal: [70, 80],
-    land: "Dataran Tinggi",
+      "Sayuran daun cepat panen yang cocok di suhu hangat dan tanah lembap.",
+    tempIdeal: [24, 32],
+    humidityIdeal: [60, 85],
+    land: "Dataran Rendah",
   },
   {
     rank: 2,
-    name: "Stroberi Mencir",
-    score: 91,
-    description: "Cerah berawan optimal untuk fase pembungaan.",
-    tempIdeal: [17, 24],
-    humidityIdeal: [65, 80],
-    land: "Dataran Tinggi",
+    slug: "cabai",
+    name: "Cabai",
+    description:
+      "Menyukai area terbuka dan hangat, permintaannya stabil sepanjang tahun.",
+    tempIdeal: [21, 30],
+    humidityIdeal: [60, 80],
+    land: "Dataran Menengah",
   },
   {
     rank: 3,
-    name: "Wortel Berastagi",
-    score: 88,
-    description: "Cocok di suhu sejuk 16–24°C dengan hujan ringan.",
-    tempIdeal: [16, 24],
+    slug: "tomat",
+    name: "Tomat",
+    description:
+      "Butuh matahari penuh dan pengairan teratur di dataran menengah.",
+    tempIdeal: [20, 29],
     humidityIdeal: [60, 75],
-    land: "Dataran Tinggi",
+    land: "Dataran Menengah",
   },
   {
     rank: 4,
-    name: "Kubis Hijau",
-    score: 85,
-    description: "Kelembapan 70–85% dan angin 11 km/j mendukung.",
-    tempIdeal: [15, 22],
-    humidityIdeal: [70, 85],
-    land: "Dataran Tinggi",
+    slug: "pakcoy",
+    name: "Pakcoy",
+    description:
+      "Sayuran daun renyah yang cepat panen dan cocok untuk rotasi tanam.",
+    tempIdeal: [18, 28],
+    humidityIdeal: [60, 80],
+    land: "Dataran Menengah",
   },
 ];
 
-export const HOME_TOTAL_COMMODITIES = 24;
+export const HOME_TOTAL_COMMODITIES = 6;

@@ -81,14 +81,13 @@ function formatPressure(value: number | null) {
 
 export default function Home() {
   const router = useRouter();
-  const { user, loading: userLoading } = useSession();
+  const { user, loading: userLoading, status: sessionStatus } = useSession();
   const { region, loading: regionLoading } = useRegionName(user);
 
   const [weather, setWeather] = useState<WeatherNow | null>(null);
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState(false);
   const [weatherKey, setWeatherKey] = useState(0);
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const adm4 = user?.adm4;
 
@@ -106,7 +105,6 @@ export default function Home() {
         const next = await getWeatherNow(targetAdm4);
         if (alive) {
           setWeather(next);
-          setUpdatedAt(new Date());
         }
       } catch {
         if (alive) setWeatherError(true);
@@ -128,8 +126,16 @@ export default function Home() {
     router.refresh();
   }
 
-  if (userLoading || !user) {
-    return <PageLoader />;
+  if (userLoading) {
+    return <PageLoader label="Memeriksa sesi..." />;
+  }
+
+  if (sessionStatus === "error") {
+    return <PageLoader label="Gagal menghubungi server. Muat ulang halaman." />;
+  }
+
+  if (!user) {
+    return <PageLoader label="Mengalihkan ke halaman masuk..." />;
   }
 
   const province = titleCase(region?.province);
@@ -163,10 +169,8 @@ export default function Home() {
   const heroDescription = weather
     ? `Suhu ${Math.round(weather.temp)}°C dan kelembapan ${Math.round(
         weather.humidity,
-      )}% di ${village ? `Desa ${village}` : "lokasi lahanmu"} berada tepat di rentang optimal pertumbuhan umbi ${topRecommendation.name}.`
+      )}% di ${village ? `Desa ${village}` : "lokasi lahanmu"} tercatat mendekati rentang ideal ${topRecommendation.name} (${topRecommendation.tempIdeal[0]}–${topRecommendation.tempIdeal[1]}°C).`
     : topRecommendation.description;
-
-  const updatedLabel = updatedAt ? "kurasi indikatif" : "menunggu data BMKG";
 
   const weatherDescription = weather
     ? capitalize(weather.description)
@@ -321,16 +325,15 @@ export default function Home() {
                 id="rekomendasi-heading"
                 className="text-2xl font-semibold tracking-[-0.02em] sm:text-[26px]"
               >
-                Rekomendasi Komoditas Hari Ini
+                Cari Tanaman Sekarang
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
-                Peringkat kecocokan tertinggi berdasarkan iklim mikro{" "}
-                {village ? `Desa ${village}` : "lokasi lahanmu"} ({updatedLabel}
-                ).
+                Rekomendasi beberapa tanaman, klik untuk mendapatkan detail
+                informasi
               </p>
               <span className="mt-3 inline-flex rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] text-[#6B6B6B]">
                 {homeRecommendations.length} dari {HOME_TOTAL_COMMODITIES}{" "}
-                komoditas
+                tanaman
               </span>
             </div>
 
@@ -345,9 +348,19 @@ export default function Home() {
                 {heroDescription}
               </p>
 
-              <span className="mt-4 inline-flex rounded-full bg-[#1E9E55] px-3 py-1 text-[11px] font-semibold text-white">
-                {topRecommendation.score}% Cocok
-              </span>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <span className="inline-flex rounded-full bg-[#1E9E55] px-3 py-1 text-[11px] font-semibold text-white">
+                  Suhu {topRecommendation.tempIdeal[0]}–
+                  {topRecommendation.tempIdeal[1]}°C
+                </span>
+                <Link
+                  href={`/tanaman/${topRecommendation.slug}`}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1F7A44] hover:underline"
+                >
+                  Lihat detail tanaman
+                  <ArrowRight aria-hidden="true" size={12} />
+                </Link>
+              </div>
 
               <div className="mt-5 border-t border-[#EDEFEA] pt-4">
                 <div className="flex flex-wrap gap-2">
@@ -365,13 +378,13 @@ export default function Home() {
 
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               {otherRecommendations.map((item) => (
-                <RecommendationCard key={item.rank} item={item} />
+                <RecommendationCard key={item.slug} item={item} />
               ))}
             </div>
 
             <div className="mt-3 rounded-xl border border-[#E5E7E1] bg-white p-5">
               <p className="text-[12px] leading-relaxed text-[#5E5E5E]">
-                Lihat daftar lengkap {HOME_TOTAL_COMMODITIES} komoditas dengan
+                Lihat daftar lengkap {HOME_TOTAL_COMMODITIES} tanaman dengan
                 filter suhu, hujan, dan ketinggian.
               </p>
               <Link
@@ -386,7 +399,6 @@ export default function Home() {
 
           <HomeAssistant
             regionLabel={village ? `Desa ${village}` : "lokasi lahanmu"}
-            topRecommendation={topRecommendation}
             weather={weather}
           />
         </div>
@@ -449,13 +461,13 @@ function IdealChip({ label, tone }: { label: string; tone?: "green" }) {
 function RecommendationCard({ item }: { item: HomeRecommendation }) {
   return (
     <Link
-      href="/tanaman"
+      href={`/tanaman/${item.slug}`}
       className="group rounded-xl border border-[#E5E7E1] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#C9D8BD] hover:shadow-[0_8px_20px_rgba(20,40,25,0.06)]"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] text-[#8A8A8A]">#{item.rank}</span>
         <span className="rounded-full bg-[#E9F7EE] px-2 py-0.5 text-[10px] font-semibold text-[#1F7A44]">
-          {item.score}% Cocok
+          {item.tempIdeal[0]}–{item.tempIdeal[1]}°C
         </span>
       </div>
       <h3 className="mt-2 text-base font-semibold tracking-[-0.01em]">

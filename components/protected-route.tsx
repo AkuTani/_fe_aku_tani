@@ -12,13 +12,14 @@ import { useSession } from "@/lib/use-session";
 export function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, loading } = useSession();
+  const { user, loading, status } = useSession();
 
   useEffect(() => {
-    if (loading || user) return;
+    // Saat server tidak bisa dihubungi, jangan anggap sesi berakhir.
+    if (loading || user || status === "error") return;
 
     router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [loading, user, pathname, router]);
+  }, [loading, user, status, pathname, router]);
 
   return <>{children}</>;
 }
