@@ -1,34 +1,43 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getProfile, type User } from "@/lib/api";
 
 export function useSession() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const refresh = useCallback(async () => {
+    try {
+      const profile = await getProfile();
+      setUser(profile);
+      return profile;
+    } catch {
+      setUser(null);
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let alive = true;
 
-    async function load() {
-      setLoading(true);
-
-      try {
-        const profile = await getProfile();
+    getProfile()
+      .then((profile) => {
         if (alive) setUser(profile);
-      } catch {
+      })
+      .catch(() => {
         if (alive) setUser(null);
-      } finally {
+      })
+      .finally(() => {
         if (alive) setLoading(false);
-      }
-    }
-
-    void load();
+      });
 
     return () => {
       alive = false;
     };
   }, []);
 
-  return { user, loading };
+  return { user, loading, refresh };
 }

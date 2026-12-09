@@ -97,6 +97,41 @@ export function getProfile() {
   return request<User>("/users/profile");
 }
 
+export type UpdateProfileInput = {
+  username?: string;
+  email?: string;
+  province_id?: string;
+  regency_id?: string;
+  district_id?: string;
+  village_id?: string;
+  adm4?: string;
+  address?: string;
+};
+
+export type UpdateProfileResult = {
+  user: User;
+  message: string;
+};
+
+export function updateProfile(input: UpdateProfileInput) {
+  return request<UpdateProfileResult>("/users/profile", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export type UpdatePasswordInput = {
+  current_password: string;
+  new_password: string;
+};
+
+export function updatePassword(input: UpdatePasswordInput) {
+  return request<{ message: string }>("/users/password", {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
 export function resolvePlant(name: string, aliases: string[] = []) {
   return request<Plant>("/plants/resolve", {
     method: "POST",
@@ -165,6 +200,13 @@ export async function getWeatherNow(adm4: string): Promise<WeatherNow> {
 }
 
 export function getErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
+  if (error instanceof ApiError) {
+    if (error.status === 401) {
+      return "Sesi Anda berakhir. Silakan masuk ulang.";
+    }
+
+    return error.message;
+  }
+
   return "Tidak dapat terhubung ke server.";
 }

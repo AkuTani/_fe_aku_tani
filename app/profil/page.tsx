@@ -14,9 +14,22 @@ import {
   Sprout,
   UserRound,
 } from "lucide-react";
-import { getWeatherNow, type User } from "@/lib/api";
+import {
+  getErrorMessage,
+  getWeatherNow,
+  updateProfile,
+  type UpdateProfileInput,
+  type User,
+} from "@/lib/api";
 import { useSession } from "@/lib/use-session";
 import { useRegionName, type RegionName } from "@/lib/use-region";
+import {
+  fetchDistricts,
+  fetchProvinces,
+  fetchRegencies,
+  fetchVillages,
+  type WilayahOption,
+} from "@/lib/wilayah";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-[#E4E4E4] bg-[#FBFBFB] px-3 text-sm text-[#1B1B1B] outline-none transition placeholder:text-[#A0A0A0] focus:border-[#1B1B1B] focus:bg-white focus:ring-2 focus:ring-black/5";
@@ -73,7 +86,7 @@ function shortJoined(value: string) {
 
 export default function ProfilPage() {
   const router = useRouter();
-  const { user, loading } = useSession();
+  const { user, loading, refresh } = useSession();
   const { region, loading: regionLoading } = useRegionName(user);
 
   async function handleLogout() {
@@ -112,7 +125,11 @@ export default function ProfilPage() {
               aria-label="Navigasi utama"
               className="justify-self-center flex items-center gap-0.5 rounded-full border border-[#E6E6E6] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
             >
-              <HeaderLink href="/home" icon={<House size={14} />} label="Home" />
+              <HeaderLink
+                href="/home"
+                icon={<House size={14} />}
+                label="Home"
+              />
               <HeaderLink
                 href="/tanaman"
                 icon={<Sprout size={14} />}
@@ -167,6 +184,7 @@ export default function ProfilPage() {
                 region={region}
                 regionLoading={regionLoading}
                 onLogout={handleLogout}
+                onSaved={() => void refresh()}
               />
             )}
           </div>
@@ -190,35 +208,38 @@ function ProfileDetails({
   region,
   regionLoading,
   onLogout,
+  onSaved,
 }: {
   user: User;
   region: RegionName | null;
   regionLoading: boolean;
   onLogout: () => void;
+  onSaved: () => void;
 }) {
-  const baseName = displayNameFrom(user.username);
-  const initial = {
-    name: baseName,
+  const router = useRouter();
+
+  const [baseline, setBaseline] = useState({
     username: user.username,
     email: user.email,
     address: user.address ?? "",
-  };
+  });
 
-  const [name, setName] = useState(initial.name);
-  const [username, setUsername] = useState(initial.username);
-  const [email, setEmail] = useState(initial.email);
-  const [address, setAddress] = useState(initial.address);
+  const [username, setUsername] = useState(baseline.username);
+  const [email, setEmail] = useState(baseline.email);
+  const [address, setAddress] = useState(baseline.address);
   const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
   const weather = useWeatherStatus(user.adm4);
 
-  const initials = initialsFrom(name || baseName);
+  const displayName = displayNameFrom(username || user.username);
+  const initials = initialsFrom(displayName);
   const handle = username ? `@${username.replace(/^@/, "")}` : "";
 
   const dirty =
-    name !== initial.name ||
-    username !== initial.username ||
-    email !== initial.email ||
-    address !== initial.address;
+    username !== baseline.username ||
+    email !== baseline.email ||
+    address !== baseline.address;
 
   const province = titleCase(region?.province ?? "");
   const regency = titleCase(region?.regency ?? "");
@@ -227,7 +248,10 @@ function ProfileDetails({
 
   const regionLineOne =
     village || district
-      ? [village ? `Desa ${village}` : null, district ? `Kec. ${district}` : null]
+      ? [
+          village ? `Desa ${village}` : null,
+          district ? `Kec. ${district}` : null,
+        ]
           .filter(Boolean)
           .join(", ")
       : regionLoading
@@ -255,19 +279,63 @@ function ProfileDetails({
         : "text-[#7A7A7A]";
 
   function handleReset() {
-    setName(initial.name);
-    setUsername(initial.username);
-    setEmail(initial.email);
-    setAddress(initial.address);
+    setUsername(baseline.username);
+    setEmail(baseline.email);
+    setAddress(baseline.address);
     setNotice("");
+    setError("");
   }
 
-  function handleSave() {
-    setNotice(
-      dirty
-        ? "Perubahan hanya tersimpan di halaman ini. Penyimpanan ke server belum aktif."
-        : "Belum ada perubahan untuk disimpan.",
-    );
+  async function handleSave() {
+    setNotice("");
+    setError("");
+
+    const nextUsername = username.trim();
+    const nextEmail = email.trim().toLowerCase();
+    const nextAddress = address.trim();
+
+    if (nextUsername.length < 3 || nextUsername.length > 20) {
+      setError("Nama pengguna harus 3–20 karakter.");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
+      setError("Format email tidak valid.");
+      return;
+    }
+
+    const changes: UpdateProfileInput = {};
+    if (nextUsername !== baseline.username) changes.username = nextUsername;
+    if (nextEmail !== baseline.email) changes.email = nextEmail;
+    if (nextAddress !== baseline.address) changes.address = nextAddress;
+
+    if (Object.keys(changes).length === 0) {
+      setNotice("Belum ada perubahan untuk disimpan.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result = await updateProfile(changes);
+      const next = {
+        username: result.user.username,
+        email: result.user.email,
+        address: result.user.address ?? "",
+      };
+
+      setBaseline(next);
+      setUsername(next.username);
+      setEmail(next.email);
+      setAddress(next.address);
+      setNotice(result.message || "Profil berhasil disimpan.");
+      onSaved();
+      router.refresh();
+    } catch (caught) {
+      setError(getErrorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -303,7 +371,7 @@ function ProfileDetails({
               </span>
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-semibold tracking-tight">
-                  {name || baseName}
+                  {displayName}
                 </h2>
                 <p className="truncate text-xs text-[#6B6B6B]">{handle}</p>
               </div>
@@ -379,11 +447,13 @@ function ProfileDetails({
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field label="Nama lengkap">
                 <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  autoComplete="name"
-                  className={inputClass}
+                  readOnly
+                  value={displayName}
+                  className={`${readonlyClass} cursor-default`}
                 />
+                <span className="mt-1.5 block text-[11px] text-[#8A8A8A]">
+                  Mengikuti nama pengguna, tidak disimpan terpisah.
+                </span>
               </Field>
 
               <Field label="Nama pengguna">
@@ -425,35 +495,8 @@ function ProfileDetails({
               cuaca BMKG pada halaman Home.
             </p>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <Field label="Provinsi">
-                <input
-                  readOnly
-                  value={province || "—"}
-                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
-                />
-              </Field>
-              <Field label="Kota / Kabupaten">
-                <input
-                  readOnly
-                  value={regency || "—"}
-                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
-                />
-              </Field>
-              <Field label="Kecamatan">
-                <input
-                  readOnly
-                  value={district || "—"}
-                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
-                />
-              </Field>
-              <Field label="Desa / Kelurahan">
-                <input
-                  readOnly
-                  value={village || "—"}
-                  className={`${inputClass} cursor-default text-[#5E5E5E]`}
-                />
-              </Field>
+            <div className="mt-5">
+              <RegionEditor user={user} onSaved={onSaved} />
             </div>
 
             <div className="mt-4">
@@ -486,7 +529,7 @@ function ProfileDetails({
               {notice ? (
                 <p
                   role="status"
-                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#F6F6F6] px-3 py-2.5 text-[11px] leading-relaxed text-[#5E5E5E]"
+                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#F1F8EC] px-3 py-2.5 text-[11px] leading-relaxed text-[#2F5B1E]"
                 >
                   <Info
                     aria-hidden="true"
@@ -497,11 +540,25 @@ function ProfileDetails({
                 </p>
               ) : null}
 
+              {error ? (
+                <p
+                  role="alert"
+                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#FDF3F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#B4442F]"
+                >
+                  <Info
+                    aria-hidden="true"
+                    size={14}
+                    className="mt-0.5 shrink-0"
+                  />
+                  {error}
+                </p>
+              ) : null}
+
               <div className="flex flex-wrap items-center justify-end gap-2.5">
                 <button
                   type="button"
                   onClick={handleReset}
-                  disabled={!dirty}
+                  disabled={!dirty || saving}
                   className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:text-[#B5B5B5]"
                 >
                   Batal
@@ -509,9 +566,10 @@ function ProfileDetails({
                 <button
                   type="button"
                   onClick={handleSave}
-                  className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626]"
+                  disabled={!dirty || saving}
+                  className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Simpan perubahan
+                  {saving ? "Menyimpan..." : "Simpan perubahan"}
                 </button>
               </div>
             </div>
@@ -538,6 +596,236 @@ function ProfileDetails({
         </div>
       </div>
     </>
+  );
+}
+
+function RegionEditor({
+  user,
+  onSaved,
+}: {
+  user: User;
+  onSaved: () => void;
+}) {
+  const [provinceId, setProvinceId] = useState(user.province_id);
+  const [regencyId, setRegencyId] = useState(user.regency_id);
+  const [districtId, setDistrictId] = useState(user.district_id);
+  const [villageId, setVillageId] = useState(user.village_id);
+  const [provinces, setProvinces] = useState<WilayahOption[]>([]);
+  const [regencies, setRegencies] = useState<WilayahOption[]>([]);
+  const [districts, setDistricts] = useState<WilayahOption[]>([]);
+  const [villages, setVillages] = useState<WilayahOption[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    fetchProvinces()
+      .then(setProvinces)
+      .catch(() => setError("Gagal memuat daftar provinsi."));
+  }, []);
+
+  useEffect(() => {
+    if (!provinceId) return;
+
+    let alive = true;
+
+    fetchRegencies(provinceId)
+      .then((list) => {
+        if (alive) setRegencies(list);
+      })
+      .catch(() => {
+        if (alive) setError("Gagal memuat kabupaten/kota.");
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [provinceId]);
+
+  useEffect(() => {
+    if (!regencyId) return;
+
+    let alive = true;
+
+    fetchDistricts(regencyId)
+      .then((list) => {
+        if (alive) setDistricts(list);
+      })
+      .catch(() => {
+        if (alive) setError("Gagal memuat kecamatan.");
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [regencyId]);
+
+  useEffect(() => {
+    if (!districtId) return;
+
+    let alive = true;
+
+    fetchVillages(districtId)
+      .then((list) => {
+        if (alive) setVillages(list);
+      })
+      .catch(() => {
+        if (alive) setError("Gagal memuat desa/kelurahan.");
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, [districtId]);
+
+  function changeProvince(value: string) {
+    setProvinceId(value);
+    setRegencyId("");
+    setDistrictId("");
+    setVillageId("");
+    setRegencies([]);
+    setDistricts([]);
+    setVillages([]);
+  }
+
+  function changeRegency(value: string) {
+    setRegencyId(value);
+    setDistrictId("");
+    setVillageId("");
+    setDistricts([]);
+    setVillages([]);
+  }
+
+  function changeDistrict(value: string) {
+    setDistrictId(value);
+    setVillageId("");
+    setVillages([]);
+  }
+
+  async function handleSave() {
+    setNotice("");
+    setError("");
+
+    if (!provinceId || !regencyId || !districtId || !villageId) {
+      setError("Lengkapi provinsi, kabupaten, kecamatan, dan desa.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result = await updateProfile({
+        province_id: provinceId,
+        regency_id: regencyId,
+        district_id: districtId,
+        village_id: villageId,
+        adm4: villageId,
+      });
+
+      setNotice(result.message || "Wilayah berhasil diperbarui.");
+      onSaved();
+    } catch (caught) {
+      setError(getErrorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const selectClass = `${inputClass} cursor-pointer`;
+
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Provinsi">
+          <select
+            value={provinceId}
+            onChange={(event) => changeProvince(event.target.value)}
+            className={selectClass}
+          >
+            <option value="">Pilih provinsi</option>
+            {provinces.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Kota / Kabupaten">
+          <select
+            value={regencyId}
+            onChange={(event) => changeRegency(event.target.value)}
+            disabled={!provinceId}
+            className={selectClass}
+          >
+            <option value="">Pilih kabupaten/kota</option>
+            {regencies.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Kecamatan">
+          <select
+            value={districtId}
+            onChange={(event) => changeDistrict(event.target.value)}
+            disabled={!regencyId}
+            className={selectClass}
+          >
+            <option value="">Pilih kecamatan</option>
+            {districts.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Desa / Kelurahan">
+          <select
+            value={villageId}
+            onChange={(event) => setVillageId(event.target.value)}
+            disabled={!districtId}
+            className={selectClass}
+          >
+            <option value="">Pilih desa/kelurahan</option>
+            {villages.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+        <p className="text-[11px] leading-relaxed text-[#8A8A8A]">
+          Kode BMKG mengikuti desa yang dipilih.
+        </p>
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={saving}
+          className="rounded-full border border-[#DCEAC0] bg-[#F3F8E8] px-4 py-2 text-xs font-semibold text-[#4B6B00] transition hover:bg-[#E8F3D6] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {saving ? "Menyimpan..." : "Simpan wilayah"}
+        </button>
+      </div>
+
+      {notice ? (
+        <p role="status" className="mt-3 text-[11px] leading-relaxed text-[#2F5B1E]">
+          {notice}
+        </p>
+      ) : null}
+
+      {error ? (
+        <p role="alert" className="mt-3 text-[11px] leading-relaxed text-[#B4442F]">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
