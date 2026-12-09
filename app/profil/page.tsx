@@ -30,6 +30,7 @@ import {
   fetchVillages,
   type WilayahOption,
 } from "@/lib/wilayah";
+import { SiteNav } from "@/components/site-nav";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-[#E4E4E4] bg-[#FBFBFB] px-3 text-sm text-[#1B1B1B] outline-none transition placeholder:text-[#A0A0A0] focus:border-[#1B1B1B] focus:bg-white focus:ring-2 focus:ring-black/5";
@@ -101,75 +102,8 @@ export default function ProfilPage() {
   return (
     <main className="min-h-screen bg-white text-[#161616]">
       <div className="flex min-h-screen w-full flex-col bg-white">
-        <header className="border-b border-[#ECECEC] px-4 py-3 sm:px-7">
-          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3 sm:gap-6">
-            <Link
-              href="/"
-              aria-label="AkuTani, ke halaman utama"
-              className="flex min-w-0 items-center gap-2.5"
-            >
-              <Image
-                src="/logo-wordmark.png"
-                alt="AkuTani"
-                width={753}
-                height={461}
-                priority
-                className="h-10 w-auto object-contain sm:h-12"
-              />
-              <span className="hidden rounded-full bg-[#F3F3F3] px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] uppercase sm:inline">
-                L060
-              </span>
-            </Link>
-
-            <nav
-              aria-label="Navigasi utama"
-              className="justify-self-center flex items-center gap-0.5 rounded-full border border-[#E6E6E6] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
-            >
-              <HeaderLink
-                href="/home"
-                icon={<House size={14} />}
-                label="Home"
-              />
-              <HeaderLink
-                href="/tanaman"
-                icon={<Sprout size={14} />}
-                label="Tanaman"
-              />
-              <Link
-                href="/profil"
-                aria-current="page"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0C0C0C] px-3 py-1.5 text-xs font-semibold text-white sm:px-4"
-              >
-                <UserRound aria-hidden="true" size={14} />
-                <span className="hidden sm:inline">Profile</span>
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-2 sm:gap-4">
-              {user ? (
-                <span className="hidden max-w-[140px] truncate rounded-full bg-[#F3F3F3] px-3 py-1.5 text-xs text-[#3E3E3E] sm:inline">
-                  @{user.username}
-                </span>
-              ) : null}
-              {user ? (
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="text-xs font-medium text-[#3E3E3E] transition hover:text-black sm:text-sm"
-                >
-                  Keluar
-                </button>
-              ) : (
-                <Link
-                  href="/login"
-                  className="rounded-full bg-[#0C0C0C] px-4 py-1.5 text-xs font-semibold text-white"
-                >
-                  Masuk
-                </Link>
-              )}
-            </div>
-          </div>
-        </header>
+        {/* SiteNav */}
+        <SiteNav user={user} onLogout={handleLogout} />
 
         <div className="flex-1 px-4 py-7 sm:px-7 sm:py-9">
           <div className="mx-auto w-full max-w-6xl">
@@ -599,13 +533,7 @@ function ProfileDetails({
   );
 }
 
-function RegionEditor({
-  user,
-  onSaved,
-}: {
-  user: User;
-  onSaved: () => void;
-}) {
+function RegionEditor({ user, onSaved }: { user: User; onSaved: () => void }) {
   const [provinceId, setProvinceId] = useState(user.province_id);
   const [regencyId, setRegencyId] = useState(user.regency_id);
   const [districtId, setDistrictId] = useState(user.district_id);
@@ -815,13 +743,19 @@ function RegionEditor({
       </div>
 
       {notice ? (
-        <p role="status" className="mt-3 text-[11px] leading-relaxed text-[#2F5B1E]">
+        <p
+          role="status"
+          className="mt-3 text-[11px] leading-relaxed text-[#2F5B1E]"
+        >
           {notice}
         </p>
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 text-[11px] leading-relaxed text-[#B4442F]">
+        <p
+          role="alert"
+          className="mt-3 text-[11px] leading-relaxed text-[#B4442F]"
+        >
           {error}
         </p>
       ) : null}
