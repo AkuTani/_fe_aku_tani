@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
-import { CircleAlert, RefreshCw, Search, Sprout } from "lucide-react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { CircleAlert, Loader2, RefreshCw, Search, Sparkles, Sprout } from "lucide-react";
+import { getErrorMessage, resolvePlant, type Plant } from "@/lib/api";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
 import { usePlantCatalog } from "@/lib/use-plant-catalog";
@@ -10,6 +11,67 @@ import { filterKatalog } from "@/lib/katalog-tanaman";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
 import { KatalogPlantCard } from "@/components/katalog-plant-card";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+
+const DESKTOP_QUERY = "(min-width: 640px)";
+const MOBILE_PAGE_SIZE = 4;
+const DESKTOP_PAGE_SIZE = 12;
+
+function subscribeViewport(callback: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+
+function getViewportSnapshot() {
+  return window.matchMedia(DESKTOP_QUERY).matches;
+}
+
+function getViewportServerSnapshot() {
+  return true;
+}
+
+function useIsDesktop() {
+  return useSyncExternalStore(
+    subscribeViewport,
+    getViewportSnapshot,
+    getViewportServerSnapshot,
+  );
+}
+
+function pageWindow(
+  current: number,
+  total: number,
+): Array<number | "ellipsis"> {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+
+  const pages = new Set<number>([1, total]);
+  for (let page = current - 1; page <= current + 1; page += 1) {
+    if (page > 1 && page < total) pages.add(page);
+  }
+
+  const sorted = [...pages].sort((a, b) => a - b);
+  const result: Array<number | "ellipsis"> = [];
+  let previous = 0;
+
+  for (const page of sorted) {
+    if (previous && page - previous > 1) result.push("ellipsis");
+    result.push(page);
+    previous = page;
+  }
+
+  return result;
+}
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -29,16 +91,56 @@ export function KatalogTanamanView() {
   const router = useRouter();
   const { user, loading: userLoading } = useSession();
   const { region } = useRegionName(user);
-  const {
-    plants,
-    weather,
-    loading,
-    fallback,
-    retry,
-  } = usePlantCatalog(user?.adm4);
+  const { plants, weather, loading, fallback, retry } = usePlantCatalog(
+    user?.adm4,
+  );
 
   const [query, setQuery] = useState("");
-  const results = useMemo(() => filterKatalog(plants, query), [plants, query]);
+  const [page, setPage] = useState(1);
+  const [newPlantId, setNewPlantId] = useState<number | null>(null);
+  const listRef = useRef<HTMLElement>(null);
+  const isDesktop = useIsDesktop();
+  const pageSize = isDesktop ? DESKTOP_PAGE_SIZE : MOBILE_PAGE_SIZE;
+  const results = useMemo(() => {
+    const filtered = filterKatalog(plants, query);
+    if (newPlantId === null) return filtered;
+
+    const index = filtered.findIndex((plant) => plant.id === newPlantId);
+    if (index <= 0) return filtered;
+
+    return [
+      filtered[index],
+      ...filtered.slice(0, index),
+      ...filtered.slice(index + 1),
+    ];
+  }, [plants, query, newPlantId]);
+
+  const totalPages = Math.max(1, Math.ceil(results.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * pageSize;
+  const pageItems = results.slice(startIndex, startIndex + pageSize);
+  const pageNumbers = pageWindow(currentPage, totalPages);
+  const rangeStart = results.length === 0 ? 0 : startIndex + 1;
+  const rangeEnd = Math.min(startIndex + pageSize, results.length);
+
+  function goToPage(next: number) {
+    setPage(Math.min(Math.max(next, 1), totalPages));
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function handleQueryChange(value: string) {
+    setQuery(value);
+    setNewPlantId(null);
+    setPage(1);
+  }
+
+  function handlePlantAdded(plant: Plant) {
+    setNewPlantId(plant.id);
+    setQuery("");
+    setPage(1);
+    retry();
+    listRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   async function handleLogout() {
     await logoutSession();
@@ -55,7 +157,7 @@ export function KatalogTanamanView() {
   const current = weather?.current ?? null;
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#F4F5F2] text-[#171717]">
+    <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="flex-1">
@@ -124,7 +226,7 @@ export function KatalogTanamanView() {
                 />
                 <input
                   value={query}
-                  onChange={(event) => setQuery(event.target.value)}
+                  onChange={(event) => handleQueryChange(event.target.value)}
                   placeholder="Cari nama tanaman atau varietas (mis. Kangkung, Cabai, Tomat)..."
                   aria-label="Cari tanaman atau varietas"
                   className="w-full rounded-xl bg-[#F7F7F2] py-3 pl-11 pr-4 text-sm text-[#171717] outline-none ring-[#6FA43A] transition placeholder:text-[#9AA29B] focus:ring-2"
@@ -144,7 +246,10 @@ export function KatalogTanamanView() {
           </div>
         </section>
 
-        <section className="mx-auto mt-6 w-full max-w-[1320px] px-4 pb-12 sm:px-6 lg:px-8">
+        <section
+          ref={listRef}
+          className="mx-auto mt-6 w-full max-w-[1320px] scroll-mt-20 px-4 pb-12 sm:px-6 lg:px-8"
+        >
           {fallback ? (
             <div
               role="status"
@@ -173,11 +278,91 @@ export function KatalogTanamanView() {
               ))}
             </div>
           ) : results.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-              {results.map((plant) => (
-                <KatalogPlantCard key={plant.slug} plant={plant} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+                {pageItems.map((plant) => (
+                  <KatalogPlantCard
+                    key={plant.id ?? plant.slug}
+                    plant={plant}
+                    highlight={plant.id !== null && plant.id === newPlantId}
+                  />
+                ))}
+              </div>
+
+              {totalPages > 1 ? (
+                <div className="mt-8">
+                  <p className="text-center text-[11px] text-[#8A928B]">
+                    Menampilkan {rangeStart}–{rangeEnd} dari {results.length}{" "}
+                    tanaman
+                  </p>
+
+                  <Pagination className="mt-3">
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          href={`?page=${Math.max(1, currentPage - 1)}`}
+                          text="Sebelumnya"
+                          aria-disabled={currentPage === 1}
+                          tabIndex={currentPage === 1 ? -1 : undefined}
+                          className={
+                            currentPage === 1
+                              ? "pointer-events-none opacity-50"
+                              : undefined
+                          }
+                          onClick={(event) => {
+                            event.preventDefault();
+                            goToPage(currentPage - 1);
+                          }}
+                        />
+                      </PaginationItem>
+
+                      {pageNumbers.map((item, index) =>
+                        item === "ellipsis" ? (
+                          <PaginationItem key={`ellipsis-${index}`}>
+                            <PaginationEllipsis />
+                          </PaginationItem>
+                        ) : (
+                          <PaginationItem key={item}>
+                            <PaginationLink
+                              href={`?page=${item}`}
+                              isActive={item === currentPage}
+                              aria-label={`Halaman ${item}`}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                goToPage(item);
+                              }}
+                            >
+                              {item}
+                            </PaginationLink>
+                          </PaginationItem>
+                        ),
+                      )}
+
+                      <PaginationItem>
+                        <PaginationNext
+                          href={`?page=${Math.min(
+                            totalPages,
+                            currentPage + 1,
+                          )}`}
+                          text="Berikutnya"
+                          aria-disabled={currentPage === totalPages}
+                          tabIndex={currentPage === totalPages ? -1 : undefined}
+                          className={
+                            currentPage === totalPages
+                              ? "pointer-events-none opacity-50"
+                              : undefined
+                          }
+                          onClick={(event) => {
+                            event.preventDefault();
+                            goToPage(currentPage + 1);
+                          }}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              ) : null}
+            </>
           ) : plants.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#DCEAC0] bg-white px-6 py-12 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
@@ -199,23 +384,21 @@ export function KatalogTanamanView() {
               </button>
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#DCEAC0] bg-white px-6 py-12 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
-                <Sprout aria-hidden="true" className="h-6 w-6" />
-              </span>
-              <p className="mt-3 text-sm font-semibold text-[#171717]">
-                Tanaman tidak ditemukan
+            <div>
+              <AddPlantPanel
+                key={query}
+                initialName={query}
+                onAdded={handlePlantAdded}
+              />
+              <p className="mt-4 text-center">
+                <button
+                  type="button"
+                  onClick={() => handleQueryChange("")}
+                  className="text-[11px] font-medium text-[#4B6B00] transition hover:underline"
+                >
+                  Kembali ke semua tanaman
+                </button>
               </p>
-              <p className="mt-1 text-sm text-[#6B6B6B]">
-                Coba kata kunci lain, misalnya “kangkung” atau “tomat”.
-              </p>
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
-              >
-                Tampilkan semua
-              </button>
             </div>
           )}
         </section>
@@ -230,6 +413,104 @@ export function KatalogTanamanView() {
         </div>
       </footer>
     </main>
+  );
+}
+
+function AddPlantPanel({
+  initialName,
+  onAdded,
+}: {
+  initialName: string;
+  onAdded: (plant: Plant) => void;
+}) {
+  const [name, setName] = useState(initialName);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const trimmed = name.trim();
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+
+    if (!trimmed) {
+      setError("Masukkan nama tanaman.");
+      return;
+    }
+
+    if (trimmed.length > 100) {
+      setError("Nama tanaman maksimal 100 karakter.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const plant = await resolvePlant(trimmed);
+      onAdded(plant);
+    } catch (caught) {
+      setError(getErrorMessage(caught));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-dashed border-[#DCEAC0] bg-white px-6 py-10 text-center sm:px-10">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
+        <Sparkles aria-hidden="true" className="h-6 w-6" />
+      </span>
+
+      <p className="mt-3 text-sm font-semibold text-[#171717]">
+        “{initialName}” belum ada di katalog
+      </p>
+      <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
+        Tambahkan sekarang — AkuTani akan menyusun profil agronomisnya dengan
+        AI. Proses ini bisa memakan waktu hingga satu menit.
+      </p>
+
+      <form
+        onSubmit={handleSubmit}
+        className="mx-auto mt-5 flex max-w-lg flex-col gap-2 sm:flex-row"
+        noValidate
+      >
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Nama tanaman"
+          aria-label="Nama tanaman yang ingin ditambahkan"
+          disabled={submitting}
+          className="h-11 flex-1 rounded-xl border border-[#E5E7E1] bg-[#F7F7F2] px-4 text-sm text-[#171717] outline-none ring-[#6FA43A] transition placeholder:text-[#9AA29B] focus:ring-2 disabled:opacity-60"
+        />
+        <button
+          type="submit"
+          disabled={submitting || trimmed.length === 0}
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 text-xs font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? (
+            <>
+              <Loader2 aria-hidden="true" size={14} className="animate-spin" />
+              Membuat profil...
+            </>
+          ) : (
+            "Tambahkan tanaman"
+          )}
+        </button>
+      </form>
+
+      {error ? (
+        <p
+          role="alert"
+          className="mx-auto mt-3 max-w-lg text-[12px] leading-relaxed text-[#B4442F]"
+        >
+          {error}
+        </p>
+      ) : null}
+
+      <p className="mt-4 text-[11px] text-[#8A928B]">
+        Profil baru dibuat AI dan belum diverifikasi.
+      </p>
+    </div>
   );
 }
 

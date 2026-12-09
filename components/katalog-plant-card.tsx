@@ -1,8 +1,14 @@
-import { ChartBar } from "lucide-react";
+import { ChartBar, ChevronDown, Sparkles } from "lucide-react";
 import type { KatalogTanaman } from "@/lib/katalog-tanaman";
 import { PlantPhoto } from "@/components/plant-photo";
 
-export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
+export function KatalogPlantCard({
+  plant,
+  highlight = false,
+}: {
+  plant: KatalogTanaman;
+  highlight?: boolean;
+}) {
   const scoreLabel = plant.score === null ? "—" : `${plant.score}%`;
 
   const badgeClass =
@@ -28,14 +34,45 @@ export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
         ? "text-[#4B6B00]"
         : "text-[#B3261E]";
 
+  const sourceLabel = plant.verified
+    ? "Terverifikasi"
+    : plant.source === "AI"
+      ? "Profil AI"
+      : "Kurasi";
+
+  const sourceClass = plant.verified
+    ? "border-[#CFE3AE] bg-[#F1F8EC] text-[#2F5B1E]"
+    : plant.source === "AI"
+      ? "border-[#E5E7E1] bg-[#F7F7F2] text-[#6B6B6B]"
+      : "border-[#DCEAC0] bg-[#F7FBF0] text-[#4B6B00]";
+
+  const infoRows = [
+    { label: "Cahaya", value: plant.light },
+    { label: "Kebutuhan air", value: plant.water },
+    { label: "Angin maks.", value: plant.wind },
+    { label: "Bulan tanam", value: plant.months },
+  ].filter((row) => row.value && row.value !== "—");
+
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#ECECE6] bg-white shadow-[0_1px_2px_rgba(23,26,22,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#DCEAC0] hover:shadow-[0_10px_24px_rgba(23,26,22,0.08)]">
+    <article
+      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(23,26,22,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#DCEAC0] hover:shadow-[0_10px_24px_rgba(23,26,22,0.08)] ${
+        highlight
+          ? "border-[#8BD267] ring-2 ring-[#8BD267]/30"
+          : "border-[#ECECE6]"
+      }`}
+    >
       <div className="relative h-40 w-full overflow-hidden bg-[#EDEFE6] sm:h-44">
         <PlantPhoto
           src={plant.image}
           alt={`Foto ${plant.name}`}
           className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]"
         />
+        {highlight ? (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#171717]/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur">
+            <Sparkles aria-hidden="true" size={11} />
+            Baru ditambahkan
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-4">
@@ -49,6 +86,11 @@ export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
                 {plant.scientificName}
               </p>
             ) : null}
+            <span
+              className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${sourceClass}`}
+            >
+              {sourceLabel}
+            </span>
           </div>
 
           <div className="flex shrink-0 flex-col items-end gap-1">
@@ -72,6 +114,38 @@ export function KatalogPlantCard({ plant }: { plant: KatalogTanaman }) {
           <Stat label="RH" value={plant.humidity} />
           <Stat label="Hujan" value={plant.rain} />
         </dl>
+
+        {infoRows.length > 0 ? (
+          <dl className="mt-3 space-y-1.5 border-t border-[#F0F1EB] pt-3 text-[11px]">
+            {infoRows.map((row) => (
+              <div
+                key={row.label}
+                className="flex items-baseline justify-between gap-3"
+              >
+                <dt className="shrink-0 text-[#8A928B]">{row.label}</dt>
+                <dd className="truncate text-right font-medium text-[#3A4238]">
+                  {row.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        {plant.soil && plant.soil !== "—" ? (
+          <details className="group mt-3 rounded-xl border border-[#ECECE6] bg-[#FBFAF6] px-3 py-2">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-medium text-[#5B665F] [&::-webkit-details-marker]:hidden">
+              Catatan tanah
+              <ChevronDown
+                aria-hidden="true"
+                size={12}
+                className="shrink-0 transition group-open:rotate-180"
+              />
+            </summary>
+            <p className="mt-2 text-[11px] leading-relaxed text-[#6B6F6A]">
+              {plant.soil}
+            </p>
+          </details>
+        ) : null}
 
         <div className="mt-auto pt-3">
           <button

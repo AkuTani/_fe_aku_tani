@@ -1,9 +1,13 @@
 import {
   rainFromWeather,
+  type RainTolerance,
   type SuitabilitySlot,
 } from "@/lib/suitability";
 
 const BASE_URL = "/api/proxy";
+
+export type WaterNeed = "LOW" | "MEDIUM" | "HIGH";
+export type LightNeed = "FULL_SUN" | "PARTIAL_SHADE" | "SHADE";
 
 /** Dipancarkan saat API mengembalikan 401 agar sesi di klien ikut dibersihkan. */
 export const UNAUTHORIZED_EVENT = "akutani:unauthorized";
@@ -33,9 +37,9 @@ export type Plant = {
   humidity_min_pct: number | null;
   humidity_max_pct: number | null;
   wind_max_kmh: number | null;
-  rain_tolerance: string | null;
-  water_need: string | null;
-  light_need: string | null;
+  rain_tolerance: RainTolerance | null;
+  water_need: WaterNeed | null;
+  light_need: LightNeed | null;
   suitable_months: string | null;
   soil_notes: string | null;
   source: "AI" | "CURATED";

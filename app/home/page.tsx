@@ -183,7 +183,7 @@ export default function Home() {
         : "API BMKG · MENUNGGU";
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#F4F5F2] text-[#171717]">
+    <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
