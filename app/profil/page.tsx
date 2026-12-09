@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Check,
+  Eye,
+  EyeOff,
   House,
   Info,
   LogOut,
@@ -17,6 +19,7 @@ import {
 import {
   getErrorMessage,
   getWeatherNow,
+  updatePassword,
   updateProfile,
   type UpdateProfileInput,
   type User,
@@ -509,6 +512,8 @@ function ProfileDetails({
             </div>
           </section>
 
+          <PasswordForm />
+
           <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:px-6">
             <div>
               <h2 className="text-base font-semibold tracking-tight">
@@ -763,6 +768,159 @@ function RegionEditor({ user, onSaved }: { user: User; onSaved: () => void }) {
   );
 }
 
+function PasswordForm() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const dirty =
+    currentPassword !== "" || newPassword !== "" || confirmPassword !== "";
+
+  function handleReset() {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setNotice("");
+    setError("");
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice("");
+    setError("");
+
+    if (!currentPassword) {
+      setError("Masukkan kata sandi saat ini.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError("Kata sandi baru minimal 8 karakter.");
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setError("Kata sandi baru harus berbeda dari kata sandi saat ini.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Konfirmasi kata sandi tidak cocok.");
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result = await updatePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+
+      setNotice(result.message || "Kata sandi berhasil diperbarui.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (caught) {
+      setError(getErrorMessage(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="mt-5 rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:p-6">
+      <h2 className="text-base font-semibold tracking-tight">Keamanan</h2>
+      <p className="mt-0.5 text-xs leading-relaxed text-[#7A7A7A]">
+        Ganti kata sandi akun AkuTani Anda. Minimal 8 karakter.
+      </p>
+
+      <form onSubmit={handleSubmit} className="mt-5" noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <PasswordField
+              id="current-password"
+              label="Kata sandi saat ini"
+              value={currentPassword}
+              onChange={setCurrentPassword}
+              visible={showCurrent}
+              onToggle={() => setShowCurrent((value) => !value)}
+              autoComplete="current-password"
+              disabled={saving}
+            />
+          </div>
+
+          <PasswordField
+            id="new-password"
+            label="Kata sandi baru"
+            value={newPassword}
+            onChange={setNewPassword}
+            visible={showNew}
+            onToggle={() => setShowNew((value) => !value)}
+            autoComplete="new-password"
+            disabled={saving}
+          />
+
+          <PasswordField
+            id="confirm-password"
+            label="Konfirmasi kata sandi baru"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            visible={showConfirm}
+            onToggle={() => setShowConfirm((value) => !value)}
+            autoComplete="new-password"
+            disabled={saving}
+          />
+        </div>
+
+        {notice ? (
+          <p
+            role="status"
+            className="mt-4 flex items-start gap-2 rounded-lg bg-[#F1F8EC] px-3 py-2.5 text-[11px] leading-relaxed text-[#2F5B1E]"
+          >
+            <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
+            {notice}
+          </p>
+        ) : null}
+
+        {error ? (
+          <p
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-lg bg-[#FDF3F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#B4442F]"
+          >
+            <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
+            {error}
+          </p>
+        ) : null}
+
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={!dirty || saving}
+            className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:text-[#B5B5B5]"
+          >
+            Batal
+          </button>
+          <button
+            type="submit"
+            disabled={!dirty || saving}
+            className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {saving ? "Menyimpan..." : "Perbarui kata sandi"}
+          </button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 function useWeatherStatus(adm4: string): WeatherState {
   const [weather, setWeather] = useState<WeatherState>(
     adm4 ? "loading" : "idle",
@@ -869,6 +1027,65 @@ function GuestState() {
         >
           Daftar akun
         </Link>
+      </div>
+    </div>
+  );
+}
+
+function PasswordField({
+  id,
+  label,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  autoComplete,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  autoComplete: string;
+  disabled?: boolean;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-xs font-medium text-[#5B5B5B]"
+      >
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          autoComplete={autoComplete}
+          disabled={disabled}
+          className={`${inputClass} pr-10`}
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={
+            visible
+              ? `Sembunyikan ${label.toLowerCase()}`
+              : `Tampilkan ${label.toLowerCase()}`
+          }
+          aria-pressed={visible}
+          className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#8A8A8A] transition hover:bg-[#F1F1F1] hover:text-[#1B1B1B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]"
+        >
+          {visible ? (
+            <EyeOff aria-hidden="true" size={15} />
+          ) : (
+            <Eye aria-hidden="true" size={15} />
+          )}
+        </button>
       </div>
     </div>
   );

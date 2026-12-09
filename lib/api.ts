@@ -202,7 +202,13 @@ export async function getWeatherNow(adm4: string): Promise<WeatherNow> {
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 401) {
-      return "Sesi Anda berakhir. Silakan masuk ulang.";
+      const message = error.message.trim();
+
+      if (!message || message.toLowerCase() === "unauthorized") {
+        return "Sesi Anda berakhir. Silakan masuk ulang.";
+      }
+
+      return message;
     }
 
     return error.message;
