@@ -2,20 +2,18 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
+const CATALOG_API_BASE_URL = (
+  process.env.CATALOG_API_BASE_URL ?? ""
+).replace(/\/+$/, "");
 const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg"]);
+/** Data katalog/cuaca boleh diarahkan ke server lain tanpa memindah auth. */
+const CATALOG_PREFIXES = new Set(["plants", "bmkg"]);
 
 async function handler(
   request: Request,
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const { path } = await params;
-
-  if (!API_BASE_URL) {
-    return NextResponse.json(
-      { error: "API_BASE_URL belum diatur." },
-      { status: 500 },
-    );
-  }
 
   if (path.length === 0 || !ALLOWED_PREFIXES.has(path[0])) {
     return NextResponse.json(
@@ -24,9 +22,20 @@ async function handler(
     );
   }
 
+  const baseUrl = CATALOG_PREFIXES.has(path[0])
+    ? CATALOG_API_BASE_URL || API_BASE_URL
+    : API_BASE_URL;
+
+  if (!baseUrl) {
+    return NextResponse.json(
+      { error: "API_BASE_URL belum diatur." },
+      { status: 500 },
+    );
+  }
+
   const token = (await cookies()).get("akutani_token")?.value;
   const url = new URL(request.url);
-  const target = `${API_BASE_URL}/api/${path.join("/")}${url.search}`;
+  const target = `${baseUrl}/api/${path.join("/")}${url.search}`;
 
   const headers = new Headers();
   const contentType = request.headers.get("content-type");

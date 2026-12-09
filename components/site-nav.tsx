@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { House, Leaf, UserRound } from "lucide-react";
 import type { User } from "@/lib/api";
-import { useSession } from "@/lib/use-session";
+import { useSession, logoutSession } from "@/lib/use-session";
 
 const links = [
   { href: "/home", label: "Home", icon: House },
@@ -39,12 +39,9 @@ function SessionSiteNav() {
   const { user, loading } = useSession();
 
   async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
+    await logoutSession();
+    router.replace("/login");
+    router.refresh();
   }
 
   return <NavShell user={user} loading={loading} onLogout={handleLogout} />;

@@ -24,7 +24,7 @@ import {
   type UpdateProfileInput,
   type User,
 } from "@/lib/api";
-import { useSession } from "@/lib/use-session";
+import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName, type RegionName } from "@/lib/use-region";
 import {
   fetchDistricts,
@@ -94,12 +94,9 @@ export default function ProfilPage() {
   const { region, loading: regionLoading } = useRegionName(user);
 
   async function handleLogout() {
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-    } finally {
-      router.replace("/login");
-      router.refresh();
-    }
+    await logoutSession();
+    router.replace("/login");
+    router.refresh();
   }
 
   return (

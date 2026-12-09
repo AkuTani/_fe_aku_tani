@@ -4,7 +4,7 @@ import { KatalogTanamanView } from "@/components/katalog-tanaman";
 export const metadata: Metadata = {
   title: "Katalog Tanaman & Komoditas | AkuTani",
   description:
-    "Katalog ringkas tanaman dan komoditas AkuTani untuk memindai kebutuhan tumbuh dan kecocokan lahan.",
+    "Temukan tanaman yang paling sesuai untuk lahan Anda. Bandingkan kebutuhan suhu, kelembapan, dan hujan tiap komoditas dengan kondisi iklim terkini.",
   robots: {
     index: false,
     follow: false,
