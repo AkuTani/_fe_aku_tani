@@ -18,14 +18,14 @@ export function Banner() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/register"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#1B2A10]"
+            className="focus-ring inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-5 py-2.5 text-[12px] font-semibold text-white transition hover:bg-[#1B2A10]"
           >
             Coba cek kecocokan tanaman
             <ArrowRight size={15} />
           </Link>
           <Link
             href="/login"
-            className="inline-flex items-center gap-2 rounded-full border border-[#D8D8D2] bg-white px-5 py-2.5 text-[12px] font-semibold text-[#1A1A1A] transition hover:border-[#B9C9A6] hover:text-[#3F7D26]"
+            className="focus-ring inline-flex items-center gap-2 rounded-full border border-[#D8D8D2] bg-white px-5 py-2.5 text-[12px] font-semibold text-[#1A1A1A] transition hover:border-[#B9C9A6] hover:text-[#3F7D26]"
           >
             Masuk akun
           </Link>

@@ -81,7 +81,7 @@ function formatPressure(value: number | null) {
 
 export default function Home() {
   const router = useRouter();
-  const { user, loading: userLoading } = useSession();
+  const { user, loading: userLoading, status: sessionStatus } = useSession();
   const { region, loading: regionLoading } = useRegionName(user);
 
   const [weather, setWeather] = useState<WeatherNow | null>(null);
@@ -90,10 +90,10 @@ export default function Home() {
   const [weatherKey, setWeatherKey] = useState(0);
 
   useEffect(() => {
-    if (!userLoading && !user) {
+    if (sessionStatus === "unauthenticated") {
       router.replace("/login");
     }
-  }, [userLoading, user, router]);
+  }, [sessionStatus, router]);
 
   const adm4 = user?.adm4;
 
@@ -135,8 +135,16 @@ export default function Home() {
     }
   }
 
-  if (userLoading || !user) {
-    return <PageLoader />;
+  if (userLoading) {
+    return <PageLoader label="Memeriksa sesi..." />;
+  }
+
+  if (sessionStatus === "error") {
+    return <PageLoader label="Gagal menghubungi server. Muat ulang halaman." />;
+  }
+
+  if (!user) {
+    return <PageLoader label="Mengalihkan ke halaman masuk..." />;
   }
 
   const province = titleCase(region?.province);
@@ -281,9 +289,7 @@ export default function Home() {
               <MetricCard
                 icon={<Droplets aria-hidden="true" className="h-4 w-4" />}
                 label="Kelembapan"
-                value={
-                  weather ? `${Math.round(weather.humidity)}%` : "—"
-                }
+                value={weather ? `${Math.round(weather.humidity)}%` : "—"}
                 accent
               />
               <MetricCard
@@ -447,13 +453,7 @@ function MetricCard({
   );
 }
 
-function IdealChip({
-  label,
-  tone,
-}: {
-  label: string;
-  tone?: "green";
-}) {
+function IdealChip({ label, tone }: { label: string; tone?: "green" }) {
   return (
     <span
       className={`rounded-full border px-3 py-1.5 text-[10px] ${
@@ -489,14 +489,14 @@ function RecommendationCard({ item }: { item: HomeRecommendation }) {
   );
 }
 
-function PageLoader() {
+function PageLoader({ label = "Menyiapkan dashboard..." }: { label?: string }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#F4F5F2] text-[#1B1B1B]">
       <div className="flex flex-col items-center gap-3">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#E5E7E1] bg-white">
           <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
         </span>
-        <p className="text-sm text-[#6B6B6B]">Menyiapkan dashboard...</p>
+        <p className="text-sm text-[#6B6B6B]">{label}</p>
       </div>
     </main>
   );

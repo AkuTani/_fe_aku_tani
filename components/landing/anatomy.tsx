@@ -31,10 +31,13 @@ export default function AnatomyPage() {
       <div className="mx-auto w-full max-w-[1240px]">
         <div className="rounded-[28px] border border-[#E7E8E0] bg-[#FAFAF8] p-6 sm:p-10 lg:p-12">
           <div className="flex items-center justify-between border-b border-[#E7E8E0] pb-5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-gray-500">
+            <p
+              data-motion="reveal"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B]"
+            >
               AkuTani · Cara Kerja
             </p>
-            <span className="hidden font-mono text-[9px] uppercase tracking-[0.18em] text-gray-400 sm:block">
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B] sm:block">
               Anatomi Komoditas
             </span>
           </div>
@@ -48,7 +51,7 @@ export default function AnatomyPage() {
               <div>
                 <p
                   data-anatomy="copy"
-                  className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4F5F1F]"
+                  className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#4F5F1F]"
                 >
                   Cara Kerja
                 </p>
@@ -96,7 +99,7 @@ export default function AnatomyPage() {
                 <Link
                   data-anatomy="cta"
                   href="/register"
-                  className="mt-9 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[#1B2A10]"
+                  className="focus-ring mt-9 inline-flex items-center gap-2 rounded-full bg-[#0A0A0A] px-6 py-3 text-[13px] font-semibold text-white transition hover:bg-[#1B2A10]"
                 >
                   Cek kecocokan tanamanmu
                   <ArrowRight size={15} />
@@ -104,7 +107,7 @@ export default function AnatomyPage() {
 
                 <p
                   data-anatomy="copy"
-                  className="mt-5 max-w-[300px] text-[11px] leading-relaxed text-gray-400"
+                  className="mt-5 max-w-[300px] text-[12px] leading-relaxed text-[#6B6B6B]"
                 >
                   Ilustrasi dengan data contoh. Hasil sesungguhnya menyesuaikan
                   lokasi, cuaca, dan perawatan.

@@ -41,35 +41,15 @@ export function LandingMotion({
 
       try {
         gsap.set("[data-motion='header']", { y: -12 });
-        gsap.set("[data-motion='hero-badge']", { y: -10 });
-        gsap.set("[data-motion='hero-title']", { y: 30 });
-        gsap.set("[data-motion='hero-desc']", { y: 20 });
-        gsap.set("[data-motion='hero-actions']", { y: 16 });
 
-        const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        intro
-          .to("[data-motion='header']", { opacity: 1, y: 0, duration: 0.5 })
-          .to(
-            "[data-motion='hero-badge']",
-            { opacity: 1, y: 0, duration: 0.45 },
-            "-=0.3",
-          )
-          .to(
-            "[data-motion='hero-title']",
-            { opacity: 1, y: 0, duration: 0.7 },
-            "-=0.25",
-          )
-          .to(
-            "[data-motion='hero-desc']",
-            { opacity: 1, y: 0, duration: 0.55 },
-            "-=0.45",
-          )
-          .to(
-            "[data-motion='hero-actions']",
-            { opacity: 1, y: 0, duration: 0.5 },
-            "-=0.35",
-          );
+        // Hero copy has its own CSS entrance (see globals.css) so it never
+        // waits on hydration; only the header needs the GSAP timeline here.
+        gsap.to("[data-motion='header']", {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          ease: "power3.out",
+        });
 
         ScrollTrigger.batch("[data-motion='reveal']", {
           start: "top 88%",

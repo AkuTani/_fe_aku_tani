@@ -138,6 +138,7 @@ export default function ColorBends({
   const rafRef = useRef(null);
   const materialRef = useRef(null);
   const resizeObserverRef = useRef(null);
+  const renderRef = useRef(null);
   const rotationRef = useRef(rotation);
   const autoRotateRef = useRef(autoRotate);
   const pointerTargetRef = useRef(new THREE.Vector2(0, 0));
@@ -160,7 +161,21 @@ export default function ColorBends({
 
   useEffect(() => {
     const container = containerRef.current;
+    if (!container) return;
     const initial = settingsRef.current;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Skip construction entirely when WebGL is unavailable (old phones,
+    // locked-down browsers) so a decorative ribbon never errors the hero.
+    const webgl = (() => {
+      try {
+        return Boolean(document.createElement('canvas').getContext('webgl2'));
+      } catch {
+        return false;
+      }
+    })();
+    if (!webgl) return;
+
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
@@ -196,12 +211,29 @@ export default function ColorBends({
     const mesh = new THREE.Mesh(geometry, material);
     scene.add(mesh);
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      powerPreference: 'high-performance',
-      alpha: true
-    });
+    const renderer = (() => {
+      try {
+        return new THREE.WebGLRenderer({
+          antialias: false,
+          powerPreference: 'high-performance',
+          alpha: true
+        });
+      } catch {
+        // Without WebGL the ribbon is purely decorative, so the hero keeps
+        // its paper ground instead of failing the page.
+        return null;
+      }
+    })();
+
+    if (!renderer) {
+      geometry.dispose();
+      material.dispose();
+      materialRef.current = null;
+      return;
+    }
+
     rendererRef.current = renderer;
+    renderRef.current = () => renderer.render(scene, camera);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, initial.transparent ? 0 : 1);
@@ -219,6 +251,9 @@ export default function ColorBends({
       material.uniforms.uCanvas.value.set(w, h);
       renderer.render(scene, camera);
     };
+
+    const initialRad = (rotationRef.current * Math.PI) / 180;
+    material.uniforms.uRot.value.set(Math.cos(initialRad), Math.sin(initialRad));
 
     handleResize();
 
@@ -259,7 +294,7 @@ export default function ColorBends({
     };
 
     const wake = () => {
-      if (rafRef.current !== null || !visible || document.hidden) return;
+      if (reduceMotion || rafRef.current !== null || !visible || document.hidden) return;
       resumed = true;
       rafRef.current = requestAnimationFrame(loop);
     };
@@ -276,7 +311,10 @@ export default function ColorBends({
     });
     visibility.observe(container);
     document.addEventListener('visibilitychange', handleVisibility);
-    rafRef.current = requestAnimationFrame(loop);
+    // Reduced motion keeps the single frame painted by handleResize().
+    if (!reduceMotion) {
+      rafRef.current = requestAnimationFrame(loop);
+    }
 
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -288,6 +326,7 @@ export default function ColorBends({
       material.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
+      renderRef.current = null;
       if (renderer.domElement && renderer.domElement.parentElement === container) {
         container.removeChild(renderer.domElement);
       }
@@ -331,6 +370,7 @@ export default function ColorBends({
 
     material.uniforms.uTransparent.value = transparent ? 1 : 0;
     if (renderer) renderer.setClearColor(0x000000, transparent ? 0 : 1);
+    renderRef.current?.();
   }, [
     rotation,
     autoRotate,

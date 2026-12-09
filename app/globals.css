@@ -118,7 +118,7 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   body {
     @apply bg-background text-foreground;
@@ -140,6 +140,49 @@
       opacity: 0;
       transform: translateY(26px);
     }
+
+    /* Hero copy rides a CSS entrance so the first screen never waits on
+       hydration, which matters on slow rural connections. */
+    @keyframes hero-enter {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    [data-motion^="hero-"] {
+      opacity: 1;
+      transform: none;
+      animation: hero-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    [data-motion="hero-badge"] {
+      animation-delay: 0.05s;
+    }
+
+    [data-motion="hero-title"] {
+      animation-delay: 0.12s;
+      animation-duration: 0.75s;
+    }
+
+    [data-motion="hero-desc"] {
+      animation-delay: 0.22s;
+      animation-duration: 0.6s;
+    }
+
+    [data-motion="hero-actions"] {
+      animation-delay: 0.3s;
+      animation-duration: 0.55s;
+    }
+
+    [data-motion="hero-panel"] {
+      animation-delay: 0.05s;
+      animation-duration: 0.7s;
+    }
   }
 }
 
@@ -157,6 +200,11 @@
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #3f7d26;
+  outline-offset: 2px;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
