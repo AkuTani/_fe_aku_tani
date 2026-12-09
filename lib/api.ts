@@ -9,7 +9,6 @@ const BASE_URL = "/api/proxy";
 export type WaterNeed = "LOW" | "MEDIUM" | "HIGH";
 export type LightNeed = "FULL_SUN" | "PARTIAL_SHADE" | "SHADE";
 
-/** Dipancarkan saat API mengembalikan 401 agar sesi di klien ikut dibersihkan. */
 export const UNAUTHORIZED_EVENT = "akutani:unauthorized";
 
 export type User = {

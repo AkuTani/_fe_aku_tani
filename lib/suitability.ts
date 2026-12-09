@@ -1,12 +1,3 @@
-/**
- * Perhitungan kecocokan tanaman terhadap kondisi iklim terkini.
- *
- * Logika ini mencerminkan `plant-suitability.ts` di backend agar kartu katalog
- * dan halaman detail memberi kesimpulan yang sama. Bedanya, di sini nilai
- * diubah menjadi persen berbobot supaya bisa dipakai sebagai badge kartu,
- * dan check yang datanya kosong ditandai `skipped` (bukan dianggap gagal).
- */
-
 export type RainTolerance = "NONE" | "LIGHT" | "MODERATE" | "HEAVY";
 
 export type SuitabilityField =
@@ -45,10 +36,8 @@ export type PlantProfile = {
 export type SuitabilityVerdict = "suitable" | "not_suitable" | "limited";
 
 export type SuitabilityResult = {
-  /** 0–100, atau null bila tidak ada check yang bisa dinilai. */
   score: number | null;
   verdict: SuitabilityVerdict;
-  /** True bila suhu, kelembapan, hujan, dan bulan semuanya punya data. */
   complete: boolean;
   checks: SuitabilityCheck[];
 };
@@ -68,7 +57,6 @@ const CORE_FIELDS: SuitabilityField[] = [
   "month",
 ];
 
-/** Sama dengan backend: maksimal 25% slot boleh di luar rentang. */
 const OUTSIDE_TOLERANCE = 0.25;
 
 const RAIN_RANK: Record<RainTolerance, number> = {
@@ -123,7 +111,6 @@ export function evaluateSuitability(
     if (check.status === "pass") earned += weight;
   }
 
-  // Persen baru bermakna bila suhu dan kelembapan sama-sama punya data.
   const hasWeatherCore = ["temperature", "humidity"].every(
     (field) =>
       checks.find((check) => check.field === field)?.status !== "skipped",
@@ -133,7 +120,8 @@ export function evaluateSuitability(
       ? null
       : Math.round((earned / judged) * 100);
   const complete = CORE_FIELDS.every(
-    (field) => checks.find((check) => check.field === field)?.status !== "skipped",
+    (field) =>
+      checks.find((check) => check.field === field)?.status !== "skipped",
   );
   const judgedChecks = checks.filter((check) => check.status !== "skipped");
 
@@ -149,7 +137,6 @@ export function evaluateSuitability(
   };
 }
 
-/** Ubah deskripsi & curah hujan BMKG menjadi level toleransi hujan. */
 export function rainFromWeather(
   description: string,
   precipitation?: number | null,
@@ -268,10 +255,7 @@ function rainCheck(
   );
 }
 
-function monthCheck(
-  plant: PlantProfile,
-  localMonth: number,
-): SuitabilityCheck {
+function monthCheck(plant: PlantProfile, localMonth: number): SuitabilityCheck {
   const months = monthsOf(plant.suitable_months);
   if (months.length === 0) {
     return skipped("month", "Bulan tanam belum ada");
@@ -291,24 +275,15 @@ function monthCheck(
   };
 }
 
-function pass(
-  field: SuitabilityField,
-  reason: string,
-): SuitabilityCheck {
+function pass(field: SuitabilityField, reason: string): SuitabilityCheck {
   return { field, status: "pass", reason };
 }
 
-function fail(
-  field: SuitabilityField,
-  reason: string,
-): SuitabilityCheck {
+function fail(field: SuitabilityField, reason: string): SuitabilityCheck {
   return { field, status: "fail", reason };
 }
 
-function skipped(
-  field: SuitabilityField,
-  reason: string,
-): SuitabilityCheck {
+function skipped(field: SuitabilityField, reason: string): SuitabilityCheck {
   return { field, status: "skipped", reason };
 }
 
@@ -321,8 +296,7 @@ function monthsOf(value: string | null): number[] {
         .split(",")
         .map((part) => Number(part.trim()))
         .filter(
-          (month) =>
-            Number.isInteger(month) && month >= 1 && month <= 12,
+          (month) => Number.isInteger(month) && month >= 1 && month <= 12,
         ),
     ),
   ];

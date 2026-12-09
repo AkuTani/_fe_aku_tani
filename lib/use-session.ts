@@ -1,21 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import {
-  ApiError,
-  getProfile,
-  UNAUTHORIZED_EVENT,
-  type User,
-} from "@/lib/api";
-
-/**
- * Sesi dibaca dari cookie httpOnly `akutani_token`.
- *
- * - Profil lengkap diambil sekali saat halaman dibuka.
- * - Keberadaan cookie dicek ringan tiap detik (route ini tidak menyentuh DB),
- *   sehingga menghapus cookie lewat DevTools langsung memicu redirect ke login.
- * - Tidak ada batas waktu idle: selama cookie ada, sesi dianggap hidup.
- */
+import { ApiError, getProfile, UNAUTHORIZED_EVENT, type User } from "@/lib/api";
 
 const CHECK_INTERVAL_MS = 1000;
 const CHANNEL_NAME = "akutani-auth";
@@ -50,9 +36,7 @@ let checking = false;
 let channel: BroadcastChannel | null = null;
 let lastInteractionCheck = 0;
 
-/** Jangan menembak profil terus-menerus saat backend sedang bermasalah. */
 const PROFILE_RETRY_MS = 5000;
-/** Klik/ketik memicu cek lebih awal supaya logout terasa instan. */
 const INTERACTION_THROTTLE_MS = 500;
 
 function emit() {
@@ -60,8 +44,6 @@ function emit() {
 }
 
 function setState(next: SessionState) {
-  // Bandingkan referensi user supaya hasil refresh profil (mis. username
-  // berubah) tetap diterapkan walau id-nya sama.
   if (
     next.user === state.user &&
     next.loading === state.loading &&
@@ -78,7 +60,10 @@ function clearSession() {
 }
 
 function authChannel(): BroadcastChannel | null {
-  if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") {
+  if (
+    typeof window === "undefined" ||
+    typeof BroadcastChannel === "undefined"
+  ) {
     return null;
   }
   channel ??= new BroadcastChannel(CHANNEL_NAME);
@@ -105,8 +90,6 @@ function loadProfile(): Promise<void> {
           status: "authenticated",
         });
       } else {
-        // Belum ada profil dan server tidak bisa dihubungi. Tampilkan error,
-        // lalu cek cookie berikutnya akan mencoba lagi.
         setState({ user: null, loading: false, status: "error" });
       }
     } finally {
@@ -136,7 +119,6 @@ async function checkCookie() {
       void loadProfile();
     }
   } catch {
-    // Abaikan: cek berikutnya akan mencoba lagi.
   } finally {
     checking = false;
   }
@@ -212,7 +194,6 @@ function subscribe(listener: () => void) {
 const getSnapshot = () => state;
 const getServerSnapshot = () => INITIAL_STATE;
 
-/** Muat ulang profil, dipakai setelah perubahan data di halaman profil. */
 async function refreshProfile(): Promise<User | null> {
   lastProfileAttempt = Date.now();
 
@@ -241,13 +222,10 @@ export function useSession(): SessionState & {
   return { ...snapshot, refresh: refreshProfile };
 }
 
-/** Logout dari tombol mana pun; tab lain ikut diarahkan ke halaman login. */
 export async function logoutSession() {
   try {
     await fetch("/api/auth/logout", { method: "POST" });
-  } catch {
-    // Cookie mungkin sudah tidak ada; tetap bersihkan state klien.
-  }
+  } catch {}
 
   clearSession();
   authChannel()?.postMessage(LOGOUT_MESSAGE);

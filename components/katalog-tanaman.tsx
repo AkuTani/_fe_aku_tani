@@ -2,7 +2,14 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { CircleAlert, Loader2, RefreshCw, Search, Sparkles, Sprout } from "lucide-react";
+import {
+  CircleAlert,
+  Loader2,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Sprout,
+} from "lucide-react";
 import { getErrorMessage, resolvePlant, type Plant } from "@/lib/api";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
@@ -20,6 +27,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { log } from "console";
 
 const DESKTOP_QUERY = "(min-width: 640px)";
 const MOBILE_PAGE_SIZE = 4;

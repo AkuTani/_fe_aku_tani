@@ -80,10 +80,6 @@ function summarize(text: string | null | undefined, max = 150): string {
   return `${cut.slice(0, space > 80 ? space : max).trimEnd()}…`;
 }
 
-/**
- * Selalu mengambil data terbaru dari backend (tanpa cache),
- * agar katalog di landing page sinkron dengan database.
- */
 export async function getPlantCatalog(): Promise<CatalogPlant[]> {
   if (!BASE_URL) {
     return [];
@@ -107,11 +103,6 @@ export async function getPlantCatalog(): Promise<CatalogPlant[]> {
   }
 }
 
-/**
- * Hanya field yang relevan untuk marketing/landing page.
- * Metadata internal (verified_by_id, model_id, prompt_version, timestamp,
- * id alias) tidak ikut ditampilkan.
- */
 export async function getMarketingPlants(): Promise<MarketingPlant[]> {
   const catalog = await getPlantCatalog();
 

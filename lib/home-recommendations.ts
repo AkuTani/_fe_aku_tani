@@ -8,13 +8,6 @@ export type HomeRecommendation = {
   land: string;
 };
 
-/**
- * Kurasi tanaman untuk ringkasan Home.
- *
- * Slug harus sama dengan entri di `lib/plants.ts` supaya kartu bisa membuka
- * halaman detail /tanaman/[slug]. Nilai cuaca di kartu telemetry tetap diambil
- * langsung dari BMKG.
- */
 export const homeRecommendations: HomeRecommendation[] = [
   {
     rank: 1,

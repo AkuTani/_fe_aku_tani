@@ -15,7 +15,6 @@ export type PlantCatalogState = {
   weather: WeatherWindow | null;
   loading: boolean;
   weatherError: boolean;
-  /** True saat katalog server gagal dan tanaman contoh dipakai. */
   fallback: boolean;
   retry: () => void;
 };
@@ -46,7 +45,6 @@ export function usePlantCatalog(adm4?: string): PlantCatalogState {
       if (!alive) return;
 
       if (plants.status === "fulfilled") {
-        // Katalog sepenuhnya dari server; kosong berarti memang belum ada data.
         setEntries(buildCatalog(plants.value));
         setFallback(false);
       } else {

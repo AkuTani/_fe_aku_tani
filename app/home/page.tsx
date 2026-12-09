@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Cloud,
@@ -16,7 +16,7 @@ import {
   Sun,
   Wind,
 } from "lucide-react";
-import { getWeatherNow, type WeatherNow } from "@/lib/api";
+import { getWeatherNow, WeatherWindow, type WeatherNow } from "@/lib/api";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
 import {
@@ -27,6 +27,8 @@ import {
 import { SiteNav } from "@/components/site-nav";
 import { HomeAssistant } from "@/components/home-assistant";
 import { PageLoader } from "@/components/page-loader";
+import { filterKatalog } from "@/lib/katalog-tanaman";
+import { usePlantCatalog } from "@/lib/use-plant-catalog";
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -88,6 +90,8 @@ export default function Home() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState(false);
   const [weatherKey, setWeatherKey] = useState(0);
+  const [query, setQuery] = useState("");
+  const [newPlantId, setNewPlantId] = useState<number | null>(null);
 
   const adm4 = user?.adm4;
 
@@ -119,6 +123,22 @@ export default function Home() {
       alive = false;
     };
   }, [adm4, weatherKey]);
+
+  const { plants, loading, fallback, retry } = usePlantCatalog(user?.adm4);
+
+  const results = useMemo(() => {
+    const filtered = filterKatalog(plants, query);
+    if (newPlantId === null) return filtered;
+
+    const index = filtered.findIndex((plant) => plant.id === newPlantId);
+    if (index <= 0) return filtered;
+
+    return [
+      filtered[index],
+      ...filtered.slice(0, index),
+      ...filtered.slice(index + 1),
+    ];
+  }, [plants, query, newPlantId]);
 
   async function handleLogout() {
     await logoutSession();
@@ -185,6 +205,8 @@ export default function Home() {
       : weatherError
         ? "API BMKG · OFFLINE"
         : "API BMKG · MENUNGGU";
+
+  console.log(results.length);
 
   return (
     <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
@@ -332,8 +354,7 @@ export default function Home() {
                 informasi
               </p>
               <span className="mt-3 inline-flex rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] text-[#6B6B6B]">
-                {homeRecommendations.length} dari {HOME_TOTAL_COMMODITIES}{" "}
-                tanaman
+                {homeRecommendations.length} dari {results.length} tanaman
               </span>
             </div>
 
