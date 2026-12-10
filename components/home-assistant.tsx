@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, Bot, Send } from "lucide-react";
-import { ApiError, sendChat, type ChatTurn } from "@/lib/api";
+import {
+  ApiError,
+  getErrorMessage,
+  isRateLimitError,
+  retryAfterSeconds,
+  sendChat,
+  type ChatTurn,
+} from "@/lib/api";
 
 type Message = {
   role: "user" | "assistant";
@@ -23,9 +30,12 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retryAfter, setRetryAfter] = useState(0);
   const [needsLogin, setNeedsLogin] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const isRateLimited = retryAfter > 0;
 
   const welcome = weather
     ? `Halo! Saya Asisten AkuTani. Cuaca di ${regionLabel} saat ini ${Math.round(
@@ -40,9 +50,25 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
     if (element) element.scrollTop = element.scrollHeight;
   }, [messages, pending, error, needsLogin, welcome]);
 
+  useEffect(() => {
+    if (!isRateLimited) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRetryAfter((value) => (value > 1 ? value - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isRateLimited]);
+
+  const showError =
+    Boolean(error) &&
+    !(error === "Kamu mengirim pesan terlalu cepat." && retryAfter === 0);
+
   async function send(value: string) {
     const text = value.trim();
-    if (!text || pending) return;
+    if (!text || pending || isRateLimited) return;
 
     const history: ChatTurn[] = messages.slice(-10).map((message) => ({
       role: message.role,
@@ -67,8 +93,11 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         setNeedsLogin(true);
+      } else if (isRateLimitError(err)) {
+        setRetryAfter(retryAfterSeconds(err));
+        setError("Kamu mengirim pesan terlalu cepat.");
       } else {
-        setError("Asisten sedang tidak bisa dihubungi. Coba lagi sebentar.");
+        setError(getErrorMessage(err));
       }
     } finally {
       setPending(false);
@@ -156,14 +185,16 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
           </div>
         ) : null}
 
-        {error ? (
+        {showError || isRateLimited ? (
           <p className="flex items-start gap-2 rounded-xl bg-[#FAF4F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#8A5A4A]">
             <AlertCircle
               aria-hidden="true"
               size={13}
               className="mt-0.5 shrink-0"
             />
-            {error}
+            {isRateLimited
+              ? `${error} Coba lagi dalam ${retryAfter} detik.`
+              : error}
           </p>
         ) : null}
 
@@ -207,14 +238,19 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
           ref={inputRef}
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Tanya asisten AkuTani..."
+          disabled={isRateLimited}
+          placeholder={
+            isRateLimited
+              ? `Tunggu ${retryAfter} detik...`
+              : "Tanya asisten AkuTani..."
+          }
           aria-label="Tanya asisten AkuTani"
-          className="h-10 min-w-0 flex-1 rounded-full border border-[#E5E7E1] bg-[#FAFAF8] px-4 text-[12px] text-[#1B1B1B] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#BFCBB6] focus:bg-white focus:ring-2 focus:ring-black/5"
+          className="h-10 min-w-0 flex-1 rounded-full border border-[#E5E7E1] bg-[#FAFAF8] px-4 text-[12px] text-[#1B1B1B] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#BFCBB6] focus:bg-white focus:ring-2 focus:ring-black/5 disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="submit"
           aria-label="Kirim pertanyaan"
-          disabled={!input.trim() || pending}
+          disabled={!input.trim() || pending || isRateLimited}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0C0C0C] text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send aria-hidden="true" size={15} />

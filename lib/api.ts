@@ -1,4 +1,9 @@
 import {
+  DEFAULT_RETRY_AFTER_SECONDS,
+  formatRateLimitMessage,
+  parseRetryAfter,
+} from "@/lib/rate-limit";
+import {
   rainFromWeather,
   type RainTolerance,
   type SuitabilitySlot,
@@ -71,10 +76,29 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    public retryAfterSeconds?: number,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+export function isRateLimitError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 429;
+}
+
+export function retryAfterSeconds(
+  error: unknown,
+  fallback = DEFAULT_RETRY_AFTER_SECONDS,
+): number {
+  if (
+    error instanceof ApiError &&
+    typeof error.retryAfterSeconds === "number"
+  ) {
+    return Math.max(1, error.retryAfterSeconds);
+  }
+
+  return fallback;
 }
 
 function extractMessage(body: unknown): string {
@@ -110,6 +134,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     if (response.status === 401 && typeof window !== "undefined") {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
+
+    if (response.status === 429) {
+      const retryAfter =
+        parseRetryAfter(response.headers.get("retry-after")) ??
+        DEFAULT_RETRY_AFTER_SECONDS;
+
+      throw new ApiError(
+        formatRateLimitMessage(retryAfter),
+        429,
+        retryAfter,
+      );
+    }
+
     const body = await response.json().catch(() => null);
     throw new ApiError(extractMessage(body), response.status);
   }
@@ -443,6 +480,12 @@ function offsetFor(timezone?: string): string {
 
 export function getErrorMessage(error: unknown): string {
   if (error instanceof ApiError) {
+    if (error.status === 429) {
+      return formatRateLimitMessage(
+        error.retryAfterSeconds ?? DEFAULT_RETRY_AFTER_SECONDS,
+      );
+    }
+
     if (error.status === 401) {
       const message = error.message.trim();
 

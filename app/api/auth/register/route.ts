@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import {
+  DEFAULT_RETRY_AFTER_SECONDS,
+  parseRetryAfter,
+} from "@/lib/rate-limit";
 
 type RegisterBody = {
   username?: string;
@@ -13,6 +17,38 @@ type RegisterBody = {
 };
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
+
+const RATE_LIMIT_HEADERS = [
+  "retry-after",
+  "x-ratelimit-limit",
+  "x-ratelimit-remaining",
+  "x-ratelimit-reset",
+] as const;
+
+function forwardedRateLimitHeaders(upstream: Response): HeadersInit {
+  const headers: Record<string, string> = {};
+
+  for (const name of RATE_LIMIT_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (!value) {
+      continue;
+    }
+
+    headers[name] =
+      name === "retry-after"
+        ? String(parseRetryAfter(value) ?? DEFAULT_RETRY_AFTER_SECONDS)
+        : value;
+  }
+
+  return headers;
+}
+
+function retryAfterSeconds(upstream: Response): number {
+  return (
+    parseRetryAfter(upstream.headers.get("retry-after")) ??
+    DEFAULT_RETRY_AFTER_SECONDS
+  );
+}
 
 function messageFrom(payload: unknown, fallback: string): string {
   if (payload && typeof payload === "object" && "message" in payload) {
@@ -122,15 +158,34 @@ export async function POST(request: Request) {
   }
 
   const registerBody = (await registerResponse.json().catch(() => null)) as {
+    user?: unknown;
     _safeuser?: unknown;
   } | null;
 
   if (!registerResponse.ok) {
+    if (registerResponse.status === 429) {
+      const retryAfter = retryAfterSeconds(registerResponse);
+
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak percobaan pendaftaran. Coba lagi dalam ${retryAfter} detik.`,
+          retryAfter,
+        },
+        {
+          status: 429,
+          headers: forwardedRateLimitHeaders(registerResponse),
+        },
+      );
+    }
+
     return NextResponse.json(
       {
         error: messageFrom(registerBody, "Pendaftaran gagal."),
       },
-      { status: registerResponse.status },
+      {
+        status: registerResponse.status,
+        headers: forwardedRateLimitHeaders(registerResponse),
+      },
     );
   }
 
@@ -161,14 +216,21 @@ export async function POST(request: Request) {
   } | null;
 
   if (!loginResponse.ok || !loginBody?.access_token) {
+    const retryAfter =
+      loginResponse.status === 429 ? retryAfterSeconds(loginResponse) : 0;
+
     return NextResponse.json(
       {
         ok: true,
         authenticated: false,
         registered: true,
-        message: "Akun berhasil dibuat. Silakan masuk.",
+        ...(retryAfter > 0 ? { retryAfter } : {}),
+        message:
+          retryAfter > 0
+            ? `Akun berhasil dibuat. Tunggu ${retryAfter} detik sebelum masuk.`
+            : "Akun berhasil dibuat. Silakan masuk.",
       },
-      { status: 201 },
+      { status: 201, headers: forwardedRateLimitHeaders(loginResponse) },
     );
   }
 
@@ -176,7 +238,8 @@ export async function POST(request: Request) {
     {
       ok: true,
       authenticated: true,
-      user: loginBody.user ?? registerBody?._safeuser ?? null,
+      user:
+        loginBody.user ?? registerBody?.user ?? registerBody?._safeuser ?? null,
     },
     { status: 201 },
   );

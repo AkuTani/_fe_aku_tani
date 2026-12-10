@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { parseRetryAfter, RATE_LIMIT_ERROR_TITLE } from "@/lib/rate-limit";
 
 const inputClass =
   "h-12 w-full rounded-xl border border-gray-200 bg-white text-sm outline-none transition placeholder:text-gray-400 focus:border-[#3F7D26] focus:ring-2 focus:ring-[#3F7D26]/15";
@@ -27,11 +28,37 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [errorTitle, setErrorTitle] = useState("Gagal masuk");
+  const [retryAfter, setRetryAfter] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const isRateLimited = retryAfter > 0;
+
+  useEffect(() => {
+    if (!isRateLimited) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRetryAfter((value) => (value > 1 ? value - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isRateLimited]);
+
+  const showRateLimit = isRateLimited;
+  const showError =
+    Boolean(error) && errorTitle !== RATE_LIMIT_ERROR_TITLE;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isRateLimited) {
+      return;
+    }
+
     setError("");
+    setErrorTitle("Gagal masuk");
 
     const trimmedEmail = email.trim();
 
@@ -49,9 +76,28 @@ export default function LoginForm() {
         body: JSON.stringify({ email: trimmedEmail, password }),
       });
 
-      const result = (await response.json()) as { error?: string };
+      const result = (await response.json()) as {
+        error?: string;
+        retryAfter?: number;
+      };
 
       if (!response.ok) {
+        if (response.status === 429) {
+          const seconds = Math.max(
+            1,
+            Math.ceil(
+              result.retryAfter ??
+                parseRetryAfter(response.headers.get("retry-after")) ??
+                60,
+            ),
+          );
+
+          setRetryAfter(seconds);
+          setErrorTitle(RATE_LIMIT_ERROR_TITLE);
+          setError("Terlalu banyak percobaan masuk.");
+          return;
+        }
+
         setError(result.error ?? "Gagal masuk.");
         return;
       }
@@ -131,26 +177,34 @@ export default function LoginForm() {
         </div>
       </div>
 
-      {error ? (
+      {showError || showRateLimit ? (
         <div
           role="alert"
           className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
           <div>
-            <p className="font-semibold">Gagal masuk</p>
-            <p className="mt-0.5">{error}</p>
+            <p className="font-semibold">{errorTitle}</p>
+            <p className="mt-0.5">
+              {isRateLimited
+                ? `Coba lagi dalam ${retryAfter} detik.`
+                : error}
+            </p>
           </div>
         </div>
       ) : null}
 
       <button
         type="submit"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isRateLimited}
         data-anim="submit"
         className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-wait disabled:opacity-70"
       >
-        {isSubmitting ? "Memproses..." : "Masuk ke AkuTani"}
+        {isRateLimited
+          ? `Coba lagi dalam ${retryAfter} detik`
+          : isSubmitting
+            ? "Memproses..."
+            : "Masuk ke AkuTani"}
         <ArrowRight
           size={17}
           className="transition-transform group-hover:translate-x-0.5"

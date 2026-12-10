@@ -1,9 +1,45 @@
 import { NextResponse } from "next/server";
+import {
+  DEFAULT_RETRY_AFTER_SECONDS,
+  parseRetryAfter,
+} from "@/lib/rate-limit";
 
 type LoginBody = {
   email?: string;
   password?: string;
 };
+
+const RATE_LIMIT_HEADERS = [
+  "retry-after",
+  "x-ratelimit-limit",
+  "x-ratelimit-remaining",
+  "x-ratelimit-reset",
+] as const;
+
+function forwardedRateLimitHeaders(upstream: Response): HeadersInit {
+  const headers: Record<string, string> = {};
+
+  for (const name of RATE_LIMIT_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (!value) {
+      continue;
+    }
+
+    headers[name] =
+      name === "retry-after"
+        ? String(parseRetryAfter(value) ?? DEFAULT_RETRY_AFTER_SECONDS)
+        : value;
+  }
+
+  return headers;
+}
+
+function retryAfterSeconds(upstream: Response): number {
+  return (
+    parseRetryAfter(upstream.headers.get("retry-after")) ??
+    DEFAULT_RETRY_AFTER_SECONDS
+  );
+}
 
 export async function POST(request: Request) {
   let body: LoginBody;
@@ -55,11 +91,26 @@ export async function POST(request: Request) {
   const payload = await upstream.json().catch(() => null);
 
   if (!upstream.ok) {
+    if (upstream.status === 429) {
+      const retryAfter = retryAfterSeconds(upstream);
+
+      return NextResponse.json(
+        {
+          error: `Terlalu banyak percobaan masuk. Coba lagi dalam ${retryAfter} detik.`,
+          retryAfter,
+        },
+        { status: 429, headers: forwardedRateLimitHeaders(upstream) },
+      );
+    }
+
     const message = Array.isArray(payload?.message)
       ? payload.message.join(", ")
       : (payload?.message ?? "Email atau password salah.");
 
-    return NextResponse.json({ error: message }, { status: upstream.status });
+    return NextResponse.json(
+      { error: message },
+      { status: upstream.status, headers: forwardedRateLimitHeaders(upstream) },
+    );
   }
 
   if (!payload?.access_token) {

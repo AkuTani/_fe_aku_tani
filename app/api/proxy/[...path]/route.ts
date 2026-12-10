@@ -1,5 +1,9 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import {
+  DEFAULT_RETRY_AFTER_SECONDS,
+  parseRetryAfter,
+} from "@/lib/rate-limit";
 
 const API_BASE_URL = (process.env.API_BASE_URL ?? "").replace(/\/+$/, "");
 const CATALOG_API_BASE_URL = (process.env.CATALOG_API_BASE_URL ?? "").replace(
@@ -8,6 +12,12 @@ const CATALOG_API_BASE_URL = (process.env.CATALOG_API_BASE_URL ?? "").replace(
 );
 const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg", "chat"]);
 const CATALOG_PREFIXES = new Set(["plants", "bmkg"]);
+const RATE_LIMIT_HEADERS = [
+  "retry-after",
+  "x-ratelimit-limit",
+  "x-ratelimit-remaining",
+  "x-ratelimit-reset",
+] as const;
 
 async function handler(
   request: Request,
@@ -59,13 +69,26 @@ async function handler(
     });
 
     const text = await upstream.text();
+    const responseHeaders: Record<string, string> = {
+      "Content-Type":
+        upstream.headers.get("content-type") ?? "application/json",
+    };
+
+    for (const name of RATE_LIMIT_HEADERS) {
+      const value = upstream.headers.get(name);
+      if (!value) {
+        continue;
+      }
+
+      responseHeaders[name] =
+        name === "retry-after"
+          ? String(parseRetryAfter(value) ?? DEFAULT_RETRY_AFTER_SECONDS)
+          : value;
+    }
 
     return new NextResponse(text, {
       status: upstream.status,
-      headers: {
-        "Content-Type":
-          upstream.headers.get("content-type") ?? "application/json",
-      },
+      headers: responseHeaders,
     });
   } catch {
     return NextResponse.json(

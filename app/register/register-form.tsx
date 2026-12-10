@@ -31,6 +31,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { parseRetryAfter, RATE_LIMIT_ERROR_TITLE } from "@/lib/rate-limit";
 
 gsap.registerPlugin(useGSAP);
 
@@ -114,11 +115,27 @@ export default function RegisterForm() {
   const [loadingDistricts, setLoadingDistricts] = useState(false);
   const [loadingVillages, setLoadingVillages] = useState(false);
   const [error, setError] = useState("");
+  const [errorTitle, setErrorTitle] = useState("Daftar gagal");
   const [success, setSuccess] = useState("");
+  const [retryAfter, setRetryAfter] = useState(0);
   const [adm4, setAdm4] = useState("");
   const [adm4Label, setAdm4Label] = useState("");
   const formRef = useRef<HTMLDivElement>(null);
   const timelines = useRef<gsap.core.Timeline[]>([]);
+
+  const isRateLimited = retryAfter > 0;
+
+  useEffect(() => {
+    if (!isRateLimited) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setRetryAfter((value) => (value > 1 ? value - 1 : 0));
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isRateLimited]);
 
   useEffect(() => {
     fetchProvinces()
@@ -248,6 +265,11 @@ export default function RegisterForm() {
 
   async function handleLocationSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
+    if (isRateLimited) {
+      return;
+    }
+
     setSuccess("");
 
     if (!provinceId || !regencyId || !districtId || !villageId || !adm4) {
@@ -258,6 +280,7 @@ export default function RegisterForm() {
     }
 
     setError("");
+    setErrorTitle("Daftar gagal");
     setLoading(true);
 
     try {
@@ -281,9 +304,26 @@ export default function RegisterForm() {
         error?: string;
         authenticated?: boolean;
         message?: string;
+        retryAfter?: number;
       };
 
       if (!response.ok) {
+        if (response.status === 429) {
+          const seconds = Math.max(
+            1,
+            Math.ceil(
+              result.retryAfter ??
+                parseRetryAfter(response.headers.get("retry-after")) ??
+                60,
+            ),
+          );
+
+          setRetryAfter(seconds);
+          setErrorTitle(RATE_LIMIT_ERROR_TITLE);
+          setError("Terlalu banyak percobaan pendaftaran.");
+          return;
+        }
+
         setError(result.error ?? "Pendaftaran gagal.");
         return;
       }
@@ -577,7 +617,12 @@ export default function RegisterForm() {
             </p>
           </div>
 
-          <FormStatus error={error} success={success} />
+          <FormStatus
+            error={error}
+            errorTitle={errorTitle}
+            success={success}
+            retryAfter={retryAfter}
+          />
 
           <button
             type="submit"
@@ -724,15 +769,24 @@ export default function RegisterForm() {
             </div>
           )}
 
-          <FormStatus error={error} success={success} />
+          <FormStatus
+            error={error}
+            errorTitle={errorTitle}
+            success={success}
+            retryAfter={retryAfter}
+          />
 
           <button
             type="submit"
             data-anim="reg-submit"
-            disabled={!adm4 || loading}
+            disabled={!adm4 || loading || isRateLimited}
             className="group mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Memproses..." : "Simpan & Masuk ke Dashboard"}
+            {isRateLimited
+              ? `Coba lagi dalam ${retryAfter} detik`
+              : loading
+                ? "Memproses..."
+                : "Simpan & Masuk ke Dashboard"}
             <ArrowRight
               size={17}
               className="transition-transform group-hover:translate-x-0.5"
@@ -757,22 +811,40 @@ export default function RegisterForm() {
   );
 }
 
-function FormStatus({ error, success }: { error: string; success: string }) {
-  if (!error && !success) {
+function FormStatus({
+  error,
+  errorTitle,
+  success,
+  retryAfter,
+}: {
+  error: string;
+  errorTitle: string;
+  success: string;
+  retryAfter: number;
+}) {
+  const showRateLimit = retryAfter > 0;
+  const showError =
+    Boolean(error) && errorTitle !== RATE_LIMIT_ERROR_TITLE;
+
+  if (!showError && !success && !showRateLimit) {
     return null;
   }
 
   return (
     <div className="mt-5 space-y-3">
-      {error ? (
+      {showError || showRateLimit ? (
         <div
           role="alert"
           className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
           <div>
-            <p className="font-semibold">Daftar gagal</p>
-            <p className="mt-0.5">{error}</p>
+            <p className="font-semibold">{errorTitle}</p>
+            <p className="mt-0.5">
+              {retryAfter > 0
+                ? `Coba lagi dalam ${retryAfter} detik.`
+                : error}
+            </p>
           </div>
         </div>
       ) : null}
