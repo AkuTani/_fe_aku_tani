@@ -39,18 +39,18 @@ const pipeline = [
   },
   {
     number: "4.",
-    title: "AI Plant Resolver",
+    title: "Plant Resolver Berbasis Sumber",
     icon: Sparkles,
     description:
-      "Nama tanaman dicari lewat alias. Jika belum ada, Gemini/Claude dengan web search membuat profil tervalidasi (source AI, verified false).",
-    code: "POST /api/plants/resolve",
+      "Nama tanaman dicari lewat alias. Jika belum ada, GBIF memvalidasi taksonomi, ECOCROP menyediakan suhu/pH/hujan, dan Claude mencari bulan tanam. Hasil disimpan sebagai source GROUNDED dengan source_refs.",
+    code: 'source = "GROUNDED"',
   },
   {
     number: "5.",
     title: "Climate Matching",
     icon: ChartColumn,
     description:
-      "Suhu, kelembapan, angin, hujan, dan bulan tanam dibandingkan dengan toleransi maksimal 25% slot di luar rentang.",
+      "Suhu optimal dibandingkan dengan prakiraan, batas absolut menjadi pengaman, lalu bulan tanam dan cahaya ikut dinilai. Data yang belum tersedia ditandai skipped, bukan ditebak.",
     code: "GET /api/plants/:id/suitability",
   },
   {
@@ -68,6 +68,7 @@ const endpoints = [
   { method: "POST", path: "/api/users/login", auth: "Publik" },
   { method: "GET", path: "/api/users/profile", auth: "Bearer" },
   { method: "GET", path: "/api/bmkg/weather?adm4=...", auth: "Publik" },
+  { method: "GET", path: "/api/plant-sources?name=...", auth: "Publik" },
   { method: "GET", path: "/api/plants", auth: "Publik" },
   { method: "POST", path: "/api/plants/resolve", auth: "Bearer" },
   { method: "GET", path: "/api/plants/:id/suitability", auth: "Bearer" },
@@ -82,7 +83,7 @@ const technologies = [
   {
     icon: Server,
     title: "NestJS 12",
-    description: "REST API modular: users, plants, bmkg, ai",
+    description: "REST API modular: users, plants, plant-sources, bmkg, ai",
   },
   {
     icon: Database,
@@ -102,7 +103,7 @@ const technologies = [
   {
     icon: Sparkles,
     title: "Gemini / Claude",
-    description: "Web search + validasi JSON schema",
+    description: "Deskripsi; Claude web search untuk bulan tanam",
   },
   {
     icon: Images,
@@ -146,7 +147,7 @@ export function Arsitektur() {
             className="mx-auto mt-4 max-w-[600px] text-[12px] leading-relaxed text-gray-500"
           >
             Dari registrasi wilayah, autentikasi JWT, prakiraan BMKG, hingga
-            mesin kesesuaian tanaman dan profil AI.
+            mesin kesesuaian tanaman dan profil grounded.
           </p>
         </div>
 
@@ -220,8 +221,8 @@ export function Arsitektur() {
           </div>
 
           <p className="mt-4 text-[10px] leading-relaxed text-gray-400">
-            Prakiraan dibatasi maksimal 3 hari, belum ada cache BMKG, dan
-            endpoint AI belum memiliki rate limit.
+            Prakiraan dibatasi maksimal 3 hari. Resolve tanaman dibatasi 10
+            request/jam, dan data yang tidak tersedia ditandai skipped.
           </p>
         </div>
 

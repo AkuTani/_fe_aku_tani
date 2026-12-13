@@ -13,6 +13,34 @@ const BASE_URL = "/api/proxy";
 
 export type WaterNeed = "LOW" | "MEDIUM" | "HIGH";
 export type LightNeed = "FULL_SUN" | "PARTIAL_SHADE" | "SHADE";
+export type PlantSource = "AI" | "CURATED" | "GROUNDED";
+
+export type PlantSourceValue<T = unknown> = {
+  value: T;
+  source: string;
+  field: string;
+  url: string;
+  derivation?: string;
+  verified?: boolean;
+  confidence?: string;
+  model?: string;
+  prompt_version?: string;
+};
+
+export type PlantSourceCitation = {
+  source: string;
+  title: string;
+  url: string;
+  retrieved_from?: string;
+  retrieved_at: string;
+};
+
+export type PlantSourceRefs = {
+  grounding?: "FULL" | "TAXONOMY_ONLY" | string;
+  scientific_name?: string;
+  values?: Record<string, PlantSourceValue>;
+  citations?: PlantSourceCitation[];
+};
 
 export const UNAUTHORIZED_EVENT = "akutani:unauthorized";
 
@@ -46,7 +74,8 @@ export type Plant = {
   light_need: LightNeed | null;
   suitable_months: string | null;
   soil_notes: string | null;
-  source: "AI" | "CURATED";
+  source: PlantSource;
+  source_refs?: PlantSourceRefs | null;
   verified: boolean;
   aliases?: Array<{ id: number; alias: string }>;
 };
@@ -213,8 +242,9 @@ export type SuitabilityCheckField =
   | "humidity"
   | "wind"
   | "rain"
+  | "light"
   | "month";
-export type SuitabilityCheckStatus = "pass" | "fail" | "skipped";
+export type SuitabilityCheckStatus = "pass" | "warn" | "fail" | "skipped";
 
 export type PlantSuitabilityCheck = {
   group: SuitabilityCheckGroup;
@@ -244,6 +274,11 @@ export type PlantSuitability = {
   plant: {
     id: number;
     canonical_name: string;
+    scientific_name: string | null;
+    source: PlantSource;
+    light_need: LightNeed | null;
+    suitable_months: string | null;
+    grounding: string | null;
     verified: boolean;
     photo_url: string | null;
   };
@@ -268,6 +303,11 @@ export type PlantForecast = {
   plant: {
     id: number;
     canonical_name: string;
+    scientific_name: string | null;
+    source: PlantSource;
+    light_need: LightNeed | null;
+    suitable_months: string | null;
+    grounding: string | null;
     verified: boolean;
     photo_url: string | null;
   };
@@ -278,6 +318,7 @@ export type PlantForecast = {
     notSuitableDays: number;
     unknownDays: number;
     partialDays: number;
+    marginalDays: number;
     allSuitable: boolean;
   };
   days: ForecastDay[];

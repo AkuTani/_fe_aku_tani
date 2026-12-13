@@ -160,7 +160,7 @@ export function PlantSearch() {
 
           <p className="flex items-center gap-1.5 text-[11px] text-[#8A928B]">
             <Info aria-hidden="true" size={13} />
-            Data kurasi manual, profil AI belum aktif
+            Data grounded dari GBIF/ECOCROP; bulan tanam perlu verifikasi
           </p>
         </div>
 

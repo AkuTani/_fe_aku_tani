@@ -25,7 +25,13 @@ function PlantCard({ plant }: { plant: MarketingPlant }) {
           ) : null}
         </div>
         <span className="shrink-0 rounded-full border border-[#33552A] bg-[#152410] px-2 py-0.5 font-mono text-[11px] font-medium text-[#8BD267]">
-          {plant.verified ? "Verified" : "AI"}
+          {plant.verified
+            ? "Verified"
+            : plant.source === "GROUNDED"
+              ? "Grounded"
+              : plant.source === "AI"
+                ? "AI"
+                : "Kurasi"}
         </span>
       </div>
 
@@ -36,6 +42,11 @@ function PlantCard({ plant }: { plant: MarketingPlant }) {
       <div className="mt-auto flex flex-wrap gap-1.5 border-t border-white/10 pt-3">
         {plant.temperature ? <Stat label={`Suhu ${plant.temperature}`} /> : null}
         {plant.humidity ? <Stat label={`RH ${plant.humidity}`} /> : null}
+        {plant.rainfall ? (
+          <Stat
+            label={`Hujan ${plant.rainfall.replace(" mm/tahun", " mm/th")}`}
+          />
+        ) : null}
         {plant.light ? <Stat label={plant.light} /> : null}
         {plant.water ? <Stat label={`Air ${plant.water}`} /> : null}
       </div>

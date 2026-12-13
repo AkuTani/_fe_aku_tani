@@ -16,19 +16,14 @@ import {
   Sun,
   Wind,
 } from "lucide-react";
-import { getWeatherNow, WeatherWindow, type WeatherNow } from "@/lib/api";
+import { getWeatherNow, type WeatherNow } from "@/lib/api";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { useRegionName } from "@/lib/use-region";
-import {
-  HOME_TOTAL_COMMODITIES,
-  homeRecommendations,
-  type HomeRecommendation,
-} from "@/lib/home-recommendations";
+import { usePlantCatalog } from "@/lib/use-plant-catalog";
+import { type KatalogTanaman } from "@/lib/katalog-tanaman";
 import { SiteNav } from "@/components/site-nav";
 import { HomeAssistant } from "@/components/home-assistant";
 import { PageLoader } from "@/components/page-loader";
-import { filterKatalog } from "@/lib/katalog-tanaman";
-import { usePlantCatalog } from "@/lib/use-plant-catalog";
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -90,8 +85,6 @@ export default function Home() {
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState(false);
   const [weatherKey, setWeatherKey] = useState(0);
-  const [query, setQuery] = useState("");
-  const [newPlantId, setNewPlantId] = useState<number | null>(null);
 
   const adm4 = user?.adm4;
 
@@ -124,21 +117,13 @@ export default function Home() {
     };
   }, [adm4, weatherKey]);
 
-  const { plants, loading, fallback, retry } = usePlantCatalog(user?.adm4);
+  const { plants, retry } = usePlantCatalog(user?.adm4);
 
-  const results = useMemo(() => {
-    const filtered = filterKatalog(plants, query);
-    if (newPlantId === null) return filtered;
-
-    const index = filtered.findIndex((plant) => plant.id === newPlantId);
-    if (index <= 0) return filtered;
-
-    return [
-      filtered[index],
-      ...filtered.slice(0, index),
-      ...filtered.slice(index + 1),
-    ];
-  }, [plants, query, newPlantId]);
+  const recommendations = useMemo(() => {
+    return [...plants]
+      .sort((left, right) => (right.score ?? -1) - (left.score ?? -1))
+      .slice(0, 4);
+  }, [plants]);
 
   async function handleLogout() {
     await logoutSession();
@@ -183,14 +168,20 @@ export default function Home() {
     user.address?.trim() ||
     "Alamat lahan belum diisi. Lengkapi lewat halaman profil.";
 
-  const topRecommendation = homeRecommendations[0];
-  const otherRecommendations = homeRecommendations.slice(1);
+  const topPlant = recommendations[0];
+  const otherRecommendations = recommendations.slice(1);
 
-  const heroDescription = weather
-    ? `Suhu ${Math.round(weather.temp)}°C dan kelembapan ${Math.round(
-        weather.humidity,
-      )}% di ${village ? `Desa ${village}` : "lokasi lahanmu"} tercatat mendekati rentang ideal ${topRecommendation.name} (${topRecommendation.tempIdeal[0]}–${topRecommendation.tempIdeal[1]}°C).`
-    : topRecommendation.description;
+  const heroDescription = topPlant
+    ? weather
+      ? `Suhu ${Math.round(weather.temp)}°C dan kelembapan ${Math.round(
+          weather.humidity,
+        )}% di ${village ? `Desa ${village}` : "lokasi lahanmu"}. ${topPlant.name} ${
+          topPlant.temp === "—"
+            ? "belum memiliki data suhu di katalog."
+            : `memiliki rentang optimal ${topPlant.temp}.`
+        }`
+      : topPlant.description
+    : "Katalog tanaman belum tersedia. Coba muat ulang beberapa saat lagi.";
 
   const weatherDescription = weather
     ? capitalize(weather.description)
@@ -205,8 +196,6 @@ export default function Home() {
       : weatherError
         ? "API BMKG · OFFLINE"
         : "API BMKG · MENUNGGU";
-
-  console.log(results.length);
 
   return (
     <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
@@ -354,59 +343,92 @@ export default function Home() {
                 informasi
               </p>
               <span className="mt-3 inline-flex rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] text-[#6B6B6B]">
-                {homeRecommendations.length} dari {results.length} tanaman
+                {recommendations.length} dari {plants.length} tanaman
               </span>
             </div>
 
-            <article className="mt-4 rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
-              <p className="text-[10px] font-semibold tracking-[0.14em] text-[#1F7A44] uppercase">
-                Peringkat #{topRecommendation.rank} · Kecocokan tertinggi
-              </p>
-              <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-                {topRecommendation.name}
-              </h3>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
-                {heroDescription}
-              </p>
+            {topPlant ? (
+              <article className="mt-4 rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
+                <p className="text-[10px] font-semibold tracking-[0.14em] text-[#1F7A44] uppercase">
+                  Peringkat #1 · Kecocokan tertinggi
+                </p>
+                <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
+                  {topPlant.name}
+                </h3>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
+                  {heroDescription}
+                </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <span className="inline-flex rounded-full bg-[#1E9E55] px-3 py-1 text-[11px] font-semibold text-white">
-                  Suhu {topRecommendation.tempIdeal[0]}–
-                  {topRecommendation.tempIdeal[1]}°C
-                </span>
-                <Link
-                  href={`/tanaman/${topRecommendation.slug}`}
-                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1F7A44] hover:underline"
-                >
-                  Lihat detail tanaman
-                  <ArrowRight aria-hidden="true" size={12} />
-                </Link>
-              </div>
-
-              <div className="mt-5 border-t border-[#EDEFEA] pt-4">
-                <div className="flex flex-wrap gap-2">
-                  <IdealChip
-                    tone="green"
-                    label={`Suhu Ideal: ${topRecommendation.tempIdeal[0]}–${topRecommendation.tempIdeal[1]}°C`}
-                  />
-                  <IdealChip
-                    label={`Kelembapan: ${topRecommendation.humidityIdeal[0]}–${topRecommendation.humidityIdeal[1]}%`}
-                  />
-                  <IdealChip label={topRecommendation.land} />
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="inline-flex rounded-full bg-[#1E9E55] px-3 py-1 text-[11px] font-semibold text-white">
+                    {topPlant.score === null
+                      ? "Data terbatas"
+                      : `${topPlant.score}% cocok`}
+                  </span>
+                  <Link
+                    href={`/tanaman/${topPlant.slug}`}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1F7A44] hover:underline"
+                  >
+                    Lihat detail tanaman
+                    <ArrowRight aria-hidden="true" size={12} />
+                  </Link>
                 </div>
-              </div>
-            </article>
+
+                <div className="mt-5 border-t border-[#EDEFEA] pt-4">
+                  <div className="flex flex-wrap gap-2">
+                    {topPlant.temp !== "—" ? (
+                      <IdealChip
+                        tone="green"
+                        label={`Suhu optimal: ${topPlant.temp}`}
+                      />
+                    ) : null}
+                    {topPlant.humidity !== "—" ? (
+                      <IdealChip
+                        label={`Kelembapan: ${topPlant.humidity}`}
+                      />
+                    ) : null}
+                    {topPlant.light !== "—" ? (
+                      <IdealChip label={`Cahaya: ${topPlant.light}`} />
+                    ) : null}
+                    {topPlant.rainfall !== "—" ? (
+                      <IdealChip
+                        label={`Curah hujan: ${topPlant.rainfall}`}
+                      />
+                    ) : null}
+                    {topPlant.months !== "—" ? (
+                      <IdealChip label={`Bulan tanam: ${topPlant.months}`} />
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            ) : (
+              <article className="mt-4 rounded-2xl border border-dashed border-[#DCEAC0] bg-white p-5 text-sm text-[#6B6B6B] sm:p-6">
+                Belum ada tanaman yang bisa direkomendasikan. Coba muat ulang
+                katalog.
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="ml-2 font-semibold text-[#1F7A44] hover:underline"
+                >
+                  Muat ulang
+                </button>
+              </article>
+            )}
 
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {otherRecommendations.map((item) => (
-                <RecommendationCard key={item.slug} item={item} />
+              {otherRecommendations.map((item, index) => (
+                <RecommendationCard
+                  key={item.id ?? item.slug}
+                  plant={item}
+                  rank={index + 2}
+                />
               ))}
             </div>
 
             <div className="mt-3 rounded-xl border border-[#E5E7E1] bg-white p-5">
               <p className="text-[12px] leading-relaxed text-[#5E5E5E]">
-                Lihat daftar lengkap {HOME_TOTAL_COMMODITIES} tanaman dengan
-                filter suhu, hujan, dan ketinggian.
+                Lihat daftar lengkap {plants.length} tanaman dengan filter suhu,
+                hujan, dan bulan tanam.
               </p>
               <Link
                 href="/tanaman"
@@ -479,24 +501,31 @@ function IdealChip({ label, tone }: { label: string; tone?: "green" }) {
   );
 }
 
-function RecommendationCard({ item }: { item: HomeRecommendation }) {
+function RecommendationCard({
+  plant,
+  rank,
+}: {
+  plant: KatalogTanaman;
+  rank: number;
+}) {
   return (
     <Link
-      href={`/tanaman/${item.slug}`}
+      href={`/tanaman/${plant.slug}`}
       className="group rounded-xl border border-[#E5E7E1] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#C9D8BD] hover:shadow-[0_8px_20px_rgba(20,40,25,0.06)]"
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] text-[#8A8A8A]">#{item.rank}</span>
+        <span className="text-[10px] text-[#8A8A8A]">#{rank}</span>
         <span className="rounded-full bg-[#E9F7EE] px-2 py-0.5 text-[10px] font-semibold text-[#1F7A44]">
-          {item.tempIdeal[0]}–{item.tempIdeal[1]}°C
+          {plant.score === null ? "Data terbatas" : `${plant.score}%`}
         </span>
       </div>
       <h3 className="mt-2 text-base font-semibold tracking-[-0.01em]">
-        {item.name}
+        {plant.name}
       </h3>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-[#6B6B6B]">
-        {item.description}
+      <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#6B6B6B]">
+        {plant.description}
       </p>
+      <p className="mt-2 text-[10px] text-[#8A928B]">{plant.temp}</p>
     </Link>
   );
 }

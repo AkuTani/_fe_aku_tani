@@ -16,6 +16,7 @@ import {
   RefreshCw,
   Sparkles,
   Sprout,
+  Sun,
   Thermometer,
   Wind,
   X,
@@ -64,7 +65,8 @@ const FIELD_META: Record<
   temperature: { label: "Suhu", icon: Thermometer },
   humidity: { label: "Kelembapan", icon: Droplets },
   wind: { label: "Angin", icon: Wind },
-  rain: { label: "Hujan", icon: CloudRain },
+  rain: { label: "Toleransi hujan", icon: CloudRain },
+  light: { label: "Cahaya", icon: Sun },
   month: { label: "Bulan tanam", icon: CalendarDays },
 };
 
@@ -89,19 +91,34 @@ const STATUS_META: Record<
   },
 };
 
+const MARGINAL_META = {
+  label: "Cocok dengan catatan",
+  badge: "bg-[#FDF3DE] text-[#8A5B00]",
+  dot: "bg-[#C4A03A]",
+};
+
 const CHECK_META: Record<
   PlantSuitabilityCheck["status"],
   { label: string; icon: LucideIcon; className: string }
 > = {
   pass: { label: "Lolos", icon: Check, className: "text-[#2F7D32]" },
+  warn: {
+    label: "Perlu perhatian",
+    icon: CircleAlert,
+    className: "text-[#8A5B00]",
+  },
   fail: { label: "Tidak lolos", icon: X, className: "text-[#B3261E]" },
   skipped: { label: "Data kosong", icon: Minus, className: "text-[#8A8A8A]" },
 };
 
 const WARNING_LABEL: Record<string, string> = {
-  unverified_profile: "Profil tanaman belum diverifikasi.",
+  unverified_profile: "Profil tanaman belum diverifikasi manusia.",
   duplicate_profile: "Profil tanaman mirip dengan tanaman lain.",
   year_round_months: "Bulan tanam berlaku sepanjang tahun.",
+  incomplete_profile:
+    "Sebagian data tanaman belum tersedia; hasil memakai data yang ada.",
+  marginal_conditions:
+    "Sebagian kondisi di luar rentang optimal, tetapi masih dalam batas aman.",
   stale_forecast: "Prakiraan BMKG sudah kedaluwarsa.",
   partial_window: "Sebagian slot prakiraan belum tersedia.",
   partial_day: "Data prakiraan hari ini belum lengkap.",
@@ -188,6 +205,10 @@ function formatLocation(location: SuitabilityLocation | null): string {
       .filter(Boolean)
       .join(", ") || location.adm4
   );
+}
+
+function displayChecks(checks: PlantSuitabilityCheck[]) {
+  return checks.filter((check) => check.field !== "humidity");
 }
 
 export function PlantAnalysisView({ slug }: { slug: string }) {
@@ -343,9 +364,11 @@ function PlantAnalysisContent({
 }) {
   const sourceLabel = entry.verified
     ? "Terverifikasi"
-    : entry.source === "AI"
-      ? "Profil AI"
-      : "Kurasi";
+    : entry.source === "GROUNDED"
+      ? "Sumber terpercaya"
+      : entry.source === "AI"
+        ? "Profil AI"
+        : "Kurasi";
 
   return (
     <AnalysisShell>
@@ -397,9 +420,16 @@ function PlantAnalysisContent({
           </p>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <InfoChip label="Suhu" value={entry.temp} />
-            <InfoChip label="RH" value={entry.humidity} />
-            <InfoChip label="Hujan" value={entry.rain} />
+            <InfoChip label="Suhu optimal" value={entry.temp} />
+            {entry.absoluteTemp !== "—" ? (
+              <InfoChip label="Batas absolut" value={entry.absoluteTemp} />
+            ) : null}
+            {entry.rainfall !== "—" ? (
+              <InfoChip label="Curah hujan" value={entry.rainfall} />
+            ) : null}
+            {entry.ph !== "—" ? (
+              <InfoChip label="pH" value={entry.ph} />
+            ) : null}
             <InfoChip label="Cahaya" value={entry.light} />
             {entry.water !== "—" ? (
               <InfoChip label="Air" value={entry.water} />
@@ -479,12 +509,13 @@ function TodaySection({
   const status: ForecastDayStatus = suitability.suitable
     ? "suitable"
     : "not_suitable";
-  const judged = suitability.checks.filter(
+  const marginal = suitability.warnings.includes("marginal_conditions");
+  const checks = displayChecks(suitability.checks);
+  const judged = checks.filter(
     (check) => check.status !== "skipped",
   ).length;
-  const passed = suitability.checks.filter(
-    (check) => check.status === "pass",
-  ).length;
+  const passed = checks.filter((check) => check.status === "pass").length;
+  const warned = checks.filter((check) => check.status === "warn").length;
 
   return (
     <section className="mt-5 overflow-hidden rounded-3xl border border-[#E5E7E1] bg-white">
@@ -495,7 +526,9 @@ function TodaySection({
           </p>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight">
             {suitability.suitable
-              ? "Cocok untuk ditanam"
+              ? marginal
+                ? "Cocok dengan catatan"
+                : "Cocok untuk ditanam"
               : "Belum cocok untuk ditanam"}
           </h2>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-relaxed text-[#6B6B6B]">
@@ -508,7 +541,7 @@ function TodaySection({
         </div>
 
         <div className="flex flex-col items-end gap-2">
-          <StatusBadge status={status} />
+          <StatusBadge status={status} marginal={marginal} />
           <ConfidenceBadge confidence={suitability.confidence} />
         </div>
       </div>
@@ -520,13 +553,15 @@ function TodaySection({
           </h3>
           <p className="text-[11px] text-[#8A928B]">
             {judged > 0
-              ? `${passed} dari ${judged} pemeriksaan lolos`
+              ? `${passed} dari ${judged} pemeriksaan lolos${
+                  warned > 0 ? `, ${warned} perlu perhatian` : ""
+                }`
               : "Belum ada data yang bisa dinilai"}
           </p>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {suitability.checks.map((check) => (
+          {checks.map((check) => (
             <CheckCard key={check.field} check={check} />
           ))}
         </div>
@@ -578,8 +613,14 @@ function ForecastSection({
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
             {summary.allSuitable
-              ? "Semua hari dalam prakiraan cocok untuk tanaman ini."
+              ? summary.marginalDays > 0
+                ? `Semua hari cocok, ${summary.marginalDays} hari dengan catatan.`
+                : "Semua hari dalam prakiraan cocok untuk tanaman ini."
               : `${summary.suitableDays} hari cocok, ${summary.notSuitableDays} kurang cocok${
+                  summary.marginalDays > 0
+                    ? `, ${summary.marginalDays} dengan catatan`
+                    : ""
+                }${
                   summary.unknownDays > 0
                     ? `, ${summary.unknownDays} belum tersedia`
                     : ""
@@ -607,10 +648,13 @@ function ForecastSection({
 }
 
 function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
-  const judged = day.checks.filter(
+  const checks = displayChecks(day.checks);
+  const judged = checks.filter(
     (check) => check.status !== "skipped",
   ).length;
-  const passed = day.checks.filter((check) => check.status === "pass").length;
+  const passed = checks.filter((check) => check.status === "pass").length;
+  const warned = checks.filter((check) => check.status === "warn").length;
+  const marginal = day.warnings.includes("marginal_conditions");
 
   return (
     <article className="flex flex-col rounded-3xl border border-[#E5E7E1] bg-white p-5">
@@ -624,7 +668,7 @@ function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
           </p>
         </div>
         <div className="flex flex-col items-end gap-1">
-          <StatusBadge status={day.status} />
+          <StatusBadge status={day.status} marginal={marginal} />
           <ConfidenceBadge confidence={day.confidence} />
         </div>
       </div>
@@ -634,7 +678,9 @@ function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
       </p>
       <p className="mt-0.5 text-[11px] text-[#8A928B]">
         {day.window.slots} slot ·{" "}
-        {judged > 0 ? `${passed}/${judged} lolos` : "data belum cukup"}
+        {judged > 0
+          ? `${passed}/${judged} lolos${warned > 0 ? `, ${warned} perlu perhatian` : ""}`
+          : "data belum cukup"}
       </p>
 
       <details className="group mt-4 border-t border-[#EEF0EB] pt-3">
@@ -647,7 +693,7 @@ function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
           />
         </summary>
         <div className="mt-3 space-y-2">
-          {day.checks.map((check) => (
+          {checks.map((check) => (
             <CheckCard key={`${day.date}-${check.field}`} check={check} />
           ))}
         </div>
@@ -660,8 +706,11 @@ function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
 
 function NeedsSection({ entry }: { entry: KatalogEntry }) {
   const rows = [
-    { label: "Suhu ideal", value: entry.temp },
-    { label: "Kelembapan", value: entry.humidity },
+    { label: "Suhu optimal", value: entry.temp },
+    { label: "Batas suhu absolut", value: entry.absoluteTemp },
+    { label: "Curah hujan", value: entry.rainfall },
+    { label: "pH tanah", value: entry.ph },
+    { label: "Siklus tanam", value: entry.cycle },
     { label: "Toleransi hujan", value: entry.rain },
     { label: "Angin maksimum", value: entry.wind },
     { label: "Kebutuhan cahaya", value: entry.light },
@@ -704,12 +753,32 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-[#5B6B3A]">
             {entry.verified
-              ? "Profil tanaman sudah diverifikasi."
-              : entry.source === "AI"
-                ? "Profil tanaman dibuat AI dan belum diverifikasi."
-                : "Profil tanaman hasil kurasi."}{" "}
+              ? "Profil tanaman sudah diverifikasi manusia."
+              : entry.source === "GROUNDED"
+                ? `Profil disusun dari GBIF dan FAO ECOCROP; bulan tanam dari Claude dan belum diverifikasi.${
+                    entry.grounding ? ` Grounding: ${entry.grounding}.` : ""
+                  }`
+                : entry.source === "AI"
+                  ? "Profil tanaman dibuat AI dan belum diverifikasi."
+                  : "Profil tanaman hasil kurasi."}{" "}
             Kecocokan dihitung dari prakiraan BMKG untuk lokasi lahanmu.
           </p>
+          {entry.citations.length > 0 ? (
+            <ul className="mt-2 space-y-1 border-t border-[#DCEAC0] pt-2 text-[10px] leading-relaxed text-[#5B6B3A]">
+              {entry.citations.slice(0, 3).map((citation) => (
+                <li key={`${citation.source}-${citation.url}`}>
+                  <a
+                    href={citation.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline decoration-[#A8C77A] underline-offset-2 hover:text-[#2F5B1E]"
+                  >
+                    {citation.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </div>
     </section>
@@ -748,8 +817,15 @@ function CheckCard({ check }: { check: PlantSuitabilityCheck }) {
   );
 }
 
-function StatusBadge({ status }: { status: ForecastDayStatus }) {
-  const meta = STATUS_META[status];
+function StatusBadge({
+  status,
+  marginal = false,
+}: {
+  status: ForecastDayStatus;
+  marginal?: boolean;
+}) {
+  const meta =
+    marginal && status === "suitable" ? MARGINAL_META : STATUS_META[status];
 
   return (
     <span

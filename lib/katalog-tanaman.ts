@@ -1,4 +1,8 @@
-import type { Plant } from "@/lib/api";
+import type {
+  Plant,
+  PlantSourceCitation,
+  PlantSourceRefs,
+} from "@/lib/api";
 import { demoPlants, type DemoPlant } from "@/lib/plants";
 import {
   RAIN_LABEL,
@@ -16,15 +20,21 @@ export type KatalogTanaman = {
   description: string;
   image: string;
   temp: string;
+  absoluteTemp: string;
   humidity: string;
   rain: string;
+  rainfall: string;
+  ph: string;
+  cycle: string;
   wind: string;
   water: string;
   light: string;
   months: string;
   soil: string;
   aliases: string[];
-  source: "AI" | "CURATED";
+  source: "AI" | "CURATED" | "GROUNDED";
+  grounding: string | null;
+  citations: PlantSourceCitation[];
   verified: boolean;
   score: number | null;
   verdict: SuitabilityVerdict;
@@ -49,12 +59,31 @@ export function entryFromApi(plant: Plant): KatalogEntry {
       plant.description?.trim() || "Deskripsi tanaman belum tersedia.",
     image: plant.photo_url ?? "",
     temp: rangePlant(plant.temp_min_c, plant.temp_max_c, "°C"),
+    absoluteTemp: sourceRange(
+      plant.source_refs,
+      "temp_absolute_min_c",
+      "temp_absolute_max_c",
+      "°C",
+    ),
     humidity: rangePlant(
       plant.humidity_min_pct,
       plant.humidity_max_pct,
       "%",
     ),
     rain: rainTolerance ? RAIN_LABEL[rainTolerance] : "—",
+    rainfall: sourceRange(
+      plant.source_refs,
+      "rain_min_mm",
+      "rain_max_mm",
+      " mm/tahun",
+    ),
+    ph: sourceRange(plant.source_refs, "ph_min", "ph_max", ""),
+    cycle: sourceRange(
+      plant.source_refs,
+      "cycle_days_min",
+      "cycle_days_max",
+      " hari",
+    ),
     wind: formatWind(plant.wind_max_kmh),
     water: waterLabel(plant.water_need),
     light: lightLabel(plant.light_need),
@@ -65,6 +94,8 @@ export function entryFromApi(plant: Plant): KatalogEntry {
       ...(plant.aliases?.map((alias) => alias.alias) ?? []),
     ],
     source: plant.source,
+    grounding: plant.source_refs?.grounding ?? null,
+    citations: plant.source_refs?.citations ?? [],
     verified: plant.verified,
     profile: {
       temp_min_c: plant.temp_min_c,
@@ -73,7 +104,9 @@ export function entryFromApi(plant: Plant): KatalogEntry {
       humidity_max_pct: plant.humidity_max_pct,
       wind_max_kmh: plant.wind_max_kmh,
       rain_tolerance: rainTolerance,
+      light_need: plant.light_need,
       suitable_months: plant.suitable_months,
+      source_refs: plant.source_refs,
     },
   };
 }
@@ -87,8 +120,12 @@ function entryFromDemo(plant: DemoPlant): KatalogEntry {
     description: plant.description,
     image: "",
     temp: `${plant.tempMin}–${plant.tempMax}°C`,
+    absoluteTemp: "—",
     humidity: `${plant.humidityMin}–${plant.humidityMax}%`,
     rain: "—",
+    rainfall: "—",
+    ph: "—",
+    cycle: plant.harvest,
     wind: "—",
     water: plant.water,
     light: plant.light,
@@ -96,6 +133,8 @@ function entryFromDemo(plant: DemoPlant): KatalogEntry {
     soil: plant.soil,
     aliases: [plant.name, plant.scientificName, ...plant.aliases],
     source: "CURATED",
+    grounding: null,
+    citations: [],
     verified: false,
     profile: {
       temp_min_c: plant.tempMin,
@@ -104,7 +143,9 @@ function entryFromDemo(plant: DemoPlant): KatalogEntry {
       humidity_max_pct: plant.humidityMax,
       wind_max_kmh: null,
       rain_tolerance: null,
+      light_need: null,
       suitable_months: null,
+      source_refs: null,
     },
   };
 }
@@ -140,6 +181,31 @@ export function filterKatalog(
 
     return haystack.includes(keyword);
   });
+}
+
+function sourceRange(
+  refs: PlantSourceRefs | null | undefined,
+  minKey: string,
+  maxKey: string,
+  unit: string,
+): string {
+  const min = sourceNumber(refs, minKey);
+  const max = sourceNumber(refs, maxKey);
+
+  if (min == null && max == null) return "—";
+  if (min == null) return `${max}${unit}`;
+  if (max == null) return `${min}${unit}`;
+  return min === max ? `${min}${unit}` : `${min}–${max}${unit}`;
+}
+
+function sourceNumber(
+  refs: PlantSourceRefs | null | undefined,
+  key: string,
+): number | undefined {
+  const value = refs?.values?.[key]?.value;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function rangePlant(

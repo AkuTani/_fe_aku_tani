@@ -1,3 +1,5 @@
+import type { PlantSourceRefs } from "@/lib/api";
+
 export type CatalogPlant = {
   id: number;
   canonical_name: string;
@@ -9,7 +11,8 @@ export type CatalogPlant = {
   humidity_max_pct?: number | null;
   water_need?: "LOW" | "MEDIUM" | "HIGH" | null;
   light_need?: "FULL_SUN" | "PARTIAL_SHADE" | "SHADE" | null;
-  source?: "AI" | "CURATED";
+  source?: "AI" | "CURATED" | "GROUNDED";
+  source_refs?: PlantSourceRefs | null;
   verified?: boolean;
   [key: string]: unknown;
 };
@@ -23,6 +26,8 @@ export type MarketingPlant = {
   humidity: string | null;
   water: string | null;
   light: string | null;
+  rainfall: string | null;
+  source: "AI" | "CURATED" | "GROUNDED";
   verified: boolean;
 };
 
@@ -62,6 +67,31 @@ function formatRange(
   }
 
   return `${formatNumber(min)}–${formatNumber(max)}${unit}`;
+}
+
+function sourceRange(
+  refs: PlantSourceRefs | null | undefined,
+  minKey: string,
+  maxKey: string,
+  unit: string,
+): string | null {
+  const min = sourceNumber(refs, minKey);
+  const max = sourceNumber(refs, maxKey);
+
+  if (min == null && max == null) return null;
+  if (min == null) return `${max}${unit}`;
+  if (max == null) return `${min}${unit}`;
+  return min === max ? `${min}${unit}` : `${min}–${max}${unit}`;
+}
+
+function sourceNumber(
+  refs: PlantSourceRefs | null | undefined,
+  key: string,
+): number | undefined {
+  const value = refs?.values?.[key]?.value;
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 function summarize(text: string | null | undefined, max = 150): string {
@@ -115,6 +145,13 @@ export async function getMarketingPlants(): Promise<MarketingPlant[]> {
     humidity: formatRange(plant.humidity_min_pct, plant.humidity_max_pct, "%"),
     water: plant.water_need ? WATER_LABEL[plant.water_need] : null,
     light: plant.light_need ? LIGHT_LABEL[plant.light_need] : null,
+    rainfall: sourceRange(
+      plant.source_refs,
+      "rain_min_mm",
+      "rain_max_mm",
+      " mm/tahun",
+    ),
+    source: plant.source ?? "AI",
     verified: Boolean(plant.verified),
   }));
 }

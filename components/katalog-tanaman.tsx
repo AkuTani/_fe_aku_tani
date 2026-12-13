@@ -27,7 +27,6 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { log } from "console";
 
 const DESKTOP_QUERY = "(min-width: 640px)";
 const MOBILE_PAGE_SIZE = 4;
@@ -177,8 +176,8 @@ export function KatalogTanamanView() {
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
                 Temukan tanaman yang paling sesuai untuk {locationLabel}.
-                Bandingkan kebutuhan suhu, kelembapan, dan hujan tiap komoditas
-                dengan kondisi iklim terkini.
+                Bandingkan kebutuhan suhu optimal, cahaya, dan bulan tanam tiap
+                komoditas dengan kondisi iklim terkini.
               </p>
             </div>
 
@@ -473,8 +472,9 @@ function AddPlantPanel({
         “{initialName}” belum ada di katalog
       </p>
       <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
-        Tambahkan sekarang — AkuTani akan menyusun profil agronomisnya dengan
-        AI. Proses ini bisa memakan waktu hingga satu menit.
+        Tambahkan sekarang — AkuTani akan mengambil data dari GBIF dan FAO
+        ECOCROP, lalu mencari bulan tanam dengan sumber yang tercatat. Proses
+        ini bisa memakan waktu hingga satu menit.
       </p>
 
       <form
@@ -516,7 +516,8 @@ function AddPlantPanel({
       ) : null}
 
       <p className="mt-4 text-[11px] text-[#8A928B]">
-        Profil baru dibuat AI dan belum diverifikasi.
+        Profil baru memakai sumber grounded. Bulan tanam dari AI perlu
+        diverifikasi manusia.
       </p>
     </div>
   );

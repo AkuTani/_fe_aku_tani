@@ -16,15 +16,15 @@ const points = [
   },
   {
     icon: Sparkles,
-    title: "Profil tanaman dari literatur internet",
+    title: "Profil tanaman dari sumber terverifikasi",
     description:
-      "AI mengekstrak kebutuhan agronomis dari artikel, lalu menyimpannya sebagai data terstruktur yang tervalidasi.",
+      "GBIF memvalidasi nama ilmiah, ECOCROP menyediakan suhu, pH, hujan, dan siklus tanam, lalu Claude mencari bulan tanam dengan sumber yang tercatat.",
   },
   {
     icon: Database,
     title: "Katalog yang tumbuh bersama petani",
     description:
-      "Setiap tanaman baru yang dicari akan menambah profil di database AkuTani. Semakin banyak petani memakai, semakin kaya datanya.",
+      "Setiap tanaman baru yang dicari menambah profil grounded di database AkuTani, lengkap dengan source_refs yang bisa diaudit.",
   },
 ];
 
@@ -32,8 +32,8 @@ const sources = [
   {
     icon: BookOpen,
     title: "Profil tanaman",
-    detail: "Artikel internet + validasi AI",
-    badge: "AI",
+    detail: "GBIF + FAO ECOCROP",
+    badge: "GROUNDED",
   },
   {
     icon: CloudSun,
@@ -44,12 +44,12 @@ const sources = [
   {
     icon: ChartColumn,
     title: "Skor kecocokan",
-    detail: "Suhu · RH · angin · hujan · bulan",
+    detail: "Suhu optimal · batas absolut · cahaya · bulan",
     badge: "MATCH",
   },
 ];
 
-const checks = ["Suhu ✓", "Kelembapan ✓", "Curah hujan ✓", "Bulan tanam ✓"];
+const checks = ["Suhu optimal ✓", "Batas absolut ✓", "Cahaya ✓", "Bulan tanam ✓"];
 
 export function TentangAkutani() {
   return (
@@ -77,8 +77,8 @@ export function TentangAkutani() {
           >
             AkuTani adalah sistem pencocokan tanaman dengan iklim lokal. Kami
             memadukan profil agronomis tanaman, prakiraan cuaca BMKG, dan
-            analisis AI untuk menjawab satu hal: apakah tanaman ini layak
-            ditanam di lahan Anda sekarang?
+            analisis sumber data untuk menjawab satu hal: apakah tanaman ini
+            layak ditanam di lahan Anda sekarang?
           </p>
 
           <div className="mt-10 space-y-7">
@@ -112,7 +112,7 @@ export function TentangAkutani() {
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B]">
-              Dari literatur ke keputusan
+              Dari sumber ke keputusan
             </p>
             <span className="rounded-full border border-[#D9E4C9] bg-white px-2.5 py-1 font-mono text-[11px] text-[#4B6B00]">
               3 sumber data

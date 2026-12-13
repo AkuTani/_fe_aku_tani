@@ -37,21 +37,28 @@ export function KatalogPlantCard({
 
   const sourceLabel = plant.verified
     ? "Terverifikasi"
-    : plant.source === "AI"
-      ? "Profil AI"
-      : "Kurasi";
+    : plant.source === "GROUNDED"
+      ? "Sumber terpercaya"
+      : plant.source === "AI"
+        ? "Profil AI"
+        : "Kurasi";
 
   const sourceClass = plant.verified
     ? "border-[#CFE3AE] bg-[#F1F8EC] text-[#2F5B1E]"
-    : plant.source === "AI"
-      ? "border-[#E5E7E1] bg-[#F7F7F2] text-[#6B6B6B]"
-      : "border-[#DCEAC0] bg-[#F7FBF0] text-[#4B6B00]";
+    : plant.source === "GROUNDED"
+      ? "border-[#DCEAC0] bg-[#F3F8E8] text-[#2F5B1E]"
+      : plant.source === "AI"
+        ? "border-[#E5E7E1] bg-[#F7F7F2] text-[#6B6B6B]"
+        : "border-[#DCEAC0] bg-[#F7FBF0] text-[#4B6B00]";
 
   const infoRows = [
     { label: "Cahaya", value: plant.light },
     { label: "Kebutuhan air", value: plant.water },
     { label: "Angin maks.", value: plant.wind },
     { label: "Bulan tanam", value: plant.months },
+    { label: "Toleransi hujan", value: plant.rain },
+    { label: "Siklus tanam", value: plant.cycle },
+    { label: "Batas suhu", value: plant.absoluteTemp },
   ].filter((row) => row.value && row.value !== "—");
 
   return (
@@ -112,8 +119,15 @@ export function KatalogPlantCard({
 
         <dl className="mt-3 grid grid-cols-3 divide-x divide-[#E7E8E0] rounded-xl bg-[#F7F7F2] py-2 text-center">
           <Stat label="Suhu" value={plant.temp} />
-          <Stat label="RH" value={plant.humidity} />
-          <Stat label="Hujan" value={plant.rain} />
+          <Stat
+            label="Curah hujan"
+            value={
+              plant.rainfall === "—"
+                ? "—"
+                : plant.rainfall.replace(" mm/tahun", " mm")
+            }
+          />
+          <Stat label="pH" value={plant.ph} />
         </dl>
 
         {infoRows.length > 0 ? (

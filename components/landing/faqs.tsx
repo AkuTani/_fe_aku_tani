@@ -15,7 +15,12 @@ const faqs = [
   {
     question: "Bagaimana cara AkuTani menghitung skor kecocokan tanaman?",
     answer:
-      "Setiap parameter cuaca seperti suhu, kelembapan, angin, dan curah hujan dibandingkan dengan rentang optimal tanaman. Hasil perbandingan kemudian dibobot untuk menghasilkan skor kecocokan dalam persen.",
+      "Suhu optimal dibandingkan dengan prakiraan, batas suhu absolut menjadi pengaman, lalu cahaya dan bulan tanam ikut dinilai. Kelembapan, angin, dan hujan dipakai jika datanya tersedia; parameter yang kosong ditandai sebagai data terbatas, bukan ditebak.",
+  },
+  {
+    question: "Dari mana data profil tanaman berasal?",
+    answer:
+      "Nama ilmiah dan nama daerah divalidasi lewat GBIF. Suhu, pH, curah hujan, tekstur, dan siklus tanam berasal dari FAO ECOCROP. Bulan tanam dicari Claude dengan sumber yang tercatat, lalu disimpan di source_refs dan belum diverifikasi manusia.",
   },
   {
     question: "Apakah data cuaca diperbarui secara berkala?",

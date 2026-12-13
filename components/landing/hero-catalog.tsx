@@ -42,7 +42,8 @@ export async function HeroCatalog() {
         <PlantRail plants={plants} />
 
         <p className="mt-4 text-[12px] leading-relaxed text-white/55">
-          Sebagian profil tanaman dibuat AI dan belum diverifikasi.
+          Data agronomi berasal dari GBIF dan FAO ECOCROP. Bulan tanam dari
+          pencarian Claude dan perlu verifikasi manusia.
         </p>
       </div>
     </div>
