@@ -57,8 +57,8 @@ export function TentangAkutani() {
       id="tentang"
       className="scroll-mt-20 bg-white px-5 py-24 sm:px-8 sm:py-32"
     >
-      <div className="mx-auto grid w-full max-w-[1120px] items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
-        <div>
+      <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 items-center gap-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+        <div className="min-w-0">
           <p
             data-motion="reveal"
             className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#4B6B00]"
@@ -108,7 +108,7 @@ export function TentangAkutani() {
 
         <div
           data-motion="reveal"
-          className="rounded-2xl border border-[#E7E8E0] bg-[#FAFAF8] p-6 sm:p-7"
+          className="min-w-0 rounded-2xl border border-[#E7E8E0] bg-[#FAFAF8] p-6 sm:p-7"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#6B6B6B]">

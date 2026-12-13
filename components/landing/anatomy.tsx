@@ -58,7 +58,7 @@ export default function AnatomyPage() {
 
                 <h2
                   data-anatomy="copy"
-                  className="mt-5 text-[42px] font-bold leading-[0.95] tracking-tight sm:text-[56px]"
+                  className="mt-5 text-[clamp(32px,10vw,42px)] font-bold leading-[0.95] tracking-tight sm:text-[56px]"
                 >
                   Bukan menebak.
                   <br />
