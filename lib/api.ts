@@ -147,8 +147,10 @@ function extractMessage(body: unknown): string {
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
 
-  if (init.body !== undefined) {
+  if (init.body !== undefined && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -517,6 +519,129 @@ function offsetFor(timezone?: string): string {
     return "+08:00";
   }
   return "+07:00";
+}
+
+export type PestSourceRef = {
+  title: string;
+  url: string;
+};
+export type Pest = {
+  id: number;
+  class_key: string;
+  name_id: string;
+  scientific_name: string | null;
+  category: string | null;
+  is_pest: boolean;
+  symptoms: string;
+  affected_plants: string;
+  organic_solution: string;
+  chemical_solution: string;
+  prevention: string;
+  sources: PestSourceRef[] | null;
+  verified: boolean;
+};
+export type PestDetection = {
+  id: number;
+  pest_id: number | null;
+  class_key: string;
+  class_id: number | null;
+  class_known: boolean;
+  confidence: number;
+  bbox: { x1: number; y1: number; x2: number; y2: number };
+  pest: Pest | null;
+};
+export type PestRiskLevel =
+  | "tidak_ada_hama"
+  | "rendah"
+  | "sedang"
+  | "tinggi";
+export type PestAdviceFallbackReason =
+  | "below_threshold"
+  | "no_pest"
+  | "llm_error"
+  | "invalid_output";
+export type PestAdviceRecommendation = {
+  class_key: string;
+  name_id: string;
+  reason: string;
+  organic_solution: string;
+  chemical_solution: string;
+  prevention: string;
+  sources: PestSourceRef[];
+};
+export type PestAdvice = {
+  source: "llm" | "fallback";
+  provider: "gemini" | "claude" | "deterministic" | string;
+  model_id: string | null;
+  prompt_version: string;
+  fallback_reason: PestAdviceFallbackReason | null;
+  risk_level: PestRiskLevel;
+  summary: string;
+  recommendations: PestAdviceRecommendation[];
+  warnings: string[];
+  generated_at: string;
+  cached: boolean;
+};
+export type PestScan = {
+  id: number;
+  plant_id: number | null;
+  plant: { id: number; canonical_name: string } | null;
+  image_key: string;
+  image_url: string | null;
+  image_hash: string;
+  image: {
+    mime: string;
+    size: number;
+    width: number | null;
+    height: number | null;
+  };
+  model_version: string;
+  model_status: string | null;
+  inference_request_id: string | null;
+  latency_ms: number | null;
+  detection_count: number;
+  detections: PestDetection[];
+  advice: PestAdvice | null;
+  created_at: string;
+};
+export type PestScanList = {
+  items: PestScan[];
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+};
+export function scanPestImage(
+  image: Blob,
+  options: { filename?: string; plantId?: number } = {},
+) {
+  const form = new FormData();
+  form.append("file", image, options.filename ?? "scan.jpg");
+  if (options.plantId !== undefined) {
+    form.append("plant_id", String(options.plantId));
+  }
+  return request<PestScan>("/pests/scan", {
+    method: "POST",
+    body: form,
+  });
+}
+export function listPestScans(
+  query: { page?: number; limit?: number; plantId?: number } = {},
+) {
+  const params = new URLSearchParams();
+  if (query.page !== undefined) params.set("page", String(query.page));
+  if (query.limit !== undefined) params.set("limit", String(query.limit));
+  if (query.plantId !== undefined) {
+    params.set("plant_id", String(query.plantId));
+  }
+
+  const search = params.toString();
+  return request<PestScanList>(
+    `/pests/scans${search ? `?${search}` : ""}`,
+  );
+}
+export function getPestScan(id: number) {
+  return request<PestScan>(`/pests/scans/${id}`);
 }
 
 export function getErrorMessage(error: unknown): string {
