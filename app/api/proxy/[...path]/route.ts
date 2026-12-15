@@ -10,7 +10,7 @@ const CATALOG_API_BASE_URL = (process.env.CATALOG_API_BASE_URL ?? "").replace(
   /\/+$/,
   "",
 );
-const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg", "chat"]);
+const ALLOWED_PREFIXES = new Set(["users", "plants", "bmkg", "chat", "pests"]);
 const CATALOG_PREFIXES = new Set(["plants", "bmkg"]);
 const RATE_LIMIT_HEADERS = [
   "retry-after",
@@ -55,10 +55,12 @@ async function handler(
   if (accept) headers.set("Accept", accept);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
+  // arrayBuffer, bukan text(): multipart/form-data berisi byte biner gambar
+  // yang akan rusak jika didekode sebagai UTF-8.
   const body =
     request.method === "GET" || request.method === "HEAD"
       ? undefined
-      : await request.text();
+      : await request.arrayBuffer();
 
   try {
     const upstream = await fetch(target, {

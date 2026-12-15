@@ -3,13 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { House, Leaf, UserRound } from "lucide-react";
+import { History, House, Leaf, ScanLine, UserRound } from "lucide-react";
 import type { User } from "@/lib/api";
 import { useSession, logoutSession } from "@/lib/use-session";
 
 const links = [
   { href: "/home", label: "Home", icon: House },
   { href: "/tanaman", label: "Tanaman", icon: Leaf },
+  { href: "/pindai", label: "Pindai", icon: ScanLine },
+  { href: "/riwayat", label: "Riwayat", icon: History },
   { href: "/profil", label: "Profile", icon: UserRound },
 ];
 

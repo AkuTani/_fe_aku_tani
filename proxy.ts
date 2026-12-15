@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 const SESSION_COOKIE = "akutani_token";
 
 /** Halaman yang butuh sesi; dicek optimistis lewat keberadaan cookie. */
-const PROTECTED_PREFIXES = ["/home", "/profil", "/tanaman"];
+const PROTECTED_PREFIXES = ["/home", "/profil", "/tanaman", "/pindai", "/riwayat"];
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -31,5 +31,9 @@ export const config = {
     "/profil/:path*",
     "/tanaman",
     "/tanaman/:path*",
+    "/pindai",
+    "/pindai/:path*",
+    "/riwayat",
+    "/riwayat/:path*",
   ],
 };
