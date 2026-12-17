@@ -9,6 +9,7 @@ import {
   type ClimateState,
 } from "./chapters";
 import {
+  makeBackdropTexture,
   makeDialTexture,
   makeGroundTexture,
   makePlaqueTexture,
@@ -480,6 +481,40 @@ export function createBench(options: {
     return mesh;
   };
 
+  const backdrop = new THREE.Group();
+  backdrop.position.set(-0.05, 1.58, -1.04);
+  bench.add(backdrop);
+  const backdropFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(4.16, 2.32, 0.12),
+    inkMat,
+  );
+  backdropFrame.receiveShadow = shadows;
+  backdrop.add(backdropFrame);
+  const backdropFace = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.0, 2.16),
+    new THREE.MeshBasicMaterial({
+      map: makeBackdropTexture(),
+      toneMapped: false,
+      fog: false,
+    }),
+  );
+  backdropFace.position.z = 0.065;
+  backdrop.add(backdropFace);
+  for (const lx of [-1.95, 1.95]) {
+    const leg = addShadow(
+      new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.62, 0.1), inkMat),
+    );
+    leg.position.set(lx, 0.31, -0.92);
+    leg.castShadow = false;
+    bench.add(leg);
+  }
+
+  const benchFill = new THREE.DirectionalLight("#fff4e2", 1.35);
+  benchFill.position.set(0.4, 4.2, 5.5);
+  benchFill.target.position.set(0, 1.35, 0.1);
+  bench.add(benchFill);
+  bench.add(benchFill.target);
+
   const top = addShadow(
     new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.1, 1.6), tableMat),
   );
@@ -526,8 +561,9 @@ export function createBench(options: {
   bench.add(shelf);
 
   const dialPanel = new THREE.Group();
-  dialPanel.position.set(1.32, 1.63, -0.18);
+  dialPanel.position.set(1.24, 1.63, -0.18);
   dialPanel.rotation.x = -0.2;
+  dialPanel.scale.setScalar(0.88);
   bench.add(dialPanel);
 
   const board = addShadow(

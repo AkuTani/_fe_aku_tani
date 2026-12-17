@@ -20,7 +20,7 @@ export const SPECIMENS: Specimen[] = [
     id: "kangkung",
     name: "Kangkung",
     scientificName: "Ipomoea aquatica",
-    image: "/landing/kangkung.jpg",
+    image: "/landing/kangkung-specimen.jpg",
     shortDescription:
       "Sayuran daun cepat tumbuh di media lembap, cocok di pekarangan maupun media air.",
     temp: [24, 32],
@@ -35,7 +35,7 @@ export const SPECIMENS: Specimen[] = [
     id: "cabai",
     name: "Cabai",
     scientificName: "Capsicum annuum",
-    image: "/landing/cabai.jpg",
+    image: "/landing/cabai-specimen.jpg",
     shortDescription:
       "Komoditas buah yang menyukai lahan terbuka dan hangat dengan drainase baik.",
     temp: [21, 30],
@@ -50,7 +50,7 @@ export const SPECIMENS: Specimen[] = [
     id: "pakcoy",
     name: "Pakcoy",
     scientificName: "Brassica rapa subsp. chinensis",
-    image: "/landing/pakcoy.jpg",
+    image: "/landing/pakcoy-specimen.jpg",
     shortDescription:
       "Sayuran daun renyah dengan siklus panen singkat untuk rotasi tanam lahan sempit.",
     temp: [18, 28],

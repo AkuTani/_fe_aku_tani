@@ -518,6 +518,84 @@ export function makeScanBoardTexture(): THREE.CanvasTexture {
   return finishTexture(canvas, { anisotropy: 8 });
 }
 
+export function makeBackdropTexture(): THREE.CanvasTexture {
+  const W = 1024;
+  const H = 554;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return finishTexture(canvas);
+
+  const glow = ctx.createRadialGradient(
+    W * 0.48,
+    H * 0.58,
+    20,
+    W * 0.48,
+    H * 0.58,
+    W * 0.62,
+  );
+  glow.addColorStop(0, "#2a4633");
+  glow.addColorStop(0.48, "#16251b");
+  glow.addColorStop(1, "#0b120e");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(139,210,103,0.07)";
+  ctx.lineWidth = 1;
+  for (let x = 64; x < W; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x + 0.5, 0);
+    ctx.lineTo(x + 0.5, H);
+    ctx.stroke();
+  }
+  for (let y = 64; y < H; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y + 0.5);
+    ctx.lineTo(W, y + 0.5);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(139,210,103,0.3)";
+  ctx.lineWidth = 2;
+  drawRoundRect(ctx, 20, 20, W - 40, H - 40, 22);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#8bd267";
+  ctx.lineWidth = 5;
+  const c = 38;
+  const m = 34;
+  const corners: Array<[number, number, number, number]> = [
+    [m, m, 1, 1],
+    [W - m, m, -1, 1],
+    [m, H - m, 1, -1],
+    [W - m, H - m, -1, -1],
+  ];
+  for (const [x, y, dx, dy] of corners) {
+    ctx.beginPath();
+    ctx.moveTo(x + dx * c, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y + dy * c);
+    ctx.stroke();
+  }
+
+  ctx.textBaseline = "middle";
+  ctx.font = '700 19px ui-monospace, "SF Mono", Menlo, monospace';
+  ctx.fillStyle = "#8bd267";
+  ctx.textAlign = "left";
+  ctx.fillText("MEJA UJI TUMBUH", 66, 58);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(223,231,224,0.45)";
+  ctx.font = '600 14px ui-monospace, "SF Mono", Menlo, monospace';
+  ctx.fillText("AKUTANI · FIELD INSTRUMENT", W / 2, 58);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#8bd267";
+  ctx.font = '700 19px ui-monospace, "SF Mono", Menlo, monospace';
+  ctx.fillText("SPESIMEN 01—03", W - 66, 58);
+
+  return finishTexture(canvas, { anisotropy: 8 });
+}
+
 export function makeDetectionLabelTexture(
   name: string,
   meta: string,
