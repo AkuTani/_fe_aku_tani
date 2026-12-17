@@ -1,7 +1,3 @@
-/**
- * Kompresi gambar di sisi klien sebelum upload ke POST /api/pests/scan.
- * Batas mengikuti default backend PEST_MAX_IMAGE_MB=5 dan maxImageDimension=1600.
- */
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_UPLOAD_MB = 5;
 export const MAX_IMAGE_DIMENSION = 1600;
@@ -81,7 +77,8 @@ export async function compressImageFile(
         "decode",
       );
     }
-    const scale = longest > MAX_IMAGE_DIMENSION ? MAX_IMAGE_DIMENSION / longest : 1;
+    const scale =
+      longest > MAX_IMAGE_DIMENSION ? MAX_IMAGE_DIMENSION / longest : 1;
     const width = Math.max(1, Math.round(decoded.width * scale));
     const height = Math.max(1, Math.round(decoded.height * scale));
     const canvas = document.createElement("canvas");
@@ -94,7 +91,7 @@ export async function compressImageFile(
         "decode",
       );
     }
-    // Latar putih supaya PNG transparan tidak menjadi hitam saat diubah ke JPEG.
+
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, width, height);
     context.imageSmoothingEnabled = true;
@@ -148,10 +145,7 @@ async function decodeImage(input: Blob): Promise<DecodedImage> {
         height: bitmap.height,
         cleanup: () => bitmap.close(),
       };
-    } catch {
-      // Browser/WebView lama bisa menolak opsi; jatuh ke elemen <img>
-      // yang menerapkan orientasi EXIF secara otomatis.
-    }
+    } catch {}
   }
   const objectUrl = URL.createObjectURL(input);
   try {

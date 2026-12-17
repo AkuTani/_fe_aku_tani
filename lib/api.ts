@@ -171,11 +171,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         parseRetryAfter(response.headers.get("retry-after")) ??
         DEFAULT_RETRY_AFTER_SECONDS;
 
-      throw new ApiError(
-        formatRateLimitMessage(retryAfter),
-        429,
-        retryAfter,
-      );
+      throw new ApiError(formatRateLimitMessage(retryAfter), 429, retryAfter);
     }
 
     const body = await response.json().catch(() => null);
@@ -420,10 +416,6 @@ export type WeatherWindow = {
   stale: boolean;
 };
 
-/**
- * Ambil satu respons BMKG lalu pakai untuk chip cuaca sekaligus perhitungan
- * skor semua tanaman, supaya katalog hanya memanggil cuaca satu kali.
- */
 export async function getWeatherWindow(adm4: string): Promise<WeatherWindow> {
   const body = await request<BmkgResponse>(
     `/bmkg/weather?adm4=${encodeURIComponent(adm4)}`,
@@ -550,11 +542,7 @@ export type PestDetection = {
   bbox: { x1: number; y1: number; x2: number; y2: number };
   pest: Pest | null;
 };
-export type PestRiskLevel =
-  | "tidak_ada_hama"
-  | "rendah"
-  | "sedang"
-  | "tinggi";
+export type PestRiskLevel = "tidak_ada_hama" | "rendah" | "sedang" | "tinggi";
 export type PestAdviceFallbackReason =
   | "below_threshold"
   | "no_pest"
@@ -636,9 +624,7 @@ export function listPestScans(
   }
 
   const search = params.toString();
-  return request<PestScanList>(
-    `/pests/scans${search ? `?${search}` : ""}`,
-  );
+  return request<PestScanList>(`/pests/scans${search ? `?${search}` : ""}`);
 }
 export function getPestScan(id: number) {
   return request<PestScan>(`/pests/scans/${id}`);
