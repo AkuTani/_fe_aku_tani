@@ -297,7 +297,7 @@ export function LandingExperience() {
           <Link
             href="#beranda"
             aria-label="AkuTani, kembali ke pembuka"
-            className="landing-glass-pill focus-ring flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5"
+            className="landing-glass-pill focus-ring flex shrink-0 items-center gap-2 rounded-full py-1.5 pl-3.5 pr-3.5"
           >
             <Image
               src="/logo.png"
@@ -305,7 +305,7 @@ export function LandingExperience() {
               width={34}
               height={34}
               priority
-              className="h-8 w-8 object-contain"
+              className="h-8 w-8 object-contain rounded"
             />
             <span className="text-[14px] font-bold tracking-tight text-[#0A0A0A]">
               AkuTani
@@ -538,7 +538,9 @@ export function LandingExperience() {
               </p>
               <h2 className="mt-4 font-serif text-[clamp(2.25rem,4.5vw,3rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
                 Bukan menebak.
-                <span className="block italic text-[#9a4a2c]">Mencocokkan.</span>
+                <span className="block italic text-[#9a4a2c]">
+                  Mencocokkan.
+                </span>
               </h2>
               <p className="mt-4 max-w-[430px] text-sm leading-relaxed text-[#5E5E5E]">
                 Setiap komoditas punya rentang suhu dan kelembapan sendiri. Di

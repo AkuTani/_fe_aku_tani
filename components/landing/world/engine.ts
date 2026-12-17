@@ -6,6 +6,7 @@ import {
   sampleClimate,
   type ClimateState,
 } from "./chapters";
+import { createFarmers } from "./farmers";
 import { createField } from "./field";
 import { createInstruments } from "./instruments";
 import { createScanStation } from "./scan";
@@ -135,6 +136,8 @@ export async function createLandingWorld(
   scene.add(instruments.group);
   const scan = createScanStation({ shadows: !lowPower });
   scene.add(scan.group);
+  const farmers = createFarmers({ shadows: !lowPower });
+  scene.add(farmers.group);
 
   callbacks.onProgress?.(0.7);
   await nextFrame();
@@ -312,6 +315,7 @@ export async function createLandingWorld(
     bench.update(10, 0, climate);
     instruments.update(10, 0, climate);
     scan.update(10, 0, climate);
+    farmers.update(10, 0, climate);
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);
     reportChapter(progressFor(window.scrollY));
@@ -340,6 +344,7 @@ export async function createLandingWorld(
     bench.update(dt, time, climate);
     instruments.update(dt, time, climate);
     scan.update(dt, time, climate);
+    farmers.update(dt, time, climate);
 
     renderer.setRenderTarget(null);
     renderer.setScissorTest(false);
@@ -408,6 +413,7 @@ export async function createLandingWorld(
   bench.update(0, 0, climate);
   instruments.update(0, 0, climate);
   scan.update(0, 0, climate);
+  farmers.update(0, 0, climate);
   renderer.setRenderTarget(null);
   renderer.render(scene, camera);
   reportChapter(smoothProgress);
