@@ -453,11 +453,13 @@ export function LandingExperience() {
               </span>
 
               <h1
-                className="landing-hero-enter mt-7 w-full max-w-[820px] text-balance text-[clamp(2.5rem,6vw,3.5rem)] font-bold leading-[0.98] tracking-[-0.035em] text-[#0A0A0A]"
+                className="landing-hero-enter mt-6 w-full max-w-[880px] text-balance font-serif text-[clamp(2.25rem,7vw,4.4rem)] font-medium leading-[0.98] tracking-[-0.025em] text-[#171717]"
                 style={{ animationDelay: "0.12s" }}
               >
-                Baca iklimnya.
-                <span className="block text-[#4B6B00]">Pilih tanamannya.</span>
+                Baca <em className="italic text-[#9a4a2c]">iklimnya.</em>
+                <span className="block">
+                  Pilih <em className="italic text-[#9a4a2c]">tanamannya.</em>
+                </span>
               </h1>
 
               <p
@@ -534,9 +536,9 @@ export function LandingExperience() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4B6B00]">
                 Bab 01 — Meja Uji Tumbuh
               </p>
-              <h2 className="mt-4 text-[clamp(2rem,4vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.03em] text-[#0A0A0A]">
+              <h2 className="mt-4 font-serif text-[clamp(2.25rem,4.5vw,3rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
                 Bukan menebak.
-                <span className="block text-[#4B6B00]">Mencocokkan.</span>
+                <span className="block italic text-[#9a4a2c]">Mencocokkan.</span>
               </h2>
               <p className="mt-4 max-w-[430px] text-sm leading-relaxed text-[#5E5E5E]">
                 Setiap komoditas punya rentang suhu dan kelembapan sendiri. Di
@@ -633,7 +635,6 @@ export function LandingExperience() {
                   <button
                     key={item.id}
                     type="button"
-                    data-live-card
                     onClick={() => selectPlant(index)}
                     aria-pressed={active}
                     aria-label={`Pilih spesimen ${item.name}`}
@@ -643,22 +644,13 @@ export function LandingExperience() {
                         : "border-[#E5E7E1]/80 hover:border-[#CFE3AE]"
                     }`}
                   >
-                    <div
-                      data-live-view={index}
-                      className="live-frame-bg relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9]"
-                    >
-                      <canvas
-                        data-live-canvas
-                        aria-hidden="true"
-                        className="absolute inset-0 block h-full w-full"
-                      />
-                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A]/70 px-2.5 py-1 font-mono text-[9px] tracking-[0.12em] text-white/90 backdrop-blur-sm">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#8BD267]" />
-                        LIVE
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0E1511]/80 via-[#0E1511]/20 to-transparent"
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0E1511] sm:aspect-[16/9]">
+                      <Image
+                        src={item.image}
+                        alt={`Meja uji tanaman ${item.name}`}
+                        fill
+                        sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 360px"
+                        className="object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
                     </div>
                     <div className="flex flex-1 flex-col gap-0.5 bg-[#0E1511] px-4 py-2.5 text-white">
@@ -694,9 +686,9 @@ export function LandingExperience() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3F7D26]">
                 Bab 02 — Iklim Lokal
               </p>
-              <h2 className="mt-4 text-[clamp(2rem,4vw,2.6rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0A0A0A]">
+              <h2 className="mt-4 font-serif text-[clamp(2.1rem,4.2vw,2.85rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
                 Cuaca di lahanmu,
-                <span className="block text-[#2E4A32]">
+                <span className="block italic text-[#9a4a2c]">
                   bukan rata-rata kota.
                 </span>
               </h2>
@@ -749,9 +741,11 @@ export function LandingExperience() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#3F7D26]">
                 Bab 03 — Pindai Hama
               </p>
-              <h2 className="mt-4 text-[clamp(1.9rem,3.7vw,2.5rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0A0A0A]">
-                Foto daunnya.
-                <span className="block text-[#4B6B00]">Temukan hamanya.</span>
+              <h2 className="mt-4 font-serif text-[clamp(2.1rem,4.2vw,2.85rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
+                Foto <em className="italic text-[#9a4a2c]">daunnya.</em>
+                <span className="block">
+                  Temukan <em className="italic text-[#9a4a2c]">hamanya.</em>
+                </span>
               </h2>
               <p className="mt-3.5 max-w-[470px] text-sm leading-relaxed text-[#5E5E5E]">
                 Model YOLO11n membaca foto tanaman, menggambar kotak deteksi,
@@ -835,9 +829,9 @@ export function LandingExperience() {
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4B6B00]">
                   Bab 04 — Cara Kerja
                 </p>
-                <h2 className="mt-4 text-[clamp(2rem,4vw,2.6rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0A0A0A]">
+                <h2 className="mt-4 font-serif text-[clamp(2.1rem,4.2vw,2.85rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
                   Empat langkah dari
-                  <span className="block text-[#4B6B00]">
+                  <span className="block italic text-[#9a4a2c]">
                     alamat ke keputusan.
                   </span>
                 </h2>
@@ -905,8 +899,9 @@ export function LandingExperience() {
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4B6B00]">
               Bab 05 — Saatnya Menanam
             </p>
-            <h2 className="mx-auto mt-4 max-w-[520px] text-[clamp(1.9rem,4.2vw,2.6rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0A0A0A]">
-              Musim ini dimulai dari satu keputusan.
+            <h2 className="mx-auto mt-4 max-w-[560px] font-serif text-[clamp(2.1rem,4.4vw,2.9rem)] font-medium leading-[1.02] tracking-[-0.02em] text-[#171717]">
+              Musim ini dimulai dari satu{" "}
+              <em className="italic text-[#9a4a2c]">keputusan.</em>
             </h2>
             <p className="mx-auto mt-4 max-w-[500px] text-sm leading-relaxed text-[#5E5E5E]">
               Tandai lokasi lahanmu, biarkan AkuTani membaca iklim setempat,
@@ -938,8 +933,9 @@ export function LandingExperience() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#4B6B00]">
                 Pertanyaan Umum
               </p>
-              <h2 className="mt-4 text-[26px] font-bold leading-tight tracking-tight text-[#0A0A0A] sm:text-[34px]">
-                Pertanyaan yang sering diajukan
+              <h2 className="mt-4 font-serif text-[clamp(1.9rem,3.8vw,2.5rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#171717]">
+                Pertanyaan yang{" "}
+                <em className="italic text-[#9a4a2c]">sering</em> diajukan
               </h2>
               <p className="mx-auto mt-4 max-w-[540px] text-[13px] leading-relaxed text-[#6B6B6B]">
                 Informasi ringkas mengenai sumber data cuaca BMKG, pemetaan

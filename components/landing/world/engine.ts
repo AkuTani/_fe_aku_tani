@@ -24,23 +24,6 @@ export type WorldCallbacks = {
   onChapterChange?: (chapter: number) => void;
 };
 
-type LiveFrame = {
-  el: HTMLElement;
-  hoverEl: HTMLElement;
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  camera: THREE.PerspectiveCamera;
-  basePos: THREE.Vector3;
-  target: THREE.Vector3;
-  push: number;
-  want: number;
-  rt: THREE.WebGLRenderTarget | null;
-  buffer: Uint8Array | null;
-  imageData: ImageData | null;
-  onEnter: () => void;
-  onLeave: () => void;
-};
-
 const noop = () => {};
 const NOOP_CONTROLLER: WorldController = {
   setSpecimen: noop,
@@ -306,123 +289,6 @@ export async function createLandingWorld(
     window.scrollTo(0, anchors[shot]);
   }
 
-  const liveFrames: LiveFrame[] = [];
-  const frontDir = new THREE.Vector3(-0.408, 0, 0.913).normalize();
-  const rightDir = new THREE.Vector3(0.913, 0, 0.408).normalize();
-  const sideOffsets = [-0.17, 0.05, 0.18];
-  const frameElements = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-live-view]"),
-  );
-  for (
-    let i = 0;
-    i < frameElements.length && i < bench.specimenAnchors.length;
-    i += 1
-  ) {
-    const el = frameElements[i];
-    const liveCanvas = el.querySelector<HTMLCanvasElement>("[data-live-canvas]");
-    if (!liveCanvas) continue;
-    const ctx = liveCanvas.getContext("2d");
-    if (!ctx) continue;
-    const anchor = bench.specimenAnchors[i];
-    const basePos = anchor
-      .clone()
-      .addScaledVector(frontDir, 1.52)
-      .add(new THREE.Vector3(0, 0.12, 0))
-      .addScaledVector(rightDir, sideOffsets[i] ?? 0);
-    const target = anchor.clone();
-    const miniCam = new THREE.PerspectiveCamera(30, 4 / 3, 0.08, 260);
-    miniCam.position.copy(basePos);
-    miniCam.lookAt(target);
-    const hoverEl = el.closest<HTMLElement>("[data-live-card]") ?? el;
-    const frame: LiveFrame = {
-      el,
-      hoverEl,
-      canvas: liveCanvas,
-      ctx,
-      camera: miniCam,
-      basePos,
-      target,
-      push: 0,
-      want: 0,
-      rt: null,
-      buffer: null,
-      imageData: null,
-      onEnter: () => {
-        frame.want = 1;
-      },
-      onLeave: () => {
-        frame.want = 0;
-      },
-    };
-    hoverEl.addEventListener("mouseenter", frame.onEnter);
-    hoverEl.addEventListener("mouseleave", frame.onLeave);
-    liveFrames.push(frame);
-  }
-
-  const renderLiveFrames = (forceAll: boolean) => {
-    if (liveFrames.length === 0) return;
-    const vw = width;
-    const vh = height;
-    const dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
-    const maxWidth = lowPower ? 320 : 480;
-    for (const frame of liveFrames) {
-      const rect = frame.el.getBoundingClientRect();
-      if (rect.width < 12 || rect.height < 12) continue;
-      if (
-        !forceAll &&
-        (rect.right <= 0 || rect.bottom <= 0 || rect.left >= vw || rect.top >= vh)
-      ) {
-        continue;
-      }
-      const cw = Math.max(
-        160,
-        Math.min(maxWidth, Math.round(rect.width * dpr)),
-      );
-      const ch = Math.max(90, Math.round(cw * (rect.height / rect.width)));
-      if (frame.canvas.width !== cw || frame.canvas.height !== ch) {
-        frame.canvas.width = cw;
-        frame.canvas.height = ch;
-        if (!frame.rt) {
-          frame.rt = new THREE.WebGLRenderTarget(cw, ch, {
-            depthBuffer: true,
-            stencilBuffer: false,
-            samples: 0,
-          });
-          frame.rt.texture.colorSpace = THREE.SRGBColorSpace;
-          frame.rt.texture.minFilter = THREE.LinearFilter;
-          frame.rt.texture.magFilter = THREE.LinearFilter;
-          frame.rt.texture.generateMipmaps = false;
-        } else {
-          frame.rt.setSize(cw, ch);
-        }
-        frame.buffer = new Uint8Array(cw * ch * 4);
-        frame.imageData = frame.ctx.createImageData(cw, ch);
-      }
-      if (!frame.rt || !frame.buffer || !frame.imageData) continue;
-
-      const cam = frame.camera;
-      cam.position.copy(frame.basePos);
-      cam.position.lerp(frame.target, frame.push * 0.13);
-      cam.lookAt(frame.target);
-      cam.aspect = cw / ch;
-      cam.updateProjectionMatrix();
-
-      const previousTarget = renderer.getRenderTarget();
-      renderer.setRenderTarget(frame.rt);
-      renderer.render(scene, cam);
-      renderer.readRenderTargetPixels(frame.rt, 0, 0, cw, ch, frame.buffer);
-      renderer.setRenderTarget(previousTarget);
-
-      const rowSize = cw * 4;
-      const dst = frame.imageData.data;
-      for (let y = 0; y < ch; y += 1) {
-        const srcStart = (ch - 1 - y) * rowSize;
-        dst.set(frame.buffer.subarray(srcStart, srcStart + rowSize), y * rowSize);
-      }
-      frame.ctx.putImageData(frame.imageData, 0, 0);
-    }
-  };
-
   let lastChapter = -1;
   const reportChapter = (progress: number) => {
     const chapter = THREE.MathUtils.clamp(
@@ -448,7 +314,6 @@ export async function createLandingWorld(
     scan.update(10, 0, climate);
     renderer.setRenderTarget(null);
     renderer.render(scene, camera);
-    renderLiveFrames(true);
     reportChapter(progressFor(window.scrollY));
   };
 
@@ -458,7 +323,6 @@ export async function createLandingWorld(
   let raf = 0;
   let running = true;
   let disposed = false;
-  let liveTick = 0;
 
   const update = (dt: number, time: number) => {
     const raw = progressFor(window.scrollY);
@@ -467,10 +331,6 @@ export async function createLandingWorld(
 
     pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4));
     pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
-    for (const frame of liveFrames) {
-      frame.push += (frame.want - frame.push) * (1 - Math.exp(-dt * 8));
-    }
-
     sampleClimate(smoothProgress, climate);
     applyClimate(climate);
     applyCamera(smoothProgress);
@@ -486,10 +346,6 @@ export async function createLandingWorld(
     renderer.setViewport(0, 0, width, height);
     renderer.setScissor(0, 0, width, height);
     renderer.render(scene, camera);
-    liveTick += 1;
-    if (liveTick % (lowPower ? 3 : 2) === 0) {
-      renderLiveFrames(false);
-    }
     reportChapter(smoothProgress);
   };
 
@@ -554,7 +410,6 @@ export async function createLandingWorld(
   scan.update(0, 0, climate);
   renderer.setRenderTarget(null);
   renderer.render(scene, camera);
-  renderLiveFrames(true);
   reportChapter(smoothProgress);
 
   callbacks.onProgress?.(0.94);
@@ -588,11 +443,6 @@ export async function createLandingWorld(
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibility);
-      for (const frameItem of liveFrames) {
-        frameItem.hoverEl.removeEventListener("mouseenter", frameItem.onEnter);
-        frameItem.hoverEl.removeEventListener("mouseleave", frameItem.onLeave);
-        frameItem.rt?.dispose();
-      }
       const materials = new Set<THREE.Material>();
       const textures = new Set<THREE.Texture>();
       scene.traverse((object) => {
