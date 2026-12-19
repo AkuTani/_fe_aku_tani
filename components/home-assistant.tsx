@@ -108,7 +108,7 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
     <aside
       aria-label="Asisten AkuTani"
       data-app-reveal="section"
-      className="app-card flex h-[min(620px,calc(100vh-6rem))] min-h-[420px] flex-col overflow-hidden md:sticky md:top-24 md:self-start"
+      className="app-card flex h-[min(620px,calc(100vh-6rem))] min-h-[420px] flex-col overflow-hidden md:sticky md:top-24 md:self-start lg:top-6"
     >
       <div className="flex items-start justify-between gap-3 p-5">
         <div className="flex min-w-0 items-center gap-3">

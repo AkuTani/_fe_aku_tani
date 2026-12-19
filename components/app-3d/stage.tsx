@@ -234,7 +234,7 @@ export function AppStage({
       style={{ touchAction: "pan-y" }}
     >
       <div
-        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
+        className={`app-stage-fallback pointer-events-none absolute inset-0 transition-opacity duration-700 ${
           phase === "ready" ? "opacity-0" : "opacity-100"
         }`}
         style={{
@@ -244,7 +244,7 @@ export function AppStage({
         }}
       >
         <div
-          className="absolute inset-0 opacity-70"
+          className="app-stage-fallback-glow absolute inset-0 opacity-70"
           style={{
             background: dark
               ? "radial-gradient(60% 60% at 50% 55%, rgba(139,210,103,0.12), transparent 70%)"
