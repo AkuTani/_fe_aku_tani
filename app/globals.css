@@ -1099,3 +1099,10 @@ html.app-dark main.app-canvas .app-sidebar-logo {
   align-self: flex-start;
   padding: 6px 10px;
 }
+
+html.app-dark main.app-canvas [class~="hover:bg-[#F7F7F2]"]:hover {
+  background-color: #1a2620 !important;
+}
+html.app-dark main.app-canvas [class~="hover:border-[#E7E8E0]"]:hover {
+  border-color: #2c3d32 !important;
+}
