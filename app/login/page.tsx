@@ -34,7 +34,7 @@ export default async function LoginPage() {
 
   return (
     <LoginMotion className="min-h-svh bg-[#F7F7F5] text-[#171717]">
-      <div className="grid min-h-svh w-full overflow-hidden bg-[#F7F7F5] lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
+      <div className="grid grid-cols-1 min-h-svh w-full overflow-hidden bg-[#F7F7F5] lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
         <section className="flex flex-col bg-[#F7F7F5] px-6 py-7 sm:px-10 sm:py-9 lg:px-12">
           <header className="flex items-center justify-between gap-4">
             <Link

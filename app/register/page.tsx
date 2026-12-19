@@ -215,7 +215,7 @@ export default function RegisterPage() {
         </header>
 
         <div className="flex flex-1 items-center py-10 lg:py-14">
-          <div className="mx-auto grid w-full max-w-[1320px] items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
+          <div className="mx-auto grid grid-cols-1 w-full max-w-[1320px] items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
             <section
               data-anim="reg-form-card"
               className="app-card flex flex-col p-6 sm:p-9"

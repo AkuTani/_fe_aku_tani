@@ -296,7 +296,7 @@ function ProfileDetails({
         />
       </div>
 
-      <div data-app-reveal="section" className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+      <div data-app-reveal="section" className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
         <div className="space-y-5">
           <section className="app-card p-5">
             <div className="flex items-center gap-3.5">
@@ -381,7 +381,7 @@ function ProfileDetails({
               Identitas dasar akun yang ditampilkan pada dashboard AkuTani.
             </p>
 
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nama lengkap">
                 <input
                   readOnly
@@ -668,7 +668,7 @@ function RegionEditor({ user, onSaved }: { user: User; onSaved: () => void }) {
 
   return (
     <div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Provinsi">
           <select
             value={provinceId}
@@ -842,7 +842,7 @@ function PasswordForm() {
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5" noValidate>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <PasswordField
               id="current-password"
@@ -989,7 +989,7 @@ function ProfileSkeleton() {
     <div className="animate-pulse">
       <div className="h-9 w-72 rounded-lg bg-[#F1F1F1]" />
       <div className="mt-2 h-4 w-[420px] max-w-full rounded bg-[#F5F5F5]" />
-      <div className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+      <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
         <div className="space-y-5">
           <div className="h-[190px] rounded-2xl bg-[#F5F5F5]" />
           <div className="h-[170px] rounded-2xl bg-[#F5F5F5]" />

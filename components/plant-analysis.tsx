@@ -393,7 +393,7 @@ function PlantAnalysisContent({
         </button>
       </div>
 
-      <section data-app-reveal="hero" className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <section data-app-reveal="hero" className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
         <div className="relative h-72 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#0c120f] shadow-[0_1px_2px_rgba(31,42,36,0.04)] lg:h-auto lg:min-h-[380px]">
           <div className="absolute inset-0">
             <AppStage
@@ -564,7 +564,7 @@ function TodaySection({
           </p>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {checks.map((check) => (
             <CheckCard key={check.field} check={check} />
           ))}
@@ -632,7 +632,7 @@ function ForecastSection({
         </span>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
         {forecast.days.map((day, index) => (
           <ForecastDayCard key={day.date} day={day} index={index} />
         ))}
@@ -719,7 +719,7 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
   ].filter((row) => row.value && row.value !== "—");
 
   return (
-    <section data-app-reveal="section" className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <section data-app-reveal="section" className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="app-card p-6 sm:p-7">
         <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em] text-[#171717]">
           Kebutuhan tumbuh
@@ -728,7 +728,7 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
           Profil agronomis dari database AkuTani.
         </p>
 
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+        <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {rows.map((row) => (
             <div key={row.label} className="rounded-2xl bg-[#F7F7F2] px-4 py-3.5">
               <dt className="text-[11px] text-[#8A928B]">{row.label}</dt>

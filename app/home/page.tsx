@@ -232,7 +232,7 @@ export default function Home() {
           />
         </div>
 
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)]">
           <section data-app-reveal="section" className="app-card flex flex-col p-6 sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
@@ -288,7 +288,7 @@ export default function Home() {
               </span>
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-[1.08fr_0.92fr_0.92fr] sm:grid-rows-2">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-[1.08fr_0.92fr_0.92fr] sm:grid-rows-2">
               <div className="flex min-h-[160px] flex-col justify-between rounded-[20px] border border-[#E7E8E0] bg-[#F7F7F2] p-5 sm:row-span-2">
                 <div className="flex items-start justify-between gap-3">
                   <span className="text-[11px] text-[#6B746D]">
@@ -360,7 +360,7 @@ export default function Home() {
           </section>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_390px]">
           <section aria-labelledby="rekomendasi-heading">
             <div data-app-reveal="section">
               <h2
@@ -457,7 +457,7 @@ export default function Home() {
               </article>
             )}
 
-            <div data-app-reveal="section" className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div data-app-reveal="section" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {otherRecommendations.map((item, index) => (
                 <RecommendationCard
                   key={item.id ?? item.slug}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  CloudSun,
   FlaskConical,
   History,
   House,
@@ -31,6 +32,7 @@ const mainLinks = [
 
 const subLinks = [
   { href: "/simulasi", label: "Simulasi", icon: FlaskConical },
+  { href: "/iklim", label: "Iklim", icon: CloudSun },
   { href: "/profil", label: "Profile", icon: UserRound },
 ];
 

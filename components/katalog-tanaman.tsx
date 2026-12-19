@@ -171,7 +171,7 @@ export function KatalogTanamanView() {
 
       <div className="flex-1">
         <section className="mx-auto w-full max-w-[1320px] px-4 pt-7 sm:px-6 sm:pt-9 lg:px-8">
-          <div data-app-reveal="hero" className="grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch">
+          <div data-app-reveal="hero" className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch">
             <div className="flex max-w-2xl flex-col justify-between gap-4">
               <div>
                 <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">

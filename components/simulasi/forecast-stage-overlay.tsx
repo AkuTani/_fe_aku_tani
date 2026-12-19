@@ -20,11 +20,6 @@ function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function formatRain(value: number | null) {
-  if (value === null) return "—";
-  return `${Number.isInteger(value) ? value : value.toFixed(1)} mm`;
-}
-
 export function ForecastStageOverlay({
   step,
   current,
@@ -368,7 +363,7 @@ export function ForecastStageOverlay({
             </p>
           </div>
 
-          <div className="grid w-full grid-cols-4 gap-1.5 sm:w-auto sm:min-w-[232px]">
+          <div className="grid w-full grid-cols-3 gap-1.5 sm:w-auto sm:min-w-[196px]">
             {[
               {
                 label: "Suhu",
@@ -385,11 +380,6 @@ export function ForecastStageOverlay({
                 value: current ? Math.round(current.wind) : null,
                 suffix: " km/j",
               },
-              {
-                label: "Hujan",
-                value: null,
-                text: formatRain(current?.rain ?? null),
-              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -405,7 +395,7 @@ export function ForecastStageOverlay({
                       {item.suffix}
                     </>
                   ) : (
-                    item.text ?? "—"
+                    "—"
                   )}
                 </p>
               </div>

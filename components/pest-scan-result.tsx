@@ -163,7 +163,7 @@ export function PestScanResult({
     <div className="space-y-5 sm:space-y-6">
       <PestDisclaimer />
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start">
         <div className="space-y-5">
           <PhotoPanel
             imageSrc={imageSrc}

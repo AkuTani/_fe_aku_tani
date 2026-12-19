@@ -402,7 +402,7 @@ function InputPanel({
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <article className="app-card flex flex-col p-5 sm:p-6">
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
@@ -498,7 +498,7 @@ function PreviewPanel({
 }) {
   const scanning = busy === "scan";
   return (
-    <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-start">
+    <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-start">
       <div className="instrument-panel rounded-[26px] p-3 sm:p-4">
         <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] border border-white/10 bg-[#0b120e] sm:min-h-[300px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}

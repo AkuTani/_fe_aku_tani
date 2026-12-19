@@ -5,7 +5,6 @@ import { useEffect, useMemo, useRef } from "react";
 import gsap from "gsap";
 import {
   ArrowRight,
-  CloudRain,
   CloudSun,
   Droplets,
   MapPin,
@@ -59,11 +58,6 @@ const STEPS: SimulationStep[] = [
 
 function capitalize(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function formatRain(value: number | null) {
-  if (value === null) return "—";
-  return `${Number.isInteger(value) ? value : value.toFixed(1)} mm`;
 }
 
 function MetricBox({
@@ -193,7 +187,7 @@ export function ForecastSimulation({
     );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start">
       <div className="order-2 lg:order-1">
         <StepTree
           steps={STEPS}
@@ -256,7 +250,7 @@ export function ForecastSimulation({
 
           <div className="mt-4">
             {step === 0 ? (
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {[
                   { label: "Data BMKG", value: "Suhu, hujan, angin" },
                   { label: "Katalog", value: "Profil agronomis" },
@@ -291,8 +285,8 @@ export function ForecastSimulation({
                   </button>
                 </div>
               ) : weatherLoading && !current ? (
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {Array.from({ length: 4 }).map((_, index) => (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, index) => (
                     <div
                       key={index}
                       className="h-[86px] animate-pulse rounded-[16px] bg-[#F1F1F1]"
@@ -316,7 +310,7 @@ export function ForecastSimulation({
                       BMKG real-time
                     </span>
                   </div>
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="mt-3 grid grid-cols-3 gap-2.5">
                     <MetricBox
                       label="Suhu"
                       value={`${Math.round(current.temp)}°C`}
@@ -331,11 +325,6 @@ export function ForecastSimulation({
                       label="Angin"
                       value={`${Math.round(current.wind)} km/j`}
                       icon={<Wind aria-hidden="true" size={14} />}
-                    />
-                    <MetricBox
-                      label="Curah hujan"
-                      value={formatRain(current.rain)}
-                      icon={<CloudRain aria-hidden="true" size={14} />}
                     />
                   </div>
                   <p className="mt-2.5 text-[11px] leading-relaxed text-[#8A928B]">

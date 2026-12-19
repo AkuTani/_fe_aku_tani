@@ -141,7 +141,7 @@ export function HamaSimulation() {
         : "Simulasi pemindaian";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start">
       <div className="order-2 lg:order-1">
         <StepTree
           steps={STEPS}
@@ -212,7 +212,7 @@ export function HamaSimulation() {
             ) : null}
 
             {step === 1 ? (
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {DEMO_PESTS.map((pest) => (
                   <div
                     key={pest.name}
