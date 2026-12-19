@@ -30,6 +30,7 @@ import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
 import { AppFooter } from "@/components/app-footer";
+import { AppStage } from "@/components/app-3d/stage";
 import { PestDisclaimer } from "@/components/pest-disclaimer";
 import { PestScanResult } from "@/components/pest-scan-result";
 
@@ -265,7 +266,7 @@ export function PestScanView() {
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div data-app-reveal="hero" className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
               Pindai <em className="italic text-[#9A4A2C]">Hama</em> dari Foto
@@ -286,13 +287,25 @@ export function PestScanView() {
           </Link>
         </div>
 
+        <div data-app-reveal="hero" className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#0c120f] shadow-[0_14px_34px_rgba(31,42,36,0.08)]">
+          <AppStage
+            variant="scan"
+            scanning={busy === "scan"}
+            className={
+              result
+                ? "h-[180px] sm:h-[210px]"
+                : "h-[250px] sm:h-[310px]"
+            }
+          />
+        </div>
+
         {!result ? (
           <div className="mt-5">
             <PestDisclaimer compact />
           </div>
         ) : null}
 
-        <div className="mt-5 sm:mt-6">
+        <div data-app-reveal="section" className="mt-5 sm:mt-6">
           {result ? (
             <PestScanResult
               scan={result}

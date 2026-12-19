@@ -35,6 +35,7 @@ import {
 } from "@/lib/wilayah";
 import { SiteNav } from "@/components/site-nav";
 import { AppFooter } from "@/components/app-footer";
+import { AppStage } from "@/components/app-3d/stage";
 
 const inputClass =
   "app-field h-11 px-3.5 text-sm placeholder:text-[#A0A0A0]";
@@ -268,7 +269,7 @@ function ProfileDetails({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div data-app-reveal="hero" className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-[clamp(2rem,3.4vw,2.7rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#171717]">
             Profil &amp; <em className="italic text-[#9A4A2C]">Lokasi Lahan</em>
@@ -287,7 +288,15 @@ function ProfileDetails({
         ) : null}
       </div>
 
-      <div className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
+      <div data-app-reveal="section" className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#E6EDE3] shadow-[0_14px_34px_rgba(31,42,36,0.08)]">
+        <AppStage
+          variant="plot"
+          plotLines={[regionLineOne, regionLineTwo, user.adm4 ?? ""]}
+          className="h-[230px] sm:h-[270px]"
+        />
+      </div>
+
+      <div data-app-reveal="section" className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
         <div className="space-y-5">
           <section className="app-card p-5">
             <div className="flex items-center gap-3.5">
@@ -993,7 +1002,7 @@ function ProfileSkeleton() {
 
 function GuestState() {
   return (
-    <div className="app-card mx-auto flex max-w-lg flex-col items-center justify-center px-8 py-14 text-center">
+    <div data-app-reveal="hero" className="app-card mx-auto flex max-w-lg flex-col items-center justify-center px-8 py-14 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0E1511] text-[#8BD267]">
         <UserRound aria-hidden="true" size={26} strokeWidth={1.7} />
       </span>

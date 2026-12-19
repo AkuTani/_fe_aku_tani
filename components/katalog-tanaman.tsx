@@ -18,6 +18,7 @@ import { filterKatalog } from "@/lib/katalog-tanaman";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
 import { AppFooter } from "@/components/app-footer";
+import { AppStage } from "@/components/app-3d/stage";
 import { KatalogPlantCard } from "@/components/katalog-plant-card";
 import {
   Pagination,
@@ -170,61 +171,84 @@ export function KatalogTanamanView() {
 
       <div className="flex-1">
         <section className="mx-auto w-full max-w-[1320px] px-4 pt-7 sm:px-6 sm:pt-9 lg:px-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-2xl">
-              <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
-                Katalog <em className="italic text-[#9A4A2C]">Tanaman</em> &amp;
-                Komoditas
-              </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
-                Temukan tanaman yang paling sesuai untuk {locationLabel}.
-                Bandingkan kebutuhan suhu optimal, cahaya, dan bulan tanam tiap
-                komoditas dengan kondisi iklim terkini.
-              </p>
+          <div data-app-reveal="hero" className="grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch">
+            <div className="flex max-w-2xl flex-col justify-between gap-4">
+              <div>
+                <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
+                  Katalog <em className="italic text-[#9A4A2C]">Tanaman</em>{" "}
+                  &amp; Komoditas
+                </h1>
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
+                  Temukan tanaman yang paling sesuai untuk {locationLabel}.
+                  Bandingkan kebutuhan suhu optimal, cahaya, dan bulan tanam
+                  tiap komoditas dengan kondisi iklim terkini.
+                </p>
+              </div>
+
+              <div>
+                <div
+                  title={current?.location || undefined}
+                  className="app-glass-pill inline-flex flex-wrap items-center gap-2 rounded-full px-4 py-2 text-xs text-[#5E6660] sm:text-sm"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${
+                      current
+                        ? "bg-[#6FA43A]"
+                        : loading
+                          ? "bg-[#C4C8C1]"
+                          : "bg-[#C4A03A]"
+                    }`}
+                  />
+                  {current ? (
+                    <>
+                      <span className="font-semibold text-[#171717]">
+                        {Math.round(current.temp)}°C
+                      </span>
+                      <span aria-hidden="true" className="text-[#C4C8C1]">
+                        ·
+                      </span>
+                      <span className="font-semibold text-[#171717]">
+                        {Math.round(current.humidity)}% RH
+                      </span>
+                      <span aria-hidden="true" className="text-[#C4C8C1]">
+                        ·
+                      </span>
+                      <span>{current.description}</span>
+                    </>
+                  ) : (
+                    <span>
+                      {loading ? "Memuat cuaca..." : "Cuaca belum tersedia"}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="lg:pb-1">
-              <div
-                title={current?.location || undefined}
-                className="app-glass-pill inline-flex flex-wrap items-center gap-2 rounded-full px-4 py-2 text-xs text-[#5E6660] sm:text-sm"
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-2 w-2 rounded-full ${
-                    current
-                      ? "bg-[#6FA43A]"
-                      : loading
-                        ? "bg-[#C4C8C1]"
-                        : "bg-[#C4A03A]"
-                  }`}
-                />
-                {current ? (
-                  <>
-                    <span className="font-semibold text-[#171717]">
-                      {Math.round(current.temp)}°C
-                    </span>
-                    <span aria-hidden="true" className="text-[#C4C8C1]">
-                      ·
-                    </span>
-                    <span className="font-semibold text-[#171717]">
-                      {Math.round(current.humidity)}% RH
-                    </span>
-                    <span aria-hidden="true" className="text-[#C4C8C1]">
-                      ·
-                    </span>
-                    <span>{current.description}</span>
-                  </>
-                ) : (
-                  <span>
-                    {loading ? "Memuat cuaca..." : "Cuaca belum tersedia"}
-                  </span>
-                )}
-              </div>
+            <div className="overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#E6EDE3] shadow-[0_14px_34px_rgba(31,42,36,0.08)] lg:h-[230px]">
+              <AppStage
+                variant="catalog"
+                atmosphere={{
+                  description: current?.description ?? null,
+                  wind: current?.wind ?? null,
+                  rain: current?.rain ?? null,
+                  cloudCover: current?.cloudCover ?? null,
+                  temp: current?.temp ?? null,
+                }}
+                specimenIndex={
+                  (plants[0]?.name ?? "").toLowerCase().includes("cabai")
+                    ? 1
+                    : (plants[0]?.name ?? "").toLowerCase().includes("kangkung")
+                      ? 0
+                      : 2
+                }
+                className="h-[200px] sm:h-[220px] lg:h-full"
+              />
             </div>
           </div>
         </section>
 
-        <section className="mx-auto mt-6 w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
+        <section data-app-reveal="section" className="mx-auto mt-6 w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
           <div className="app-card p-3 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
@@ -257,6 +281,7 @@ export function KatalogTanamanView() {
 
         <section
           ref={listRef}
+          data-app-reveal="section"
           className="mx-auto mt-6 w-full max-w-[1320px] scroll-mt-24 px-4 pb-14 sm:px-6 lg:px-8"
         >
           {fallback ? (

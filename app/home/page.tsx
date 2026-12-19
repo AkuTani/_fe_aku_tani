@@ -26,6 +26,7 @@ import { HomeAssistant } from "@/components/home-assistant";
 import { PageLoader } from "@/components/page-loader";
 import { AppFooter } from "@/components/app-footer";
 import { PlantPhoto } from "@/components/plant-photo";
+import { AppStage } from "@/components/app-3d/stage";
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -127,6 +128,24 @@ export default function Home() {
       .slice(0, 4);
   }, [plants]);
 
+  const stageAtmosphere = useMemo(
+    () => ({
+      description: weather?.description ?? null,
+      wind: weather?.wind ?? null,
+      rain: weather?.rain ?? null,
+      cloudCover: weather?.cloudCover ?? null,
+      temp: weather?.temp ?? null,
+    }),
+    [weather],
+  );
+
+  const stageSpecimen = useMemo(() => {
+    const name = recommendations[0]?.name.toLowerCase() ?? "";
+    if (name.includes("cabai")) return 1;
+    if (name.includes("kangkung")) return 0;
+    return 2;
+  }, [recommendations]);
+
   async function handleLogout() {
     await logoutSession();
     router.replace("/login");
@@ -204,8 +223,17 @@ export default function Home() {
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        <div data-app-reveal="hero" className="mb-5 overflow-hidden rounded-[28px] border border-[#E7E8E0] bg-[#E6EDE3] shadow-[0_18px_44px_rgba(31,42,36,0.1)]">
+          <AppStage
+            variant="home"
+            atmosphere={stageAtmosphere}
+            specimenIndex={stageSpecimen}
+            className="h-[300px] sm:h-[380px] lg:h-[430px]"
+          />
+        </div>
+
         <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)]">
-          <section className="app-card flex flex-col p-6 sm:p-7">
+          <section data-app-reveal="section" className="app-card flex flex-col p-6 sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
@@ -247,6 +275,7 @@ export default function Home() {
 
           <section
             aria-label="Telemetri cuaca BMKG"
+            data-app-reveal="section"
             className="app-card rounded-[26px] p-5 sm:p-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -333,7 +362,7 @@ export default function Home() {
 
         <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_390px]">
           <section aria-labelledby="rekomendasi-heading">
-            <div>
+            <div data-app-reveal="section">
               <h2
                 id="rekomendasi-heading"
                 className="font-serif text-[clamp(2rem,3.4vw,2.6rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]"
@@ -350,7 +379,7 @@ export default function Home() {
             </div>
 
             {topPlant ? (
-              <article className="app-card mt-5 overflow-hidden">
+              <article data-app-reveal="section" className="app-card mt-5 overflow-hidden">
                 <div className="flex flex-col sm:flex-row">
                   <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#EBF4D3] sm:order-last sm:h-auto sm:w-[230px] sm:border-l sm:border-[#E7E8E0]">
                     <PlantPhoto
@@ -428,7 +457,7 @@ export default function Home() {
               </article>
             )}
 
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div data-app-reveal="section" className="mt-4 grid gap-3 sm:grid-cols-3">
               {otherRecommendations.map((item, index) => (
                 <RecommendationCard
                   key={item.id ?? item.slug}
@@ -438,7 +467,7 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="app-card-soft mt-4 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
+            <div data-app-reveal="section" className="app-card-soft mt-4 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
               <p className="text-[12.5px] leading-relaxed text-[#5E5E5E]">
                 Lihat daftar lengkap {plants.length} tanaman dengan filter suhu,
                 hujan, dan bulan tanam.

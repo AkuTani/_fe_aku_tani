@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "@/lib/use-session";
+import { AppMotion } from "@/components/app-3d/app-motion";
 
 /**
  * Penjaga rute terproteksi. Dipasang di layout supaya seluruh halaman turunan
@@ -21,5 +22,5 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
     router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, user, status, pathname, router]);
 
-  return <>{children}</>;
+  return <AppMotion>{children}</AppMotion>;
 }

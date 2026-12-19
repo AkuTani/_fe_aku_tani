@@ -16,6 +16,7 @@ import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
 import { AppFooter } from "@/components/app-footer";
+import { AppStage } from "@/components/app-3d/stage";
 import { PestScanResult } from "@/components/pest-scan-result";
 
 type DetailState = {
@@ -151,7 +152,7 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
   const scan = state.scan;
   return (
     <ScanShell onLogout={handleLogout} user={user}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div data-app-reveal="hero" className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/riwayat"
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1F7A44] transition hover:gap-2.5 hover:text-[#18643A]"
@@ -168,7 +169,7 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
         </Link>
       </div>
 
-      <div className="mb-5">
+      <div data-app-reveal="hero" className="mb-5">
         <h1 className="font-serif text-[clamp(2rem,3.4vw,2.6rem)] font-medium leading-[1.04] tracking-[-0.02em] text-[#171717]">
           Hasil Pemindaian <em className="italic text-[#9A4A2C]">Hama</em>
         </h1>
@@ -178,29 +179,40 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
         </p>
       </div>
 
-      <PestScanResult
-        scan={scan}
-        imageSrc={scan.image_url}
-        imageUnavailableNote="Foto asli tidak tersedia. Kotak deteksi tidak ditampilkan, tetapi daftar deteksi dan saran tetap tersedia."
-        actions={
-          <>
-            <Link
-              href="/pindai"
-              className={`app-btn-primary h-11 px-5 ${focusRingClass}`}
-            >
-              <ScanLine aria-hidden="true" size={14} />
-              Scan tanaman lain
-            </Link>
-            <Link
-              href="/riwayat"
-              className={`app-btn-secondary h-11 px-5 ${focusRingClass}`}
-            >
-              <ArrowLeft aria-hidden="true" size={14} />
-              Kembali ke riwayat
-            </Link>
-          </>
-        }
-      />
+      <div data-app-reveal="section" className="mb-5 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#0c120f] shadow-[0_14px_34px_rgba(31,42,36,0.08)]">
+        <AppStage
+          variant="scan"
+          scanning={false}
+          atmosphere={{ hour: 18.2 }}
+          className="h-[180px] sm:h-[210px]"
+        />
+      </div>
+
+      <div data-app-reveal="section">
+        <PestScanResult
+          scan={scan}
+          imageSrc={scan.image_url}
+          imageUnavailableNote="Foto asli tidak tersedia. Kotak deteksi tidak ditampilkan, tetapi daftar deteksi dan saran tetap tersedia."
+          actions={
+            <>
+              <Link
+                href="/pindai"
+                className={`app-btn-primary h-11 px-5 ${focusRingClass}`}
+              >
+                <ScanLine aria-hidden="true" size={14} />
+                Scan tanaman lain
+              </Link>
+              <Link
+                href="/riwayat"
+                className={`app-btn-secondary h-11 px-5 ${focusRingClass}`}
+              >
+                <ArrowLeft aria-hidden="true" size={14} />
+                Kembali ke riwayat
+              </Link>
+            </>
+          }
+        />
+      </div>
     </ScanShell>
   );
 }

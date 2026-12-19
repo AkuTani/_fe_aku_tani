@@ -42,6 +42,7 @@ import {
 import { PageLoader } from "@/components/page-loader";
 import { PlantPhoto } from "@/components/plant-photo";
 import { SiteNav } from "@/components/site-nav";
+import { AppStage } from "@/components/app-3d/stage";
 
 const MONTH_SHORT = [
   "Jan",
@@ -363,9 +364,17 @@ function PlantAnalysisContent({
         ? "Profil AI"
         : "Kurasi";
 
+  const stageTone: "good" | "warn" | "bad" = suitability
+    ? suitability.suitable
+      ? suitability.warnings.includes("marginal_conditions")
+        ? "warn"
+        : "good"
+      : "bad"
+    : "good";
+
   return (
     <AnalysisShell>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div data-app-reveal="hero" className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/tanaman"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4B6B00] transition hover:gap-2.5"
@@ -384,16 +393,25 @@ function PlantAnalysisContent({
         </button>
       </div>
 
-      <section className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <div className="relative h-64 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#EBF4D3] shadow-[0_1px_2px_rgba(31,42,36,0.04)] lg:h-auto lg:min-h-[300px]">
-          <PlantPhoto
-            src={entry.image}
-            alt={`Foto ${entry.name}`}
-            className="h-full w-full object-cover"
-          />
-          <span className="absolute top-4 left-4 rounded-full border border-[#CFE3AE] bg-white/92 px-2.5 py-1 text-[10px] font-semibold text-[#2F5B1E] backdrop-blur">
+      <section data-app-reveal="hero" className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="relative h-72 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#0c120f] shadow-[0_1px_2px_rgba(31,42,36,0.04)] lg:h-auto lg:min-h-[380px]">
+          <div className="absolute inset-0">
+            <AppStage
+              variant="specimen"
+              specimen={{ name: entry.name, tone: stageTone }}
+              className="h-full w-full"
+            />
+          </div>
+          <span className="absolute top-4 left-4 z-10 rounded-full border border-[#CFE3AE] bg-white/92 px-2.5 py-1 text-[10px] font-semibold text-[#2F5B1E] backdrop-blur">
             {sourceLabel}
           </span>
+          <div className="absolute bottom-4 left-4 z-10 h-16 w-16 overflow-hidden rounded-2xl border border-white/20 bg-[#0E1511] shadow-[0_8px_24px_rgba(0,0,0,0.35)] sm:h-20 sm:w-20">
+            <PlantPhoto
+              src={entry.image}
+              alt={`Foto ${entry.name}`}
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
 
         <div className="app-card p-6 sm:p-8">
@@ -442,7 +460,7 @@ function PlantAnalysisContent({
 
       <NeedsSection entry={entry} />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCEAC0] bg-[#F3F8E8] p-5 sm:px-6">
+      <div data-app-reveal="section" className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCEAC0] bg-[#F3F8E8] p-5 sm:px-6">
         <p className="text-sm text-[#2F5B1E]">
           Bandingkan dengan tanaman lain untuk menemukan yang paling sesuai.
         </p>
@@ -466,7 +484,7 @@ function TodaySection({
 }) {
   if (!suitability) {
     return (
-      <section className="mt-6 rounded-[26px] border border-[#F0D9D2] bg-[#FDF7F5] p-6 sm:p-7">
+      <section data-app-reveal="section" className="mt-6 rounded-[26px] border border-[#F0D9D2] bg-[#FDF7F5] p-6 sm:p-7">
         <div className="flex items-start gap-3">
           <CircleAlert
             aria-hidden="true"
@@ -506,7 +524,7 @@ function TodaySection({
   const warned = checks.filter((check) => check.status === "warn").length;
 
   return (
-    <section className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-white shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
+    <section data-app-reveal="section" className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-white shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
       <div className="instrument-panel flex flex-wrap items-start justify-between gap-4 rounded-t-[26px] border-b border-white/10 p-6 sm:p-7">
         <div>
           <p className="app-eyebrow text-[#8BD267]">Hasil hari ini</p>
@@ -569,7 +587,7 @@ function ForecastSection({
 }) {
   if (!forecast) {
     return (
-      <section className="app-card mt-6 p-6 sm:p-7">
+      <section data-app-reveal="section" className="app-card mt-6 p-6 sm:p-7">
         <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em]">
           Prakiraan beberapa hari ke depan
         </h2>
@@ -587,7 +605,7 @@ function ForecastSection({
   const { summary } = forecast;
 
   return (
-    <section className="mt-7">
+    <section data-app-reveal="section" className="mt-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-serif text-[26px] font-medium tracking-[-0.01em] text-[#171717]">
@@ -701,7 +719,7 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
   ].filter((row) => row.value && row.value !== "—");
 
   return (
-    <section className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+    <section data-app-reveal="section" className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="app-card p-6 sm:p-7">
         <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em] text-[#171717]">
           Kebutuhan tumbuh

@@ -26,6 +26,7 @@ import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
 import { AppFooter } from "@/components/app-footer";
+import { AppStage } from "@/components/app-3d/stage";
 
 const PAGE_SIZE = 10;
 const focusRingClass =
@@ -87,7 +88,7 @@ export function PestHistoryView() {
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div data-app-reveal="hero" className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
               Riwayat <em className="italic text-[#9A4A2C]">Pemindaian</em>
@@ -106,7 +107,11 @@ export function PestHistoryView() {
           </Link>
         </div>
 
-        <div className="mt-6">
+        <div data-app-reveal="hero" className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#E6EDE3] shadow-[0_14px_34px_rgba(31,42,36,0.08)]">
+          <AppStage variant="history" className="h-[200px] sm:h-[240px]" />
+        </div>
+
+        <div data-app-reveal="section" className="mt-6">
           {loading ? (
             <HistorySkeleton />
           ) : error ? (
