@@ -17,7 +17,7 @@ export default function UserLocationLabel() {
       : error || "Lokasi lahan";
 
   return (
-    <span className="flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-white/40">
+    <span className="flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-white/45">
       {label}
     </span>
   );

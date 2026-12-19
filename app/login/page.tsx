@@ -33,22 +33,22 @@ export default async function LoginPage() {
   const weather = await getWeather();
 
   return (
-    <LoginMotion className="min-h-svh bg-white text-[#0A0A0A]">
-      <div className="grid min-h-svh w-full overflow-hidden bg-white lg:grid-cols-[minmax(0,42fr)_minmax(0,58fr)]">
-        {/* Panel kiri: form login */}
-        <section className="flex flex-col bg-white px-6 py-7 sm:px-10 sm:py-9 lg:px-12">
+    <LoginMotion className="min-h-svh bg-[#F7F7F5] text-[#171717]">
+      <div className="grid min-h-svh w-full overflow-hidden bg-[#F7F7F5] lg:grid-cols-[minmax(0,44fr)_minmax(0,56fr)]">
+        <section className="flex flex-col bg-[#F7F7F5] px-6 py-7 sm:px-10 sm:py-9 lg:px-12">
           <header className="flex items-center justify-between gap-4">
             <Link
               href="/"
-              className="flex items-center gap-2"
+              className="focus-ring flex items-center gap-2.5 rounded-full"
               data-anim="brand"
             >
-              <span className="flex h-15 w-15 items-center justify-center rounded-lg  border-[#3F7D26]/60 text-[#3F7D26]">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DCEAC0] bg-white text-[#3F7D26]">
                 <Image
                   src={"/logo.png"}
                   alt="Logo"
                   width={100}
                   height={100}
+                  priority
                 ></Image>
               </span>
               <span className="text-lg font-bold tracking-tight">AkuTani</span>
@@ -57,7 +57,7 @@ export default async function LoginPage() {
             <Link
               href="/register"
               data-anim="register-link"
-              className="text-sm font-medium text-gray-600 transition hover:text-[#3F7D26]"
+              className="focus-ring rounded-full text-sm font-medium text-[#5E6660] transition hover:text-[#3F7D26]"
             >
               Daftar akun
             </Link>
@@ -67,13 +67,13 @@ export default async function LoginPage() {
             <div className="mx-auto w-full max-w-[430px]">
               <h1
                 data-anim="heading"
-                className="text-[34px] font-bold leading-tight tracking-tight sm:text-[42px]"
+                className="font-serif text-[clamp(2.3rem,3.8vw,3.05rem)] font-medium leading-[1.02] tracking-[-0.025em] text-[#171717]"
               >
-                Masuk ke akun Anda
+                Masuk ke <em className="italic text-[#9A4A2C]">akun</em> Anda
               </h1>
               <p
                 data-anim="subheading"
-                className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-gray-500"
+                className="mt-3 max-w-[360px] text-[15px] leading-relaxed text-[#6B6B6B]"
               >
                 Cari tahu tanaman yang sesuai dengan kondisi iklim lahan anda
                 hari ini.
@@ -85,7 +85,7 @@ export default async function LoginPage() {
 
           <footer
             data-anim="left-footer"
-            className="flex items-center justify-between gap-4 border-t border-gray-200 pt-5 text-xs text-gray-400"
+            className="flex items-center justify-between gap-4 border-t border-[#E7E8E0] pt-5 text-xs text-[#8A928B]"
           >
             <span>© 2026 AkuTani</span>
             <span className="font-mono text-[10px] uppercase tracking-[0.3em]">
@@ -94,13 +94,13 @@ export default async function LoginPage() {
           </footer>
         </section>
 
-        {/* Panel kanan: visual iklim */}
-        <section className="relative hidden flex-col bg-[#0A0A0A] px-10 py-9 text-white lg:flex lg:px-14">
-          <header className="flex items-center justify-between gap-4">
+        <section className="instrument-panel relative hidden flex-col overflow-hidden bg-[#0E1511] px-10 py-9 text-white lg:flex lg:px-14">
+          <header className="relative z-10 flex items-center justify-between gap-4">
             <span
               data-anim="live-badge"
-              className="flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-white/40"
+              className="flex items-center gap-2 font-mono text-[11px] tracking-[0.08em] text-[#8BD267]"
             >
+              <span className="h-1.5 w-1.5 rounded-full bg-[#8BD267]" />
               Data iklim real-time
             </span>
 
@@ -109,17 +109,18 @@ export default async function LoginPage() {
             </span>
           </header>
 
-          <div className="flex flex-1 flex-col justify-center py-12">
+          <div className="relative z-10 flex flex-1 flex-col justify-center py-12">
             <div className="max-w-full">
               <h2
                 data-anim="hero"
-                className="text-[44px] font-bold leading-[1.05] tracking-tight xl:text-[56px]"
+                className="font-serif text-[clamp(2.5rem,4vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.025em] xl:text-[56px]"
               >
-                Tanam tepat waktu, selaras dengan iklim saat ini.
+                Tanam <em className="italic text-[#E2A06D]">tepat waktu,</em>{" "}
+                selaras dengan iklim saat ini.
               </h2>
               <p
                 data-anim="hero-desc"
-                className="mt-6 max-w-[560px] text-[15px] leading-relaxed text-white/50"
+                className="mt-6 max-w-[560px] text-[15px] leading-relaxed text-white/55"
               >
                 AkuTani membaca suhu, kelembapan, dan pola curah hujan lokal
                 untuk mencocokkan Tanaman apa yang paling cocok di lokasi anda.
@@ -127,11 +128,11 @@ export default async function LoginPage() {
 
               <div
                 data-anim="weather-card"
-                className="mt-10 w-full rounded-2xl border border-white/10 bg-[#111111] p-5"
+                className="mt-10 w-full rounded-[26px] border border-white/10 bg-white/[0.04] p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <span className="inline-flex items-center gap-2 text-[15px] font-semibold">
-                    <MapPin size={16} className="text-[#55ff00]" />
+                    <MapPin size={16} className="text-[#8BD267]" />
                     {weather.location}
                   </span>
                   <span className="font-mono text-[11px] text-white/45">
@@ -139,7 +140,7 @@ export default async function LoginPage() {
                     <span className="mx-1.5 text-white/20">·</span>
                     {weather.humidity}
                     <span className="mx-1.5 text-white/20">·</span>
-                    <span className="text-[#55ff00]">{weather.condition}</span>
+                    <span className="text-[#8BD267]">{weather.condition}</span>
                   </span>
                 </div>
 
@@ -148,7 +149,7 @@ export default async function LoginPage() {
                     <div
                       key={crop.name}
                       data-anim="crop-row"
-                      className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-[#0B0B0B] px-4 py-3.5"
+                      className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0B120E]/80 px-4 py-3.5"
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold">{crop.name}</p>
@@ -168,7 +169,7 @@ export default async function LoginPage() {
 
           <footer
             data-anim="right-footer"
-            className="flex items-center justify-between gap-4 border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/35"
+            className="relative z-10 flex items-center justify-between gap-4 border-t border-white/10 pt-5 font-mono text-[10px] uppercase tracking-[0.2em] text-white/35"
           >
             <span>
               Pembaruan data BMKG

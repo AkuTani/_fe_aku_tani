@@ -17,6 +17,7 @@ import { usePlantCatalog } from "@/lib/use-plant-catalog";
 import { filterKatalog } from "@/lib/katalog-tanaman";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
+import { AppFooter } from "@/components/app-footer";
 import { KatalogPlantCard } from "@/components/katalog-plant-card";
 import {
   Pagination,
@@ -164,17 +165,18 @@ export function KatalogTanamanView() {
   const current = weather?.current ?? null;
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
+    <main className="app-canvas flex min-h-screen flex-col text-[#171717]">
       <SiteNav user={user} onLogout={handleLogout} />
 
       <div className="flex-1">
-        <section className="mx-auto w-full max-w-[1320px] px-4 pt-8 sm:px-6 sm:pt-10 lg:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <section className="mx-auto w-full max-w-[1320px] px-4 pt-7 sm:px-6 sm:pt-9 lg:px-8">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-[#171717] sm:text-4xl">
-                Katalog Tanaman &amp; Komoditas
+              <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
+                Katalog <em className="italic text-[#9A4A2C]">Tanaman</em> &amp;
+                Komoditas
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
                 Temukan tanaman yang paling sesuai untuk {locationLabel}.
                 Bandingkan kebutuhan suhu optimal, cahaya, dan bulan tanam tiap
                 komoditas dengan kondisi iklim terkini.
@@ -184,7 +186,7 @@ export function KatalogTanamanView() {
             <div className="lg:pb-1">
               <div
                 title={current?.location || undefined}
-                className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-4 py-2 text-xs text-[#6B6B6B] sm:text-sm"
+                className="app-glass-pill inline-flex flex-wrap items-center gap-2 rounded-full px-4 py-2 text-xs text-[#5E6660] sm:text-sm"
               >
                 <span
                   aria-hidden="true"
@@ -223,7 +225,7 @@ export function KatalogTanamanView() {
         </section>
 
         <section className="mx-auto mt-6 w-full max-w-[1320px] px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[#E5E7E1] bg-white p-3 sm:p-4">
+          <div className="app-card p-3 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <div className="relative flex-1">
                 <Search
@@ -236,13 +238,13 @@ export function KatalogTanamanView() {
                   onChange={(event) => handleQueryChange(event.target.value)}
                   placeholder="Cari nama tanaman atau varietas (mis. Kangkung, Cabai, Tomat)..."
                   aria-label="Cari tanaman atau varietas"
-                  className="w-full rounded-xl bg-[#F7F7F2] py-3 pl-11 pr-4 text-sm text-[#171717] outline-none ring-[#6FA43A] transition placeholder:text-[#9AA29B] focus:ring-2"
+                  className="w-full rounded-full border border-[#E7E8E0] bg-[#F7F7F2] py-3 pl-11 pr-4 text-sm text-[#171717] outline-none transition placeholder:text-[#9AA29B] focus:border-[#3F7D26] focus:bg-white focus:ring-2 focus:ring-[#3F7D26]/12"
                 />
               </div>
 
               <div
                 aria-live="polite"
-                className="shrink-0 rounded-xl border border-[#E5E7E1] bg-white px-4 py-2.5 text-center text-xs text-[#6B6B6B] sm:text-sm"
+                className="shrink-0 rounded-full border border-[#E7E8E0] bg-white px-4 py-2.5 text-center font-mono text-[11px] text-[#6B6B6B] sm:text-xs"
               >
                 <span className="font-semibold text-[#171717]">
                   {results.length}
@@ -255,12 +257,12 @@ export function KatalogTanamanView() {
 
         <section
           ref={listRef}
-          className="mx-auto mt-6 w-full max-w-[1320px] scroll-mt-20 px-4 pb-12 sm:px-6 lg:px-8"
+          className="mx-auto mt-6 w-full max-w-[1320px] scroll-mt-24 px-4 pb-14 sm:px-6 lg:px-8"
         >
           {fallback ? (
             <div
               role="status"
-              className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[#E9D8B4] bg-[#FDF6E7] px-4 py-3 text-xs text-[#7A5B12] sm:text-sm"
+              className="mb-4 flex flex-wrap items-center gap-3 rounded-[22px] border border-[#F0E4C8] bg-[#FDF8EC] px-4 py-3 text-xs text-[#7A5B12] sm:text-sm"
             >
               <CircleAlert aria-hidden="true" size={16} className="shrink-0" />
               <p className="flex-1">
@@ -270,7 +272,7 @@ export function KatalogTanamanView() {
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E0C892] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#7A5B12] transition hover:bg-[#FBF1DA] sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D5A8] bg-white px-3.5 py-1.5 text-[11px] font-semibold text-[#7A5B12] transition hover:bg-[#FBF1DA] sm:text-xs"
               >
                 <RefreshCw aria-hidden="true" size={12} />
                 Coba lagi
@@ -297,8 +299,8 @@ export function KatalogTanamanView() {
               </div>
 
               {totalPages > 1 ? (
-                <div className="mt-8">
-                  <p className="text-center text-[11px] text-[#8A928B]">
+                <div className="mt-10">
+                  <p className="text-center font-mono text-[10px] tracking-[0.06em] text-[#8A928B]">
                     Menampilkan {rangeStart}–{rangeEnd} dari {results.length}{" "}
                     tanaman
                   </p>
@@ -371,11 +373,11 @@ export function KatalogTanamanView() {
               ) : null}
             </>
           ) : plants.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DCEAC0] bg-white px-6 py-12 text-center">
-              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
+            <div className="app-card border-dashed border-[#DCEAC0] px-6 py-12 text-center">
+              <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F8E8] text-[#4B6B00]">
                 <Sprout aria-hidden="true" className="h-6 w-6" />
               </span>
-              <p className="mt-3 text-sm font-semibold text-[#171717]">
+              <p className="mt-3 font-serif text-[22px] font-medium text-[#171717]">
                 Belum ada data tanaman
               </p>
               <p className="mt-1 text-sm text-[#6B6B6B]">
@@ -385,7 +387,7 @@ export function KatalogTanamanView() {
               <button
                 type="button"
                 onClick={retry}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
+                className="app-btn-primary mt-5"
               >
                 Muat ulang
               </button>
@@ -411,14 +413,7 @@ export function KatalogTanamanView() {
         </section>
       </div>
 
-      <footer className="border-t border-[#E5E7E1] bg-white">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[10px] text-[#8A8A8A] sm:px-6 sm:text-[11px] lg:px-8">
-          <p>© 2026 AkuTani · Dashboard Iklim &amp; Komoditas</p>
-          <p className="font-mono tracking-[0.14em] uppercase">
-            Iklim · Tanaman · Presisi
-          </p>
-        </div>
-      </footer>
+      <AppFooter label="© 2026 AkuTani · Dashboard Iklim & Komoditas" />
     </main>
   );
 }
@@ -463,15 +458,15 @@ function AddPlantPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-dashed border-[#DCEAC0] bg-white px-6 py-10 text-center sm:px-10">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
+    <div className="rounded-[26px] border border-dashed border-[#DCEAC0] bg-white/90 px-6 py-10 text-center sm:px-10">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F8E8] text-[#4B6B00]">
         <Sparkles aria-hidden="true" className="h-6 w-6" />
       </span>
 
-      <p className="mt-3 text-sm font-semibold text-[#171717]">
+      <p className="mt-3 font-serif text-[24px] font-medium text-[#171717]">
         “{initialName}” belum ada di katalog
       </p>
-      <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
         Tambahkan sekarang — AkuTani akan mengambil data dari GBIF dan FAO
         ECOCROP, lalu mencari bulan tanam dengan sumber yang tercatat. Proses
         ini bisa memakan waktu hingga satu menit.
@@ -488,12 +483,12 @@ function AddPlantPanel({
           placeholder="Nama tanaman"
           aria-label="Nama tanaman yang ingin ditambahkan"
           disabled={submitting}
-          className="h-11 flex-1 rounded-xl border border-[#E5E7E1] bg-[#F7F7F2] px-4 text-sm text-[#171717] outline-none ring-[#6FA43A] transition placeholder:text-[#9AA29B] focus:ring-2 disabled:opacity-60"
+          className="app-field h-12 flex-1 px-4 text-sm disabled:opacity-60"
         />
         <button
           type="submit"
           disabled={submitting || trimmed.length === 0}
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#171717] px-5 text-xs font-semibold text-white transition hover:bg-black disabled:cursor-not-allowed disabled:opacity-50"
+          className="app-btn-primary h-12 shrink-0 px-6 text-xs"
         >
           {submitting ? (
             <>
@@ -509,13 +504,13 @@ function AddPlantPanel({
       {error ? (
         <p
           role="alert"
-          className="mx-auto mt-3 max-w-lg text-[12px] leading-relaxed text-[#B4442F]"
+          className="mx-auto mt-3 max-w-lg text-[12px] leading-relaxed text-[#B3261E]"
         >
           {error}
         </p>
       ) : null}
 
-      <p className="mt-4 text-[11px] text-[#8A928B]">
+      <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-[#8A928B]">
         Profil baru memakai sumber grounded. Bulan tanam dari AI perlu
         diverifikasi manusia.
       </p>
@@ -525,14 +520,14 @@ function AddPlantPanel({
 
 function SkeletonCard() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#ECECE6] bg-white">
-      <div className="h-40 w-full animate-pulse bg-[#EDEFE6] sm:h-44" />
-      <div className="space-y-3 p-4">
-        <div className="h-4 w-2/3 animate-pulse rounded bg-[#EDEFE6]" />
-        <div className="h-3 w-1/2 animate-pulse rounded bg-[#F1F2EC]" />
-        <div className="h-3 w-full animate-pulse rounded bg-[#F1F2EC]" />
-        <div className="h-10 w-full animate-pulse rounded-xl bg-[#F7F7F2]" />
-        <div className="h-9 w-full animate-pulse rounded-full bg-[#EDEFE6]" />
+    <div className="app-card overflow-hidden">
+      <div className="h-44 w-full animate-pulse bg-[#EAEDE4]" />
+      <div className="space-y-3 p-5">
+        <div className="h-5 w-2/3 animate-pulse rounded-full bg-[#E7EAE1]" />
+        <div className="h-3 w-1/2 animate-pulse rounded-full bg-[#EEF0EA]" />
+        <div className="h-3 w-full animate-pulse rounded-full bg-[#EEF0EA]" />
+        <div className="h-14 w-full animate-pulse rounded-2xl bg-[#F3F5EF]" />
+        <div className="h-10 w-full animate-pulse rounded-full bg-[#E7EAE1]" />
       </div>
     </div>
   );

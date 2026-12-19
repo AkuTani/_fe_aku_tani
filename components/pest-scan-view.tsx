@@ -29,13 +29,14 @@ import {
 import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
+import { AppFooter } from "@/components/app-footer";
 import { PestDisclaimer } from "@/components/pest-disclaimer";
 import { PestScanResult } from "@/components/pest-scan-result";
 
 const focusRingClass =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]";
-const primaryButtonClass = `inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] disabled:cursor-wait disabled:opacity-60 ${focusRingClass}`;
-const secondaryButtonClass = `inline-flex h-11 items-center justify-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-5 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`;
+const primaryButtonClass = `app-btn-primary h-11 px-5 text-xs disabled:cursor-wait ${focusRingClass}`;
+const secondaryButtonClass = `app-btn-secondary h-11 px-5 text-xs disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`;
 
 function cameraErrorMessage(caught: unknown): string {
   const name =
@@ -260,16 +261,17 @@ export function PestScanView() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col bg-white text-[#171717]">
+    <main className="app-canvas flex min-h-screen flex-col text-[#171717]">
       <SiteNav user={user} onLogout={handleLogout} />
 
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="max-w-2xl">
-            <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-[#171717] sm:text-4xl">
-              Pindai Hama dari Foto Tanaman
+            <h1 className="font-serif text-[clamp(2.1rem,4vw,2.9rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]">
+              Pindai <em className="italic text-[#9A4A2C]">Hama</em> dari Foto
+              Tanaman
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#6B6B6B] sm:text-[15px]">
               Ambil atau unggah foto bagian tanaman yang dicurigai terserang
               hama. Gambar dikompres di perangkat Anda ke maksimal 1600 px
               sebelum dikirim ke model.
@@ -277,7 +279,7 @@ export function PestScanView() {
           </div>
           <Link
             href="/riwayat"
-            className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#E5E7E1] bg-white px-4 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] ${focusRingClass}`}
+            className={`app-glass-pill inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#2B2B2B] transition hover:text-[#3F7D26] ${focusRingClass}`}
           >
             <History aria-hidden="true" size={14} />
             Riwayat scan
@@ -334,14 +336,10 @@ export function PestScanView() {
         </div>
       </div>
 
-      <footer className="border-t border-[#E5E7E1] bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[10px] text-[#8A8A8A] sm:px-6 sm:text-[11px] lg:px-8">
-          <p>© 2026 AkuTani · Pemindaian Hama Tanaman</p>
-          <p className="font-mono tracking-[0.14em] uppercase">
-            Deteksi · Saran · Verifikasi
-          </p>
-        </div>
-      </footer>
+      <AppFooter
+        label="© 2026 AkuTani · Pemindaian Hama Tanaman"
+        tagline="Deteksi · Saran · Verifikasi"
+      />
 
       {cameraOpen ? (
         <CameraDialog
@@ -374,7 +372,7 @@ function InputPanel({
       {error ? (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2.5 rounded-xl border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-xs leading-relaxed text-[#8A3B2E]"
+          className="mb-4 flex items-start gap-2.5 rounded-[18px] border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-xs leading-relaxed text-[#8A3B2E]"
         >
           <CircleAlert aria-hidden="true" size={16} className="mt-0.5 shrink-0" />
           <p className="flex-1">{error}</p>
@@ -384,7 +382,7 @@ function InputPanel({
       {busy === "compress" ? (
         <div
           role="status"
-          className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#E5E7E1] bg-[#F7F7F2] px-4 py-3 text-xs text-[#5E5E5E]"
+          className="mb-4 flex items-center gap-2.5 rounded-[18px] border border-[#E7E8E0] bg-white px-4 py-3 text-xs text-[#5E5E5E]"
         >
           <Loader2 aria-hidden="true" size={14} className="animate-spin" />
           Mengompres gambar di perangkat...
@@ -392,13 +390,13 @@ function InputPanel({
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <article className="flex flex-col rounded-2xl border border-[#E5E7E1] bg-white p-5">
+        <article className="app-card flex flex-col p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F2] text-[#2B2B2B]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
               <Camera aria-hidden="true" size={18} strokeWidth={1.9} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold tracking-tight text-[#171717]">
+              <h2 className="font-serif text-[21px] font-medium tracking-[-0.01em] text-[#171717]">
                 Kamera langsung
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
@@ -411,7 +409,7 @@ function InputPanel({
               type="button"
               onClick={onOpenCamera}
               disabled={disabled || cameraStarting}
-              className={`mt-0 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-5 text-xs font-semibold text-[#1B1B1B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
+              className={`app-btn-secondary h-11 w-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`}
             >
               {cameraStarting ? (
                 <Loader2
@@ -427,13 +425,13 @@ function InputPanel({
           </div>
         </article>
 
-        <article className="flex flex-col rounded-2xl border border-[#E5E7E1] bg-white p-5">
+        <article className="app-card flex flex-col p-5 sm:p-6">
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F4F5F2] text-[#2B2B2B]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
               <Upload aria-hidden="true" size={18} strokeWidth={1.9} />
             </span>
             <div className="min-w-0">
-              <h2 className="text-base font-semibold tracking-tight text-[#171717]">
+              <h2 className="font-serif text-[21px] font-medium tracking-[-0.01em] text-[#171717]">
                 Unggah file
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
@@ -444,7 +442,7 @@ function InputPanel({
           </div>
           <div className="mt-auto pt-4">
             <label
-              className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#3F7D26] ${
+              className={`app-btn-primary h-11 w-full cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#3F7D26] ${
                 disabled ? "pointer-events-none opacity-40" : ""
               }`}
             >
@@ -488,8 +486,8 @@ function PreviewPanel({
   const scanning = busy === "scan";
   return (
     <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-start">
-      <div className="rounded-2xl border border-[#E5E7E1] bg-white p-3 sm:p-4">
-        <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl bg-[#F7F7F2] sm:min-h-[300px]">
+      <div className="instrument-panel rounded-[26px] p-3 sm:p-4">
+        <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] border border-white/10 bg-[#0b120e] sm:min-h-[300px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
@@ -497,15 +495,15 @@ function PreviewPanel({
             className="mx-auto block max-h-[60vh] w-auto max-w-full object-contain"
           />
         </div>
-        <p className="mt-2.5 text-center text-[11px] text-[#8A928B]">
+        <p className="mt-2.5 text-center font-mono text-[10px] text-white/55">
           {compressed.width}×{compressed.height} px ·{" "}
           {formatFileSize(compressed.size)} (asli{" "}
           {formatFileSize(compressed.originalSize)})
         </p>
       </div>
 
-      <div className="rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
-        <h2 className="text-xl font-semibold tracking-tight text-[#171717] sm:text-2xl">
+      <div className="app-card p-5 sm:p-6">
+        <h2 className="font-serif text-[25px] font-medium leading-tight tracking-[-0.01em] text-[#171717]">
           Gambar siap dipindai
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#6B6B6B]">
@@ -514,7 +512,7 @@ function PreviewPanel({
           mengirim.
         </p>
 
-        <dl className="mt-4 grid grid-cols-3 divide-x divide-[#E7E8E0] rounded-xl bg-[#F7F7F2] py-3 text-center">
+        <dl className="mt-5 grid grid-cols-3 divide-x divide-[#E7E8E0] rounded-2xl bg-[#F7F7F2] py-3 text-center">
           <Stat
             label="Dimensi"
             value={`${compressed.width}×${compressed.height}`}
@@ -526,7 +524,7 @@ function PreviewPanel({
         {error ? (
           <div
             role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-xs leading-relaxed text-[#8A3B2E]"
+            className="mt-4 flex items-start gap-2.5 rounded-[18px] border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-xs leading-relaxed text-[#8A3B2E]"
           >
             <CircleAlert
               aria-hidden="true"
@@ -540,7 +538,7 @@ function PreviewPanel({
         {scanning ? (
           <div
             role="status"
-            className="mt-4 rounded-xl border border-[#E5E7E1] bg-[#F7FAF4] p-4"
+            className="mt-4 rounded-[18px] border border-[#DCEAC0] bg-[#F3F8E8] p-4"
           >
             <p className="flex items-center gap-2 text-xs font-semibold text-[#2B2B2B]">
               <Loader2 aria-hidden="true" size={14} className="animate-spin" />
@@ -614,9 +612,9 @@ function CameraDialog({
       aria-label="Ambil foto dengan kamera"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-[#E5E7E1] bg-white shadow-xl">
-        <div className="flex items-center justify-between gap-3 border-b border-[#EEF0EB] px-5 py-4">
-          <h2 className="text-base font-semibold tracking-tight text-[#171717]">
+      <div className="w-full max-w-lg overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-white shadow-2xl">
+        <div className="flex items-center justify-between gap-3 border-b border-[#E7E8E0] px-5 py-4">
+          <h2 className="font-serif text-[21px] font-medium tracking-[-0.01em] text-[#171717]">
             Arahkan kamera ke bagian tanaman
           </h2>
           <button
@@ -650,14 +648,14 @@ function CameraDialog({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#E5E7E1] bg-white px-4 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] sm:w-auto"
+              className="app-btn-secondary h-11 w-full sm:w-auto"
             >
               Batal
             </button>
             <button
               type="button"
               onClick={onCapture}
-              className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] sm:w-auto ${focusRingClass}`}
+              className={`app-btn-primary h-11 w-full sm:w-auto ${focusRingClass}`}
             >
               <Camera aria-hidden="true" size={14} />
               Ambil foto

@@ -356,3 +356,139 @@
     opacity: 0.5;
   }
 }
+
+
+@layer components {
+  .app-canvas {
+    background:
+      radial-gradient(
+        900px 460px at 8% -8%,
+        rgba(154, 74, 44, 0.07),
+        transparent 60%
+      ),
+      radial-gradient(
+        1000px 520px at 100% 0%,
+        rgba(63, 125, 38, 0.06),
+        transparent 55%
+      ),
+      #f4f5f2;
+  }
+
+  .app-glass-pill {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 250, 248, 0.86) 0%,
+      rgba(247, 247, 245, 0.74) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 8px 24px rgba(31, 42, 36, 0.08);
+  }
+
+  .instrument-panel {
+    background:
+      radial-gradient(
+        120% 130% at 88% 0%,
+        rgba(139, 210, 103, 0.11) 0%,
+        rgba(139, 210, 103, 0) 55%
+      ),
+      #0e1511;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+  }
+
+  .app-card {
+    background: #ffffff;
+    border: 1px solid #e7e8e0;
+    border-radius: 26px;
+    box-shadow: 0 1px 2px rgba(31, 42, 36, 0.04);
+  }
+
+  .app-card-soft {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid #e7e8e0;
+    border-radius: 24px;
+    box-shadow: 0 1px 2px rgba(31, 42, 36, 0.04);
+  }
+
+  .app-field {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid #e4e4e4;
+    background: #fbfbfb;
+    color: #171717;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .app-field:focus {
+    outline: none;
+    border-color: #3f7d26;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(63, 125, 38, 0.12);
+  }
+
+  .app-eyebrow {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .app-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: #0a0a0a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border: 1px solid transparent;
+    transition:
+      background 0.2s ease,
+      opacity 0.2s ease;
+    cursor: pointer;
+  }
+
+  .app-btn-primary:hover {
+    background: #1b2a10;
+  }
+
+  .app-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .app-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    color: #1a1a1a;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border: 1px solid #d8d8d2;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      background 0.2s ease;
+    cursor: pointer;
+  }
+
+  .app-btn-secondary:hover {
+    border-color: #b9c9a6;
+    color: #3f7d26;
+  }
+}

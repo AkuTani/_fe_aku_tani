@@ -285,11 +285,11 @@ export function PlantAnalysisView({ slug }: { slug: string }) {
   if (state.notFound) {
     return (
       <AnalysisShell>
-        <div className="mx-auto max-w-lg rounded-3xl border border-[#E5E7E1] bg-white p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F1F7E4] text-[#6FA43A]">
+        <div className="app-card mx-auto max-w-lg p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F3F8E8] text-[#4B6B00]">
             <Sprout aria-hidden="true" size={26} />
           </span>
-          <h1 className="mt-4 text-xl font-semibold tracking-tight">
+          <h1 className="mt-4 font-serif text-[26px] font-medium tracking-[-0.01em]">
             Tanaman tidak ditemukan
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#6B6B6B]">
@@ -297,10 +297,7 @@ export function PlantAnalysisView({ slug }: { slug: string }) {
             <span className="font-mono text-[12px]">{slug}</span> di katalog
             AkuTani.
           </p>
-          <Link
-            href="/tanaman"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
-          >
+          <Link href="/tanaman" className="app-btn-primary mt-5">
             <ArrowLeft aria-hidden="true" size={14} />
             Kembali ke katalog
           </Link>
@@ -312,21 +309,17 @@ export function PlantAnalysisView({ slug }: { slug: string }) {
   if (!state.entry) {
     return (
       <AnalysisShell>
-        <div className="mx-auto max-w-lg rounded-3xl border border-[#F0D9D2] bg-[#FDF7F5] p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#B4442F]">
+        <div className="mx-auto max-w-lg rounded-[26px] border border-[#F0D9D2] bg-[#FDF7F5] p-8 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#B3261E]">
             <CircleAlert aria-hidden="true" size={26} />
           </span>
-          <h1 className="mt-4 text-xl font-semibold tracking-tight">
+          <h1 className="mt-4 font-serif text-[26px] font-medium tracking-[-0.01em]">
             Analisis belum bisa dimuat
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#7A5B54]">
             {state.error || "Terjadi kesalahan saat mengambil data tanaman."}
           </p>
-          <button
-            type="button"
-            onClick={retry}
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
-          >
+          <button type="button" onClick={retry} className="app-btn-primary mt-5">
             <RefreshCw aria-hidden="true" size={14} />
             Coba lagi
           </button>
@@ -384,15 +377,15 @@ function PlantAnalysisContent({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-4 py-2 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F7FAF3]"
+          className="app-glass-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-[#2B2B2B] transition hover:text-[#3F7D26]"
         >
           <RefreshCw aria-hidden="true" size={13} />
           Perbarui analisis
         </button>
       </div>
 
-      <section className="mt-5 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)]">
-        <div className="relative h-56 overflow-hidden rounded-3xl border border-[#E5E7E1] bg-[#EBF4D3] lg:h-auto lg:min-h-[290px]">
+      <section className="mt-5 grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <div className="relative h-64 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-[#EBF4D3] shadow-[0_1px_2px_rgba(31,42,36,0.04)] lg:h-auto lg:min-h-[300px]">
           <PlantPhoto
             src={entry.image}
             alt={`Foto ${entry.name}`}
@@ -403,15 +396,13 @@ function PlantAnalysisContent({
           </span>
         </div>
 
-        <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
-          <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#4B6B00] uppercase">
-            Analisis Kecocokan
-          </p>
-          <h1 className="mt-2 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+        <div className="app-card p-6 sm:p-8">
+          <p className="app-eyebrow text-[#4B6B00]">Analisis Kecocokan</p>
+          <h1 className="mt-2 font-serif text-[clamp(2.1rem,4vw,3rem)] font-medium leading-[1.04] tracking-[-0.02em] text-[#171717]">
             {entry.name}
           </h1>
           {entry.scientificName ? (
-            <p className="mt-1 text-sm italic text-[#7C9C3C]">
+            <p className="mt-1.5 text-sm italic text-[#7C9C3C]">
               {entry.scientificName}
             </p>
           ) : null}
@@ -451,14 +442,11 @@ function PlantAnalysisContent({
 
       <NeedsSection entry={entry} />
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#DCEAC0] bg-[#F3F8E8] p-5">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#DCEAC0] bg-[#F3F8E8] p-5 sm:px-6">
         <p className="text-sm text-[#2F5B1E]">
           Bandingkan dengan tanaman lain untuk menemukan yang paling sesuai.
         </p>
-        <Link
-          href="/tanaman"
-          className="inline-flex items-center gap-2 rounded-full bg-[#171717] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-black"
-        >
+        <Link href="/tanaman" className="app-btn-primary">
           Lihat semua tanaman
           <ArrowRight aria-hidden="true" size={14} />
         </Link>
@@ -478,15 +466,15 @@ function TodaySection({
 }) {
   if (!suitability) {
     return (
-      <section className="mt-5 rounded-3xl border border-[#F0D9D2] bg-[#FDF7F5] p-6 sm:p-7">
+      <section className="mt-6 rounded-[26px] border border-[#F0D9D2] bg-[#FDF7F5] p-6 sm:p-7">
         <div className="flex items-start gap-3">
           <CircleAlert
             aria-hidden="true"
             size={18}
-            className="mt-0.5 shrink-0 text-[#B4442F]"
+            className="mt-0.5 shrink-0 text-[#B3261E]"
           />
           <div>
-            <h2 className="text-base font-semibold tracking-tight">
+            <h2 className="font-serif text-[22px] font-medium tracking-[-0.01em]">
               Analisis hari ini belum tersedia
             </h2>
             <p className="mt-1 text-sm leading-relaxed text-[#7A5B54]">
@@ -495,7 +483,7 @@ function TodaySection({
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E8C9C1] bg-white px-4 py-2 text-xs font-semibold text-[#B4442F] transition hover:bg-[#FFF8F5]"
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E8C9C1] bg-white px-4 py-2 text-xs font-semibold text-[#B3261E] transition hover:bg-[#FFF8F5]"
             >
               <RefreshCw aria-hidden="true" size={13} />
               Coba lagi
@@ -518,20 +506,18 @@ function TodaySection({
   const warned = checks.filter((check) => check.status === "warn").length;
 
   return (
-    <section className="mt-5 overflow-hidden rounded-3xl border border-[#E5E7E1] bg-white">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EEF0EB] p-6 sm:p-7">
+    <section className="mt-6 overflow-hidden rounded-[26px] border border-[#E7E8E0] bg-white shadow-[0_1px_2px_rgba(31,42,36,0.04)]">
+      <div className="instrument-panel flex flex-wrap items-start justify-between gap-4 rounded-t-[26px] border-b border-white/10 p-6 sm:p-7">
         <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.16em] text-[#8A928B] uppercase">
-            Hasil hari ini
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+          <p className="app-eyebrow text-[#8BD267]">Hasil hari ini</p>
+          <h2 className="mt-2 font-serif text-[clamp(1.85rem,3vw,2.3rem)] font-medium leading-[1.05] tracking-[-0.02em] text-white">
             {suitability.suitable
               ? marginal
                 ? "Cocok dengan catatan"
                 : "Cocok untuk ditanam"
               : "Belum cocok untuk ditanam"}
           </h2>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-relaxed text-[#6B6B6B]">
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-relaxed text-white/55">
             <span>{formatLocation(suitability.location)}</span>
             <span aria-hidden="true">·</span>
             <span>{formatWindow(suitability.window)}</span>
@@ -542,13 +528,13 @@ function TodaySection({
 
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={status} marginal={marginal} />
-          <ConfidenceBadge confidence={suitability.confidence} />
+          <ConfidenceBadge confidence={suitability.confidence} dark />
         </div>
       </div>
 
       <div className="p-6 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold tracking-tight">
+          <h3 className="font-serif text-[19px] font-medium tracking-[-0.01em] text-[#171717]">
             Pemeriksaan kondisi
           </h3>
           <p className="text-[11px] text-[#8A928B]">
@@ -583,18 +569,14 @@ function ForecastSection({
 }) {
   if (!forecast) {
     return (
-      <section className="mt-5 rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
-        <h2 className="text-xl font-semibold tracking-tight">
+      <section className="app-card mt-6 p-6 sm:p-7">
+        <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em]">
           Prakiraan beberapa hari ke depan
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
           {error || "Prakiraan belum tersedia."}
         </p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-4 py-2 text-xs font-semibold text-[#2B2B2B] transition hover:bg-[#F7F8F5]"
-        >
+        <button type="button" onClick={onRetry} className="app-btn-secondary mt-4">
           <RefreshCw aria-hidden="true" size={13} />
           Coba lagi
         </button>
@@ -605,10 +587,10 @@ function ForecastSection({
   const { summary } = forecast;
 
   return (
-    <section className="mt-5">
+    <section className="mt-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight">
+          <h2 className="font-serif text-[26px] font-medium tracking-[-0.01em] text-[#171717]">
             Prakiraan {summary.days} hari
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
@@ -627,7 +609,7 @@ function ForecastSection({
                 }.`}
           </p>
         </div>
-        <span className="rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[11px] text-[#6B6B6B]">
+        <span className="app-glass-pill rounded-full px-3.5 py-1.5 text-[11px] text-[#5E6660]">
           {formatLocation(forecast.location)}
         </span>
       </div>
@@ -657,10 +639,10 @@ function ForecastDayCard({ day, index }: { day: ForecastDay; index: number }) {
   const marginal = day.warnings.includes("marginal_conditions");
 
   return (
-    <article className="flex flex-col rounded-3xl border border-[#E5E7E1] bg-white p-5">
+    <article className="app-card flex flex-col p-5">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-[10px] font-semibold tracking-[0.12em] text-[#8A928B] uppercase">
+          <p className="app-eyebrow text-[#8A928B]">
             {formatDay(day.date, index)}
           </p>
           <p className="mt-1 text-sm font-semibold">
@@ -719,9 +701,9 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
   ].filter((row) => row.value && row.value !== "—");
 
   return (
-    <section className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
-      <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
-        <h2 className="text-lg font-semibold tracking-tight">
+    <section className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className="app-card p-6 sm:p-7">
+        <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em] text-[#171717]">
           Kebutuhan tumbuh
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-[#6B6B6B]">
@@ -730,7 +712,7 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
 
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">
           {rows.map((row) => (
-            <div key={row.label} className="rounded-2xl bg-[#F7F8F5] px-4 py-3">
+            <div key={row.label} className="rounded-2xl bg-[#F7F7F2] px-4 py-3.5">
               <dt className="text-[11px] text-[#8A928B]">{row.label}</dt>
               <dd className="mt-1 text-sm font-semibold text-[#2B2B2B]">
                 {row.value}
@@ -740,14 +722,16 @@ function NeedsSection({ entry }: { entry: KatalogEntry }) {
         </dl>
       </div>
 
-      <div className="rounded-3xl border border-[#E5E7E1] bg-white p-6 sm:p-7">
-        <h2 className="text-lg font-semibold tracking-tight">Catatan tanah</h2>
+      <div className="app-card p-6 sm:p-7">
+        <h2 className="font-serif text-[23px] font-medium tracking-[-0.01em] text-[#171717]">
+          Catatan tanah
+        </h2>
         <p className="mt-2 text-sm leading-relaxed text-[#5E5E5E]">
           {entry.soil}
         </p>
 
-        <div className="mt-5 rounded-2xl bg-[#F1F7E4] p-4">
-          <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#4B6B00]">
+        <div className="mt-5 rounded-[20px] border border-[#DCEAC0] bg-[#F3F8E8] p-4">
+          <p className="app-eyebrow flex items-center gap-1.5 text-[#4B6B00]">
             <Sparkles aria-hidden="true" size={12} />
             Sumber data
           </p>
@@ -792,8 +776,8 @@ function CheckCard({ check }: { check: PlantSuitabilityCheck }) {
   const StatusIcon = status.icon;
 
   return (
-    <div className="flex items-start gap-3 rounded-2xl border border-[#EEF0EB] bg-[#FCFCFA] p-3.5">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#5B665F] ring-1 ring-[#EEF0EB]">
+    <div className="flex items-start gap-3 rounded-[18px] border border-[#E7E8E0] bg-[#FAFAF8] p-3.5">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#5B665F] ring-1 ring-[#E7E8E0]">
         <FieldIcon aria-hidden="true" size={16} />
       </span>
 
@@ -839,8 +823,10 @@ function StatusBadge({
 
 function ConfidenceBadge({
   confidence,
+  dark = false,
 }: {
   confidence: "low" | "normal" | "unknown";
+  dark?: boolean;
 }) {
   if (confidence === "unknown") return null;
 
@@ -849,7 +835,13 @@ function ConfidenceBadge({
   return (
     <span
       className={`text-[10px] font-medium ${
-        low ? "text-[#8A5B00]" : "text-[#6B6B6B]"
+        dark
+          ? low
+            ? "text-[#F0C48A]"
+            : "text-white/55"
+          : low
+            ? "text-[#8A5B00]"
+            : "text-[#6B6B6B]"
       }`}
     >
       {low ? "Keyakinan rendah" : "Keyakinan normal"}
@@ -862,7 +854,7 @@ function Warnings({ warnings }: { warnings: string[] }) {
   if (unique.length === 0) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border border-[#F0E4C8] bg-[#FDF8EC] p-4">
+    <div className="mt-4 rounded-[18px] border border-[#F0E4C8] bg-[#FDF8EC] p-4">
       <p className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8A5B00]">
         <Info aria-hidden="true" size={12} />
         Catatan
@@ -878,7 +870,7 @@ function Warnings({ warnings }: { warnings: string[] }) {
 
 function InfoChip({ label, value }: { label: string; value: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7E1] bg-[#F7F8F5] px-3 py-1.5 text-[11px] text-[#8A928B]">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E8E0] bg-[#F7F7F2] px-3 py-1.5 text-[11px] text-[#8A928B]">
       {label}
       <span className="font-semibold text-[#2B2B2B]">{value}</span>
     </span>
@@ -887,9 +879,9 @@ function InfoChip({ label, value }: { label: string; value: string }) {
 
 function AnalysisShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-[#FFFFFF] text-[#171717]">
+    <main className="app-canvas min-h-screen text-[#171717]">
       <SiteNav />
-      <div className="mx-auto w-full max-w-[1120px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+      <div className="mx-auto w-full max-w-[1320px] px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         {children}
       </div>
     </main>

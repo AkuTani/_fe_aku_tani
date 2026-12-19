@@ -19,7 +19,7 @@ import { useEffect, useState } from "react";
 import { parseRetryAfter, RATE_LIMIT_ERROR_TITLE } from "@/lib/rate-limit";
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-gray-200 bg-white text-sm outline-none transition placeholder:text-gray-400 focus:border-[#3F7D26] focus:ring-2 focus:ring-[#3F7D26]/15";
+  "h-12 w-full rounded-[14px] border border-[#E4E4E4] bg-[#FBFBFB] text-sm text-[#171717] outline-none transition placeholder:text-[#9AA29B] focus:border-[#3F7D26] focus:bg-white focus:ring-2 focus:ring-[#3F7D26]/12";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -112,9 +112,9 @@ export default function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-9 space-y-5" noValidate>
+    <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate>
       <div className="flex flex-col gap-2" data-anim="form-field">
-        <label htmlFor="email" className="text-sm font-medium">
+        <label htmlFor="email" className="text-[13px] font-medium text-[#1A1A1A]">
           Alamat email
         </label>
 
@@ -136,12 +136,12 @@ export default function LoginForm() {
 
       <div data-anim="form-field">
         <div className="flex items-center justify-between gap-3">
-          <label htmlFor="password" className="text-sm font-medium">
+          <label htmlFor="password" className="text-[13px] font-medium text-[#1A1A1A]">
             Kata sandi
           </label>
           <button
             type="button"
-            className="text-xs font-semibold text-[#3F7D26] transition hover:underline"
+            className="text-xs font-semibold text-[#9A4A2C] transition hover:underline"
           >
             Lupa kata sandi?
           </button>
@@ -180,7 +180,7 @@ export default function LoginForm() {
       {showError || showRateLimit ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2.5 rounded-[16px] border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-sm text-[#8A3B2E]"
         >
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
           <div>
@@ -198,7 +198,7 @@ export default function LoginForm() {
         type="submit"
         disabled={isSubmitting || isRateLimited}
         data-anim="submit"
-        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-wait disabled:opacity-70"
+        className="group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-wait disabled:opacity-60"
       >
         {isRateLimited
           ? `Coba lagi dalam ${retryAfter} detik`
@@ -215,7 +215,7 @@ export default function LoginForm() {
         Belum memiliki akun?{" "}
         <Link
           href="/register"
-          className="font-semibold text-[#3F7D26] transition hover:underline"
+          className="font-semibold text-[#4B6B00] transition hover:text-[#3F7D26] hover:underline"
         >
           Daftar sekarang
         </Link>

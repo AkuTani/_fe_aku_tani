@@ -23,7 +23,7 @@ function PaginationContent({
   return (
     <ul
       data-slot="pagination-content"
-      className={cn("flex items-center gap-0.5", className)}
+      className={cn("flex items-center gap-1 rounded-full border border-[#E7E8E0] bg-white/80 p-1 shadow-[0_1px_2px_rgba(31,42,36,0.04)]", className)}
       {...props}
     />
   )
@@ -46,9 +46,13 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <Button
-      variant={isActive ? "outline" : "ghost"}
+      variant="ghost"
       size={size}
-      className={cn(className)}
+      className={cn(
+        "rounded-full text-[#5E6660] hover:bg-[#F3F5EF] hover:text-[#171717]",
+        isActive && "bg-[#0A0A0A] text-white hover:bg-[#1B2A10] hover:text-white",
+        className
+      )}
       nativeButton={false}
       render={
         <a

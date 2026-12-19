@@ -5,7 +5,7 @@ export function PestDisclaimer({ compact = false }: { compact?: boolean }) {
     return (
       <div
         role="note"
-        className="flex items-start gap-2.5 rounded-2xl border border-[#F0E4C8] bg-[#FDF8EC] px-4 py-3 text-xs leading-relaxed text-[#7A5B12]"
+        className="flex items-start gap-2.5 rounded-[22px] border border-[#F0E4C8] bg-[#FDF8EC] px-4 py-3.5 text-xs leading-relaxed text-[#7A5B12]"
       >
         <ShieldAlert
           aria-hidden="true"
@@ -26,7 +26,7 @@ export function PestDisclaimer({ compact = false }: { compact?: boolean }) {
   return (
     <section
       aria-label="Disclaimer hasil scan"
-      className="flex items-start gap-3 rounded-2xl border border-[#F0E4C8] bg-[#FDF8EC] px-4 py-3.5 text-[#7A5B12] sm:px-5"
+      className="flex items-start gap-3 rounded-[22px] border border-[#F0E4C8] bg-[#FDF8EC] px-4 py-4 text-[#7A5B12] sm:px-5"
     >
       <ShieldAlert
         aria-hidden="true"

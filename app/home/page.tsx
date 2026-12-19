@@ -24,6 +24,8 @@ import { type KatalogTanaman } from "@/lib/katalog-tanaman";
 import { SiteNav } from "@/components/site-nav";
 import { HomeAssistant } from "@/components/home-assistant";
 import { PageLoader } from "@/components/page-loader";
+import { AppFooter } from "@/components/app-footer";
+import { PlantPhoto } from "@/components/plant-photo";
 
 function titleCase(value: string | null | undefined) {
   if (!value) return "";
@@ -198,22 +200,20 @@ export default function Home() {
         : "API BMKG · MENUNGGU";
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#FFFFFF] text-[#171717]">
+    <main className="app-canvas flex min-h-screen flex-col text-[#171717]">
       <SiteNav user={user} onLogout={handleLogout} />
 
-      <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-6 sm:px-6 sm:py-7 lg:px-8">
-        <div className="grid gap-5 md:grid-cols-[minmax(0,0.72fr)_minmax(0,1fr)]">
-          <section className="flex flex-col rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
+      <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1fr)]">
+          <section className="app-card flex flex-col p-6 sm:p-7">
             <div className="flex items-start justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E9F4E9] text-[#1F7A44]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
                   <MapPin aria-hidden="true" size={17} strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-semibold tracking-[0.12em] text-[#6B6B6B] uppercase">
-                    Lokasi Lahan
-                  </p>
-                  <p className="mt-0.5 truncate font-mono text-[10px] text-[#8A8A8A]">
+                  <p className="app-eyebrow text-[#4B6B00]">Lokasi Lahan</p>
+                  <p className="mt-1 truncate font-mono text-[10px] text-[#8A928B]">
                     adm4: {user.adm4 || "—"}
                   </p>
                 </div>
@@ -221,24 +221,24 @@ export default function Home() {
 
               <Link
                 href="/profil"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1]"
+                className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E7E8E0] bg-white/80 px-3.5 py-2 text-[10px] font-semibold text-[#2B2B2B] transition hover:border-[#B9C9A6] hover:text-[#3F7D26]"
               >
                 <MapPin aria-hidden="true" size={11} />
                 Ubah
               </Link>
             </div>
 
-            <h1 className="mt-6 text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] sm:text-[32px]">
+            <h1 className="mt-6 font-serif text-[clamp(2rem,3vw,2.65rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#171717]">
               {regionTitle}
             </h1>
             <p className="mt-2 text-sm text-[#6B6B6B]">{regionSubtitle}</p>
 
             <div className="mt-auto pt-6">
-              <div className="flex items-start gap-2 border-t border-[#EDEFEA] pt-4 text-[12px] leading-relaxed text-[#5E5E5E]">
+              <div className="flex items-start gap-2 border-t border-[#E7E8E0] pt-4 text-[12px] leading-relaxed text-[#5E5E5E]">
                 <MapPin
                   aria-hidden="true"
                   size={14}
-                  className="mt-0.5 shrink-0 text-[#8A8A8A]"
+                  className="mt-0.5 shrink-0 text-[#8A928B]"
                 />
                 <span>{address}</span>
               </div>
@@ -247,25 +247,25 @@ export default function Home() {
 
           <section
             aria-label="Telemetri cuaca BMKG"
-            className="rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6"
+            className="app-card rounded-[26px] p-5 sm:p-7"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E9F7EE] px-2.5 py-1 text-[10px] font-semibold tracking-[0.06em] text-[#1F7A44] uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DCEAC0] bg-[#F3F8E8] px-3 py-1 font-mono text-[9px] font-semibold tracking-[0.1em] text-[#4B6B00] uppercase">
                 <Leaf aria-hidden="true" size={11} />
                 Telemetry BMKG Aktif
               </span>
-              <span className="font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] uppercase">
+              <span className="font-mono text-[9px] tracking-[0.14em] text-[#8A928B] uppercase">
                 {apiStatus}
               </span>
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-[1.08fr_0.92fr_0.92fr] sm:grid-rows-2">
-              <div className="flex min-h-[155px] flex-col justify-between rounded-xl bg-[#F6F7F4] p-4 sm:row-span-2">
+              <div className="flex min-h-[160px] flex-col justify-between rounded-[20px] border border-[#E7E8E0] bg-[#F7F7F2] p-5 sm:row-span-2">
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-[11px] text-[#7A7A7A]">
+                  <span className="text-[11px] text-[#6B746D]">
                     Suhu &amp; Cuaca
                   </span>
-                  <span className="text-[#5B6B60]">
+                  <span className="text-[#4B6B00]">
                     {weather ? (
                       <WeatherGlyph
                         description={weather.description}
@@ -278,9 +278,11 @@ export default function Home() {
                 </div>
 
                 <div className="mt-6">
-                  <p className="text-[42px] leading-none font-semibold tracking-[-0.04em]">
+                  <p className="text-[46px] leading-none font-medium tracking-[-0.04em] text-[#171717]">
                     {weather ? Math.round(weather.temp) : "—"}
-                    <span className="align-top text-lg font-medium">°C</span>
+                    <span className="align-top text-lg font-medium text-[#4B6B00]">
+                      °C
+                    </span>
                   </p>
                   <p className="mt-2 text-sm font-medium text-[#2B2B2B]">
                     {weatherDescription}
@@ -312,14 +314,14 @@ export default function Home() {
             </div>
 
             {weatherError ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF4F1] px-3 py-2.5">
-                <p className="text-[11px] text-[#8A5A4A]">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[18px] border border-[#F0E4C8] bg-[#FDF8EC] px-3.5 py-2.5">
+                <p className="text-[11px] text-[#7A5B12]">
                   Data cuaca gagal dimuat.
                 </p>
                 <button
                   type="button"
                   onClick={() => setWeatherKey((key) => key + 1)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#2B2B2B] ring-1 ring-[#EADFD9] transition hover:bg-[#FFF8F5]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E8D5A8] bg-white px-3 py-1.5 text-[10px] font-semibold text-[#7A5B12] transition hover:bg-[#FBF1DA]"
                 >
                   <RefreshCw aria-hidden="true" size={11} />
                   Coba lagi
@@ -329,93 +331,104 @@ export default function Home() {
           </section>
         </div>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_390px]">
+        <div className="mt-8 grid gap-6 md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_390px]">
           <section aria-labelledby="rekomendasi-heading">
             <div>
               <h2
                 id="rekomendasi-heading"
-                className="text-2xl font-semibold tracking-[-0.02em] sm:text-[26px]"
+                className="font-serif text-[clamp(2rem,3.4vw,2.6rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]"
               >
-                Cari Tanaman Sekarang
+                Cari <em className="italic text-[#9A4A2C]">Tanaman</em> Sekarang
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#6B6B6B]">
                 Rekomendasi beberapa tanaman, klik untuk mendapatkan detail
                 informasi
               </p>
-              <span className="mt-3 inline-flex rounded-full border border-[#E5E7E1] bg-white px-3 py-1.5 text-[10px] text-[#6B6B6B]">
+              <span className="app-glass-pill mt-3 inline-flex rounded-full px-3.5 py-1.5 font-mono text-[10px] text-[#6B6B6B]">
                 {recommendations.length} dari {plants.length} tanaman
               </span>
             </div>
 
             {topPlant ? (
-              <article className="mt-4 rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
-                <p className="text-[10px] font-semibold tracking-[0.14em] text-[#1F7A44] uppercase">
-                  Peringkat #1 · Kecocokan tertinggi
-                </p>
-                <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-                  {topPlant.name}
-                </h3>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
-                  {heroDescription}
-                </p>
+              <article className="app-card mt-5 overflow-hidden">
+                <div className="flex flex-col sm:flex-row">
+                  <div className="relative h-44 w-full shrink-0 overflow-hidden bg-[#EBF4D3] sm:order-last sm:h-auto sm:w-[230px] sm:border-l sm:border-[#E7E8E0]">
+                    <PlantPhoto
+                      src={topPlant.image}
+                      alt={`Foto ${topPlant.name}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 p-6 sm:p-7">
+                    <p className="app-eyebrow text-[#4B6B00]">
+                      Peringkat #1 · Kecocokan tertinggi
+                    </p>
+                    <h3 className="mt-2 font-serif text-[clamp(1.75rem,2.6vw,2.15rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#171717]">
+                      {topPlant.name}
+                    </h3>
+                    <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
+                      {heroDescription}
+                    </p>
 
-                <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <span className="inline-flex rounded-full bg-[#1E9E55] px-3 py-1 text-[11px] font-semibold text-white">
-                    {topPlant.score === null
-                      ? "Data terbatas"
-                      : `${topPlant.score}% cocok`}
-                  </span>
-                  <Link
-                    href={`/tanaman/${topPlant.slug}`}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1F7A44] hover:underline"
-                  >
-                    Lihat detail tanaman
-                    <ArrowRight aria-hidden="true" size={12} />
-                  </Link>
-                </div>
+                    <div className="mt-4 flex flex-wrap items-center gap-3">
+                      <span className="inline-flex rounded-full bg-[#E7F2D4] px-3.5 py-1.5 text-[11px] font-semibold text-[#4B6B00]">
+                        {topPlant.score === null
+                          ? "Data terbatas"
+                          : `${topPlant.score}% cocok`}
+                      </span>
+                      <Link
+                        href={`/tanaman/${topPlant.slug}`}
+                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4B6B00] transition hover:text-[#3F7D26] hover:underline"
+                      >
+                        Lihat detail tanaman
+                        <ArrowRight aria-hidden="true" size={12} />
+                      </Link>
+                    </div>
 
-                <div className="mt-5 border-t border-[#EDEFEA] pt-4">
-                  <div className="flex flex-wrap gap-2">
-                    {topPlant.temp !== "—" ? (
-                      <IdealChip
-                        tone="green"
-                        label={`Suhu optimal: ${topPlant.temp}`}
-                      />
-                    ) : null}
-                    {topPlant.humidity !== "—" ? (
-                      <IdealChip
-                        label={`Kelembapan: ${topPlant.humidity}`}
-                      />
-                    ) : null}
-                    {topPlant.light !== "—" ? (
-                      <IdealChip label={`Cahaya: ${topPlant.light}`} />
-                    ) : null}
-                    {topPlant.rainfall !== "—" ? (
-                      <IdealChip
-                        label={`Curah hujan: ${topPlant.rainfall}`}
-                      />
-                    ) : null}
-                    {topPlant.months !== "—" ? (
-                      <IdealChip label={`Bulan tanam: ${topPlant.months}`} />
-                    ) : null}
+                    <div className="mt-5 border-t border-[#E7E8E0] pt-4">
+                      <div className="flex flex-wrap gap-2">
+                        {topPlant.temp !== "—" ? (
+                          <IdealChip
+                            tone="green"
+                            label={`Suhu optimal: ${topPlant.temp}`}
+                          />
+                        ) : null}
+                        {topPlant.humidity !== "—" ? (
+                          <IdealChip
+                            label={`Kelembapan: ${topPlant.humidity}`}
+                          />
+                        ) : null}
+                        {topPlant.light !== "—" ? (
+                          <IdealChip label={`Cahaya: ${topPlant.light}`} />
+                        ) : null}
+                        {topPlant.rainfall !== "—" ? (
+                          <IdealChip
+                            label={`Curah hujan: ${topPlant.rainfall}`}
+                          />
+                        ) : null}
+                        {topPlant.months !== "—" ? (
+                          <IdealChip label={`Bulan tanam: ${topPlant.months}`} />
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </article>
             ) : (
-              <article className="mt-4 rounded-2xl border border-dashed border-[#DCEAC0] bg-white p-5 text-sm text-[#6B6B6B] sm:p-6">
+              <article className="app-card mt-5 border-dashed border-[#DCEAC0] p-6 text-sm text-[#6B6B6B]">
                 Belum ada tanaman yang bisa direkomendasikan. Coba muat ulang
                 katalog.
                 <button
                   type="button"
                   onClick={retry}
-                  className="ml-2 font-semibold text-[#1F7A44] hover:underline"
+                  className="ml-2 font-semibold text-[#4B6B00] hover:underline"
                 >
                   Muat ulang
                 </button>
               </article>
             )}
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {otherRecommendations.map((item, index) => (
                 <RecommendationCard
                   key={item.id ?? item.slug}
@@ -425,14 +438,14 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="mt-3 rounded-xl border border-[#E5E7E1] bg-white p-5">
-              <p className="text-[12px] leading-relaxed text-[#5E5E5E]">
+            <div className="app-card-soft mt-4 flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
+              <p className="text-[12.5px] leading-relaxed text-[#5E5E5E]">
                 Lihat daftar lengkap {plants.length} tanaman dengan filter suhu,
                 hujan, dan bulan tanam.
               </p>
               <Link
                 href="/tanaman"
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626]"
+                className="app-btn-primary shrink-0"
               >
                 Lihat semua data tanaman
                 <ArrowRight aria-hidden="true" size={14} />
@@ -447,14 +460,7 @@ export default function Home() {
         </div>
       </div>
 
-      <footer className="border-t border-[#E5E7E1] bg-white">
-        <div className="mx-auto flex w-full max-w-[1320px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-[10px] text-[#8A8A8A] sm:px-6 sm:text-[11px] lg:px-8">
-          <p>© 2026 AkuTani · Dashboard Iklim &amp; Komoditas</p>
-          <p className="font-mono tracking-[0.14em] uppercase">
-            Iklim · Tanaman · Presisi
-          </p>
-        </div>
-      </footer>
+      <AppFooter label="© 2026 AkuTani · Dashboard Iklim & Komoditas" />
     </main>
   );
 }
@@ -471,14 +477,14 @@ function MetricCard({
   accent?: boolean;
 }) {
   return (
-    <div className="rounded-xl bg-[#F6F7F4] p-3.5">
+    <div className="rounded-[18px] border border-[#E7E8E0] bg-[#F7F7F2] p-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-[#7A7A7A]">{label}</span>
-        <span className="text-[#6B7A6F]">{icon}</span>
+        <span className="text-[11px] text-[#6B746D]">{label}</span>
+        <span className="text-[#4B6B00]">{icon}</span>
       </div>
       <p
-        className={`mt-4 text-[22px] leading-none font-semibold tracking-[-0.02em] ${
-          accent ? "text-[#1F8A4C]" : "text-[#1B1B1B]"
+        className={`mt-4 text-[23px] leading-none font-medium tracking-[-0.03em] ${
+          accent ? "text-[#1F7A44]" : "text-[#171717]"
         }`}
       >
         {value}
@@ -492,8 +498,8 @@ function IdealChip({ label, tone }: { label: string; tone?: "green" }) {
     <span
       className={`rounded-full border px-3 py-1.5 text-[10px] ${
         tone === "green"
-          ? "border-[#D7EBDD] bg-[#EFF8F2] text-[#2B6B45]"
-          : "border-[#E5E7E1] bg-[#F7F8F5] text-[#6B6B6B]"
+          ? "border-[#DCEAC0] bg-[#F3F8E8] text-[#4B6B00]"
+          : "border-[#E7E8E0] bg-[#F7F7F2] text-[#6B6B6B]"
       }`}
     >
       {label}
@@ -511,21 +517,32 @@ function RecommendationCard({
   return (
     <Link
       href={`/tanaman/${plant.slug}`}
-      className="group rounded-xl border border-[#E5E7E1] bg-white p-4 transition hover:-translate-y-0.5 hover:border-[#C9D8BD] hover:shadow-[0_8px_20px_rgba(20,40,25,0.06)]"
+      className="app-card group flex flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-[#CFE3AE] hover:shadow-[0_12px_28px_rgba(31,42,36,0.08)]"
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] text-[#8A8A8A]">#{rank}</span>
-        <span className="rounded-full bg-[#E9F7EE] px-2 py-0.5 text-[10px] font-semibold text-[#1F7A44]">
-          {plant.score === null ? "Data terbatas" : `${plant.score}%`}
-        </span>
+      <div className="relative h-28 w-full overflow-hidden bg-[#EBF4D3]">
+        <PlantPhoto
+          src={plant.image}
+          alt={`Foto ${plant.name}`}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+        />
       </div>
-      <h3 className="mt-2 text-base font-semibold tracking-[-0.01em]">
-        {plant.name}
-      </h3>
-      <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[#6B6B6B]">
-        {plant.description}
-      </p>
-      <p className="mt-2 text-[10px] text-[#8A928B]">{plant.temp}</p>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[10px] text-[#8A928B]">#{rank}</span>
+          <span className="rounded-full bg-[#E7F2D4] px-2 py-0.5 text-[10px] font-semibold text-[#4B6B00]">
+            {plant.score === null ? "Data terbatas" : `${plant.score}%`}
+          </span>
+        </div>
+        <h3 className="mt-2 font-serif text-[19px] font-medium leading-tight tracking-[-0.01em] text-[#171717]">
+          {plant.name}
+        </h3>
+        <p className="mt-1.5 line-clamp-2 text-[11.5px] leading-relaxed text-[#6B6B6B]">
+          {plant.description}
+        </p>
+        <p className="mt-2.5 font-mono text-[10px] text-[#8A928B]">
+          {plant.temp}
+        </p>
+      </div>
     </Link>
   );
 }

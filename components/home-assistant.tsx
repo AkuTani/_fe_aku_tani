@@ -107,37 +107,37 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
   return (
     <aside
       aria-label="Asisten AkuTani"
-      className="flex h-[min(620px,calc(100vh-6rem))] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-[#E5E7E1] bg-white md:sticky md:top-20 md:self-start"
+      className="app-card flex h-[min(620px,calc(100vh-6rem))] min-h-[420px] flex-col overflow-hidden md:sticky md:top-24 md:self-start"
     >
       <div className="flex items-start justify-between gap-3 p-5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0C0C0C] text-white">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0E1511] text-[#8BD267]">
             <Bot aria-hidden="true" size={19} strokeWidth={1.8} />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-semibold tracking-tight">
+            <h2 className="truncate font-serif text-[18px] font-medium tracking-[-0.01em] text-[#171717]">
               Asisten AkuTani
             </h2>
-            <p className="mt-0.5 truncate text-[11px] text-[#7A7A7A]">
+            <p className="mt-0.5 truncate text-[11px] text-[#6B746D]">
               Tanya fitur &amp; alur sistem
             </p>
           </div>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#E9F7EE] px-2.5 py-1 text-[10px] font-semibold text-[#1F7A44]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#25A35A]" />
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DCEAC0] bg-[#F3F8E8] px-2.5 py-1 text-[10px] font-semibold text-[#4B6B00]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#6FA43A]" />
           Aktif
         </span>
       </div>
 
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto border-y border-[#EEF0EB] bg-[#FCFCFA] px-4 py-5 sm:px-5"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto border-y border-[#E7E8E0] bg-[#FAFAF8] px-4 py-5 sm:px-5"
       >
         <div className="flex flex-col items-start">
-          <span className="mb-1.5 pl-1 text-[10px] text-[#1F7A44]">
+          <span className="mb-1.5 pl-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[#4B6B00]">
             AkuTani Bot
           </span>
-          <p className="max-w-[92%] rounded-2xl border border-[#E8EAE5] bg-white px-3.5 py-3 text-[12px] leading-relaxed text-[#2B2B2B]">
+          <p className="max-w-[92%] rounded-2xl border border-[#E7E8E0] bg-white px-3.5 py-3 text-[12px] leading-relaxed text-[#2B2B2B]">
             {welcome}
           </p>
         </div>
@@ -154,8 +154,8 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
             <span
               className={`mb-1.5 text-[10px] ${
                 message.role === "user"
-                  ? "pr-1 text-[#8A8A8A]"
-                  : "pl-1 text-[#1F7A44]"
+                  ? "pr-1 text-[#8A928B]"
+                  : "pl-1 font-mono uppercase tracking-[0.1em] text-[#4B6B00]"
               }`}
             >
               {message.role === "user" ? "Anda" : "AkuTani Bot"}
@@ -163,8 +163,8 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
             <p
               className={`max-w-[92%] rounded-2xl px-3.5 py-3 text-[12px] leading-relaxed ${
                 message.role === "user"
-                  ? "bg-[#0C0C0C] text-white"
-                  : "border border-[#E8EAE5] bg-white text-[#2B2B2B]"
+                  ? "bg-[#0A0A0A] text-white"
+                  : "border border-[#E7E8E0] bg-white text-[#2B2B2B]"
               }`}
             >
               {message.text}
@@ -174,19 +174,19 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
 
         {pending ? (
           <div className="flex flex-col items-start">
-            <span className="mb-1.5 pl-1 text-[10px] text-[#1F7A44]">
+            <span className="mb-1.5 pl-1 font-mono text-[9px] uppercase tracking-[0.1em] text-[#4B6B00]">
               AkuTani Bot
             </span>
-            <span className="inline-flex items-center gap-1 rounded-2xl border border-[#E8EAE5] bg-white px-3.5 py-3">
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A] [animation-delay:-0.2s]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A] [animation-delay:-0.1s]" />
-              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A8A8A]" />
+            <span className="inline-flex items-center gap-1 rounded-2xl border border-[#E7E8E0] bg-white px-3.5 py-3">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A928B] [animation-delay:-0.2s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A928B] [animation-delay:-0.1s]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#8A928B]" />
             </span>
           </div>
         ) : null}
 
         {showError || isRateLimited ? (
-          <p className="flex items-start gap-2 rounded-xl bg-[#FAF4F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#8A5A4A]">
+          <p className="flex items-start gap-2 rounded-2xl border border-[#F0E4C8] bg-[#FDF8EC] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#8A5B00]">
             <AlertCircle
               aria-hidden="true"
               size={13}
@@ -199,7 +199,7 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
         ) : null}
 
         {needsLogin ? (
-          <p className="rounded-xl bg-[#FAF4F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#8A5A4A]">
+          <p className="rounded-2xl border border-[#F0D9D2] bg-[#FDF7F5] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#8A3B2E]">
             Sesi kamu sudah berakhir.{" "}
             <Link href="/login" className="font-semibold underline">
               Masuk ulang
@@ -219,7 +219,7 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
                 setInput(suggestion);
                 inputRef.current?.focus();
               }}
-              className="rounded-full border border-[#E5E7E1] bg-white px-2.5 py-1 text-[10px] font-medium text-[#5B5B5B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] hover:text-[#1F2A24]"
+              className="rounded-full border border-[#E7E8E0] bg-white px-2.5 py-1 text-[10px] font-medium text-[#5B665F] transition hover:border-[#CFE3AE] hover:bg-[#F3F8E8] hover:text-[#2E4A32]"
             >
               {suggestion}
             </button>
@@ -245,13 +245,13 @@ export function HomeAssistant({ regionLabel, weather }: HomeAssistantProps) {
               : "Tanya asisten AkuTani..."
           }
           aria-label="Tanya asisten AkuTani"
-          className="h-10 min-w-0 flex-1 rounded-full border border-[#E5E7E1] bg-[#FAFAF8] px-4 text-[12px] text-[#1B1B1B] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#BFCBB6] focus:bg-white focus:ring-2 focus:ring-black/5 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-10 min-w-0 flex-1 rounded-full border border-[#E7E8E0] bg-[#FAFAF8] px-4 text-[12px] text-[#1B1B1B] outline-none transition placeholder:text-[#9A9A9A] focus:border-[#3F7D26] focus:bg-white focus:ring-2 focus:ring-[#3F7D26]/10 disabled:cursor-not-allowed disabled:opacity-60"
         />
         <button
           type="submit"
           aria-label="Kirim pertanyaan"
           disabled={!input.trim() || pending || isRateLimited}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0C0C0C] text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0A0A0A] text-white transition hover:bg-[#1B2A10] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Send aria-hidden="true" size={15} />
         </button>

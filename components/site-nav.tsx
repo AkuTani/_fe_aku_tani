@@ -27,8 +27,6 @@ type SiteNavProps = {
 };
 
 export function SiteNav({ user, onLogout }: SiteNavProps) {
-  // Halaman yang sudah punya data sesi (mis. Home) mengirim `user` langsung.
-  // Halaman lain memakai jalur sesi mandiri di bawah supaya nav tetap lengkap.
   if (user !== undefined) {
     return <NavShell user={user} onLogout={onLogout} />;
   }
@@ -53,12 +51,12 @@ function NavShell({ user, loading, onLogout }: NavShellProps) {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E7E9E4] bg-white/95 backdrop-blur">
-      <div className="mx-auto grid h-16 w-full max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6">
+    <header className="pointer-events-none sticky top-0 z-40 pt-3">
+      <div className="mx-auto grid min-h-12 w-full max-w-[1320px] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:px-6">
         <Link
           href="/home"
           aria-label="AkuTani, ke halaman utama"
-          className="flex min-w-0 items-center gap-2 justify-self-start"
+          className="app-glass-pill focus-ring pointer-events-auto flex min-w-0 shrink-0 items-center gap-2 justify-self-start rounded-full py-1.5 pl-2 pr-3.5"
         >
           <Image
             src="/logo-wordmark.png"
@@ -66,16 +64,13 @@ function NavShell({ user, loading, onLogout }: NavShellProps) {
             width={753}
             height={461}
             priority
-            className="h-10 w-auto object-contain sm:h-12"
+            className="h-8 w-auto object-contain sm:h-9"
           />
-          <span className="hidden rounded-full bg-[#F3F3F1] px-2 py-0.5 font-mono text-[9px] tracking-[0.12em] text-[#8A8A8A] uppercase md:inline">
-            Logo
-          </span>
         </Link>
 
         <nav
           aria-label="Navigasi utama"
-          className="flex items-center gap-0.5 rounded-full border border-[#E8EAE5] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+          className="app-glass-pill pointer-events-auto flex items-center gap-0.5 rounded-full p-1"
         >
           {links.map(({ href, label, icon: Icon }) => {
             const active =
@@ -89,10 +84,10 @@ function NavShell({ user, loading, onLogout }: NavShellProps) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 aria-label={label}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition sm:px-3.5 sm:text-xs ${
+                className={`focus-ring inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-medium transition sm:px-3.5 sm:text-xs ${
                   active
-                    ? "bg-[#0C0C0C] text-white"
-                    : "text-[#5E5E5E] hover:bg-[#F4F4F2] hover:text-[#1B1B1B]"
+                    ? "bg-[#0A0A0A] text-white shadow-[0_2px_6px_rgba(10,10,10,0.16)]"
+                    : "text-[#4E5A52] hover:bg-white/55 hover:text-[#1B1B1B]"
                 }`}
               >
                 <Icon aria-hidden="true" size={14} />
@@ -102,29 +97,31 @@ function NavShell({ user, loading, onLogout }: NavShellProps) {
           })}
         </nav>
 
-        <div className="flex min-w-0 items-center gap-2 justify-self-end sm:gap-4">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2 justify-self-end">
           {loading ? (
-            <span className="h-7 w-20 animate-pulse rounded-full bg-[#F1F1EF]" />
+            <div className="app-glass-pill flex items-center gap-1.5 rounded-full p-1.5 pl-3">
+              <span className="h-4 w-16 animate-pulse rounded-full bg-[#E7E8E0]" />
+              <span className="h-7 w-12 animate-pulse rounded-full bg-[#E7E8E0]" />
+            </div>
           ) : user ? (
-            <span className="hidden max-w-[150px] truncate rounded-full bg-[#F3F3F1] px-3 py-1.5 text-[11px] text-[#5E5E5E] sm:inline-flex">
-              @{user.username}
-            </span>
-          ) : null}
-
-          {loading ? (
-            <span className="h-7 w-12 animate-pulse rounded-full bg-[#F1F1EF]" />
-          ) : user && onLogout ? (
-            <button
-              type="button"
-              onClick={onLogout}
-              className="text-xs font-medium text-[#3E3E3E] transition hover:text-black sm:text-[13px]"
-            >
-              Keluar
-            </button>
+            <div className="app-glass-pill flex min-w-0 items-center gap-1 rounded-full p-1 pl-3">
+              <span className="hidden max-w-[150px] truncate text-[11px] font-medium text-[#4E5A52] sm:inline-flex">
+                @{user.username}
+              </span>
+              {onLogout ? (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="focus-ring rounded-full px-3 py-1.5 text-[11px] font-semibold text-[#2E3B33] transition hover:bg-white/60 hover:text-[#0A0A0A] sm:text-xs"
+                >
+                  Keluar
+                </button>
+              ) : null}
+            </div>
           ) : (
             <Link
               href="/login"
-              className="rounded-full bg-[#0C0C0C] px-3.5 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#262626] sm:text-xs"
+              className="focus-ring rounded-full bg-[#0A0A0A] px-4 py-2 text-[11px] font-semibold text-white transition hover:bg-[#1B2A10] sm:text-xs"
             >
               Masuk
             </Link>

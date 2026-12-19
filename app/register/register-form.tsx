@@ -37,9 +37,9 @@ gsap.registerPlugin(useGSAP);
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fieldClass =
-  "h-12 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm outline-none transition placeholder:text-gray-400 focus:border-[#3F7D26] focus:ring-2 focus:ring-[#3F7D26]/15";
+  "h-12 w-full rounded-[14px] border border-[#E4E4E4] bg-[#FBFBFB] px-4 text-sm text-[#171717] outline-none transition placeholder:text-[#9AA29B] focus:border-[#3F7D26] focus:bg-white focus:ring-2 focus:ring-[#3F7D26]/12";
 const inputGroupClass =
-  "h-12 w-full rounded-xl bg-white [--input:#e5e7eb] [--ring:#3f7d26]";
+  "h-12 w-full rounded-[14px] bg-[#FBFBFB] [--input:#e4e4e4] [--ring:#3f7d26]";
 
 function SelectField({
   id,
@@ -62,7 +62,7 @@ function SelectField({
 }) {
   return (
     <div className="min-w-0" data-anim="reg-field">
-      <label htmlFor={id} className="text-sm font-medium">
+      <label htmlFor={id} className="text-[13px] font-medium text-[#1A1A1A]">
         {label}
       </label>
       <div className="relative mt-2">
@@ -464,13 +464,13 @@ export default function RegisterForm() {
         >
           <h1
             data-anim="reg-title"
-            className="text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]"
+            className="font-serif text-[clamp(2.1rem,3vw,2.5rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]"
           >
-            Buat akun AkuTani
+            Buat <em className="italic text-[#9A4A2C]">akun</em> AkuTani
           </h1>
           <p
             data-anim="reg-subtitle"
-            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-gray-500"
+            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-[#6B6B6B]"
           >
             Lengkapi data akun dan lokasi lahan agar rekomendasi tanaman sesuai
             iklim setempat.
@@ -478,14 +478,14 @@ export default function RegisterForm() {
 
           <p
             data-anim="reg-section"
-            className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500"
+            className="app-eyebrow mt-8 text-[#4B6B00]"
           >
             1. Data Akun
           </p>
 
           <div className="mt-4 space-y-4">
             <div data-anim="reg-field">
-              <label htmlFor="username" className="text-sm font-medium">
+              <label htmlFor="username" className="text-[13px] font-medium text-[#1A1A1A]">
                 Username
               </label>
               <div className="mt-2">
@@ -507,7 +507,7 @@ export default function RegisterForm() {
             </div>
 
             <div data-anim="reg-field">
-              <label htmlFor="email" className="text-sm font-medium">
+              <label htmlFor="email" className="text-[13px] font-medium text-[#1A1A1A]">
                 Alamat email
               </label>
               <div className="mt-2">
@@ -529,7 +529,7 @@ export default function RegisterForm() {
             </div>
 
             <div data-anim="reg-field">
-              <label htmlFor="password" className="text-sm font-medium">
+              <label htmlFor="password" className="text-[13px] font-medium text-[#1A1A1A]">
                 Password
               </label>
               <div className="relative mt-2">
@@ -564,7 +564,7 @@ export default function RegisterForm() {
             </div>
 
             <div data-anim="reg-field">
-              <label htmlFor="confirmPassword" className="text-sm font-medium">
+              <label htmlFor="confirmPassword" className="text-[13px] font-medium text-[#1A1A1A]">
                 Konfirmasi password
               </label>
               <div className="relative mt-2">
@@ -605,10 +605,10 @@ export default function RegisterForm() {
 
           <div
             data-anim="reg-note"
-            className="mt-6 flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-[#FAFAF8] px-4 py-3.5"
+            className="mt-6 flex items-start gap-3 rounded-[18px] border border-dashed border-[#DCEAC0] bg-[#F7F7F2] px-4 py-3.5"
           >
             <MapPin size={16} className="mt-0.5 shrink-0 text-[#3F7D26]" />
-            <p className="text-sm leading-relaxed text-gray-600">
+            <p className="text-sm leading-relaxed text-[#5E5E5E]">
               Bagian{" "}
               <span className="font-semibold text-[#1A1A1A]">
                 2. Lokasi Lahan
@@ -627,7 +627,7 @@ export default function RegisterForm() {
           <button
             type="submit"
             data-anim="reg-submit"
-            className="group mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]"
+            className="group mt-7 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#0A0A0A] text-sm font-semibold text-white transition hover:bg-[#1B2A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Lanjut ke Lokasi Lahan
             <ArrowRight
@@ -638,12 +638,12 @@ export default function RegisterForm() {
 
           <p
             data-anim="reg-switch"
-            className="mt-5 text-center text-sm text-gray-500"
+            className="mt-5 text-center text-sm text-[#6B6B6B]"
           >
             Sudah memiliki akun?{" "}
             <Link
               href="/login"
-              className="font-semibold text-[#3F7D26] transition hover:underline"
+              className="font-semibold text-[#4B6B00] transition hover:text-[#3F7D26] hover:underline"
             >
               Masuk di sini
             </Link>
@@ -659,13 +659,13 @@ export default function RegisterForm() {
         >
           <h1
             data-anim="reg-title"
-            className="text-[32px] font-bold leading-tight tracking-tight sm:text-[36px]"
+            className="font-serif text-[clamp(2.1rem,3vw,2.5rem)] font-medium leading-[1.03] tracking-[-0.02em] text-[#171717]"
           >
-            Lokasi Lahan
+            Lokasi <em className="italic text-[#9A4A2C]">Lahan</em>
           </h1>
           <p
             data-anim="reg-subtitle"
-            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-gray-500"
+            className="mt-3 max-w-[440px] text-[15px] leading-relaxed text-[#6B6B6B]"
           >
             Bantu kami menghubungkan telemetri mikroklimat dan prakiraan cuaca
             BMKG untuk lahan Anda.
@@ -673,7 +673,7 @@ export default function RegisterForm() {
 
           <p
             data-anim="reg-section"
-            className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-gray-500"
+            className="app-eyebrow mt-8 text-[#4B6B00]"
           >
             2. Lokasi Lahan
           </p>
@@ -723,9 +723,9 @@ export default function RegisterForm() {
             </div>
 
             <div data-anim="reg-field">
-              <label htmlFor="address" className="text-sm font-medium">
+              <label htmlFor="address" className="text-[13px] font-medium text-[#1A1A1A]">
                 Detail Alamat / Titik Koordinat Lahan{" "}
-                <span className="font-normal text-gray-400">(Opsional)</span>
+                <span className="font-normal text-[#8A928B]">(Opsional)</span>
               </label>
               <div className="mt-2">
                 <InputGroup className={inputGroupClass}>
@@ -746,7 +746,7 @@ export default function RegisterForm() {
           </div>
 
           {adm4 ? (
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-[#CFE6C2] bg-[#F1F8EC] px-4 py-3.5">
+            <div className="mt-5 flex items-start gap-3 rounded-[18px] border border-[#DCEAC0] bg-[#F3F8E8] px-4 py-3.5">
               <CheckCircle2Icon
                 size={16}
                 className="mt-0.5 shrink-0 text-[#3F7D26]"
@@ -756,14 +756,14 @@ export default function RegisterForm() {
                   Kode ADM4: <span className="font-semibold">{adm4}</span>
                 </p>
                 {adm4Label ? (
-                  <p className="mt-1 text-xs text-[#2F5B1E]/70">{adm4Label}</p>
+                  <p className="mt-1 text-xs text-[#4B6B00]/75">{adm4Label}</p>
                 ) : null}
               </div>
             </div>
           ) : (
-            <div className="mt-5 flex items-start gap-3 rounded-xl border border-dashed border-gray-300 bg-[#FAFAF8] px-4 py-3.5">
+            <div className="mt-5 flex items-start gap-3 rounded-[18px] border border-dashed border-[#DCEAC0] bg-[#F7F7F2] px-4 py-3.5">
               <MapPin size={16} className="mt-0.5 shrink-0 text-[#3F7D26]" />
-              <p className="text-sm leading-relaxed text-gray-600">
+              <p className="text-sm leading-relaxed text-[#5E5E5E]">
                 Kode ADM4 akan muncul otomatis setelah kelurahan/desa dipilih.
               </p>
             </div>
@@ -801,7 +801,7 @@ export default function RegisterForm() {
               setSuccess("");
               setStep(1);
             }}
-            className="mt-4 inline-flex items-center justify-center gap-2 self-center text-sm text-gray-400 transition hover:text-[#3F7D26]"
+            className="focus-ring mt-4 inline-flex items-center justify-center gap-2 self-center rounded-full px-3 py-1.5 text-sm text-[#6B6B6B] transition hover:text-[#3F7D26]"
           >
             <ArrowLeft size={14} /> Kembali ke Data Akun
           </button>
@@ -835,7 +835,7 @@ function FormStatus({
       {showError || showRateLimit ? (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          className="flex items-start gap-2.5 rounded-[16px] border border-[#F0D9D2] bg-[#FDF7F5] px-4 py-3 text-sm text-[#8A3B2E]"
         >
           <AlertCircleIcon size={16} className="mt-0.5 shrink-0" />
           <div>
@@ -851,7 +851,7 @@ function FormStatus({
       {success ? (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-xl border border-[#CFE6C2] bg-[#F1F8EC] px-4 py-3 text-sm text-[#2F5B1E]"
+          className="flex items-start gap-2.5 rounded-[16px] border border-[#DCEAC0] bg-[#F3F8E8] px-4 py-3 text-sm text-[#2F5B1E]"
         >
           <CheckCircle2Icon size={16} className="mt-0.5 shrink-0" />
           <div>

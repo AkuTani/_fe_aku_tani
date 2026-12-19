@@ -216,10 +216,10 @@ function PhotoPanel({
   onError: () => void;
 }) {
   return (
-    <section className="rounded-2xl border border-[#E5E7E1] bg-white p-3 sm:p-4">
+    <section className="instrument-panel rounded-[26px] p-3 sm:p-4">
       {showImage ? (
         <>
-          <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-xl border border-[#EEF0EB] bg-[#F7F7F2]">
+          <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#0b120e]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageSrc ?? ""}
@@ -257,20 +257,20 @@ function PhotoPanel({
             </div>
           </div>
           {imageNote ? (
-            <p className="mt-2.5 text-center text-[11px] text-[#8A928B]">
+            <p className="mt-2.5 text-center font-mono text-[10px] text-white/55">
               {imageNote}
             </p>
           ) : null}
         </>
       ) : (
-        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-xl bg-[#F7F7F2] px-6 py-10 text-center sm:min-h-[300px]">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#9AA29B] ring-1 ring-[#E5E7E1]">
+        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[20px] border border-dashed border-white/15 bg-white/[0.03] px-6 py-10 text-center sm:min-h-[300px]">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-[#8BD267] ring-1 ring-white/10">
             <ScanLine aria-hidden="true" size={20} />
           </span>
-          <p className="mt-3 text-sm font-semibold text-[#2B2B2B]">
+          <p className="mt-3 text-sm font-semibold text-white/85">
             Foto tidak tersedia
           </p>
-          <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#6B6B6B]">
+          <p className="mt-1 max-w-sm text-xs leading-relaxed text-white/55">
             {imageUnavailableNote ??
               "Foto asli tidak tersedia. Kotak deteksi tidak ditampilkan, tetapi daftar deteksi dan saran tetap tersedia."}
           </p>
@@ -294,13 +294,13 @@ function SummaryCard({
     ? [...new Set(advice.warnings.filter((item) => item.trim().length > 0))]
     : [];
   return (
-    <section className="rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
+    <section className="app-card p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium text-[#8A928B]">
+          <p className="app-eyebrow text-[#8A928B]">
             Hasil scan #{scan.id}
           </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#171717] sm:text-[22px]">
+          <h2 className="mt-1.5 font-serif text-[24px] font-medium tracking-[-0.01em] text-[#171717]">
             Ringkasan temuan
           </h2>
         </div>
@@ -340,7 +340,7 @@ function SummaryCard({
       </dl>
 
       {warnings.length > 0 ? (
-        <div className="mt-4 rounded-xl border border-[#F0E4C8] bg-[#FDF8EC] p-3.5">
+        <div className="mt-4 rounded-[18px] border border-[#F0E4C8] bg-[#FDF8EC] p-3.5">
           <p className="flex items-center gap-1.5 text-xs font-semibold text-[#8A5B00]">
             <Info aria-hidden="true" size={13} />
             Catatan model
@@ -369,9 +369,9 @@ function DetectionList({
 }) {
   if (detections.length === 0) return null;
   return (
-    <section className="rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
+    <section className="app-card p-5 sm:p-6">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-tight text-[#171717]">
+        <h2 className="font-serif text-[21px] font-medium tracking-[-0.01em] text-[#171717]">
           Daftar deteksi
         </h2>
         <span className="text-[11px] text-[#8A928B]">
@@ -476,8 +476,8 @@ function MetadataPanel({ scan }: { scan: PestScan }) {
     },
   ];
   return (
-    <details className="group rounded-2xl border border-[#E5E7E1] bg-white">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 rounded-2xl px-5 py-3.5 text-xs font-medium text-[#5E5E5E] transition hover:bg-[#FBFCF9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] [&::-webkit-details-marker]:hidden">
+    <details className="app-card group overflow-hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-5 py-4 text-xs font-medium text-[#5E6660] transition hover:bg-[#FAFAF8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] [&::-webkit-details-marker]:hidden">
         Detail teknis pemindaian
         <ChevronDown
           aria-hidden="true"
@@ -507,11 +507,11 @@ function MetadataPanel({ scan }: { scan: PestScan }) {
 function PestCardsSection({ cards }: { cards: PestCardModel[] }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold tracking-tight text-[#171717] sm:text-2xl">
+      <h2 className="font-serif text-[clamp(1.6rem,2.6vw,2rem)] font-medium tracking-[-0.01em] text-[#171717]">
         Tindakan yang disarankan
       </h2>
       {cards.length === 0 ? (
-        <div className="mt-4 max-w-3xl rounded-2xl border border-dashed border-[#DCEAC0] bg-white p-5 text-sm leading-relaxed text-[#6B6B6B] sm:p-6">
+        <div className="mt-4 max-w-3xl rounded-[24px] border border-dashed border-[#DCEAC0] bg-white p-5 text-sm leading-relaxed text-[#6B6B6B] sm:p-6">
           Tidak ada hama yang dikenali dari katalog pada hasil scan ini. Tetap
           periksa tanaman secara langsung dan konsultasikan dengan penyuluh bila
           gejala berlanjut.
@@ -542,7 +542,7 @@ function PestCard({ card }: { card: PestCardModel }) {
       card.prevention,
   );
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-[#E5E7E1] bg-white p-5 sm:p-6">
+    <article className="app-card flex h-full flex-col p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -573,7 +573,7 @@ function PestCard({ card }: { card: PestCardModel }) {
               </span>
             ) : null}
           </div>
-          <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#171717]">
+          <h3 className="mt-2 font-serif text-[21px] font-medium tracking-[-0.01em] text-[#171717]">
             {card.name}
           </h3>
           {card.scientificName ? (

@@ -34,12 +34,13 @@ import {
   type WilayahOption,
 } from "@/lib/wilayah";
 import { SiteNav } from "@/components/site-nav";
+import { AppFooter } from "@/components/app-footer";
 
 const inputClass =
-  "h-10 w-full rounded-lg border border-[#E4E4E4] bg-[#FBFBFB] px-3 text-sm text-[#1B1B1B] outline-none transition placeholder:text-[#A0A0A0] focus:border-[#1B1B1B] focus:bg-white focus:ring-2 focus:ring-black/5";
+  "app-field h-11 px-3.5 text-sm placeholder:text-[#A0A0A0]";
 
 const readonlyClass =
-  "h-10 w-full rounded-lg border border-[#E9E9E9] bg-[#F6F6F6] px-3 text-sm text-[#5E5E5E] outline-none";
+  "h-11 w-full rounded-[14px] border border-[#E9E9E9] bg-[#F6F6F6] px-3.5 text-sm text-[#5E5E5E] outline-none";
 
 type WeatherState = "idle" | "loading" | "synced" | "error";
 
@@ -100,8 +101,8 @@ export default function ProfilPage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-[#161616]">
-      <div className="flex min-h-screen w-full flex-col bg-white">
+    <main className="app-canvas min-h-screen text-[#171717]">
+      <div className="flex min-h-screen w-full flex-col">
         {/* SiteNav */}
         <SiteNav user={user} onLogout={handleLogout} />
 
@@ -124,14 +125,7 @@ export default function ProfilPage() {
           </div>
         </div>
 
-        <footer className="border-t border-[#ECECEC] px-4 py-4 sm:px-7">
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 text-[10px] text-[#8A8A8A] sm:text-[11px]">
-            <p>© 2026 AkuTani · Dashboard Iklim &amp; Komoditas</p>
-            <p className="font-mono tracking-[0.14em] uppercase">
-              Iklim · Tanaman · Presisi
-            </p>
-          </div>
-        </footer>
+        <AppFooter label="© 2026 AkuTani · Dashboard Iklim & Komoditas" />
       </div>
     </main>
   );
@@ -276,8 +270,8 @@ function ProfileDetails({
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-[32px]">
-            Profil &amp; Lokasi Lahan
+          <h1 className="font-serif text-[clamp(2rem,3.4vw,2.7rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#171717]">
+            Profil &amp; <em className="italic text-[#9A4A2C]">Lokasi Lahan</em>
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#6B6B6B]">
             Kelola informasi akun petani, alamat lahan terdaftar, dan
@@ -295,16 +289,16 @@ function ProfileDetails({
 
       <div className="mt-7 grid gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-6">
         <div className="space-y-5">
-          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5">
+          <section className="app-card p-5">
             <div className="flex items-center gap-3.5">
               <span
                 aria-hidden="true"
-                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0C0C0C] text-base font-semibold text-white"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0E1511] text-base font-semibold text-[#8BD267]"
               >
                 {initials || "AT"}
               </span>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-semibold tracking-tight">
+                <h2 className="truncate font-serif text-[22px] font-medium tracking-[-0.01em]">
                   {displayName}
                 </h2>
                 <p className="truncate text-xs text-[#6B6B6B]">{handle}</p>
@@ -329,7 +323,7 @@ function ProfileDetails({
             </dl>
           </section>
 
-          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5">
+          <section className="app-card p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.08em] text-[#1B7A43] uppercase">
                 <span
@@ -370,8 +364,8 @@ function ProfileDetails({
         </div>
 
         <div className="min-w-0">
-          <section className="rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:p-6">
-            <h2 className="text-xl font-semibold tracking-tight">
+          <section className="app-card p-5 sm:p-6">
+            <h2 className="font-serif text-[24px] font-medium tracking-[-0.01em] text-[#171717]">
               Informasi Akun
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#7A7A7A]">
@@ -421,7 +415,7 @@ function ProfileDetails({
 
             <div className="my-6 border-t border-[#EDEDED]" />
 
-            <h2 className="text-xl font-semibold tracking-tight">
+            <h2 className="font-serif text-[24px] font-medium tracking-[-0.01em] text-[#171717]">
               Alamat Lahan &amp; Wilayah BMKG
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[#7A7A7A]">
@@ -463,7 +457,7 @@ function ProfileDetails({
               {notice ? (
                 <p
                   role="status"
-                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#F1F8EC] px-3 py-2.5 text-[11px] leading-relaxed text-[#2F5B1E]"
+                  className="mb-3 flex items-start gap-2 rounded-[16px] border border-[#DCEAC0] bg-[#F3F8E8] px-3.5 py-3 text-[11px] leading-relaxed text-[#2F5B1E]"
                 >
                   <Info
                     aria-hidden="true"
@@ -477,7 +471,7 @@ function ProfileDetails({
               {error ? (
                 <p
                   role="alert"
-                  className="mb-3 flex items-start gap-2 rounded-lg bg-[#FDF3F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#B4442F]"
+                  className="mb-3 flex items-start gap-2 rounded-[16px] border border-[#F0D9D2] bg-[#FDF7F5] px-3.5 py-3 text-[11px] leading-relaxed text-[#B3261E]"
                 >
                   <Info
                     aria-hidden="true"
@@ -493,7 +487,7 @@ function ProfileDetails({
                   type="button"
                   onClick={handleReset}
                   disabled={!dirty || saving}
-                  className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:text-[#B5B5B5]"
+                  className="app-btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -501,7 +495,7 @@ function ProfileDetails({
                   type="button"
                   onClick={handleSave}
                   disabled={!dirty || saving}
-                  className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="app-btn-primary disabled:cursor-not-allowed"
                 >
                   {saving ? "Menyimpan..." : "Simpan perubahan"}
                 </button>
@@ -511,9 +505,9 @@ function ProfileDetails({
 
           <PasswordForm />
 
-          <section className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:px-6">
+          <section className="mt-5 flex flex-wrap items-center justify-between gap-4 app-card p-5 sm:px-6">
             <div>
-              <h2 className="text-base font-semibold tracking-tight">
+              <h2 className="font-serif text-[22px] font-medium tracking-[-0.01em] text-[#171717]">
                 Sesi Akun
               </h2>
               <p className="mt-0.5 text-xs text-[#7A7A7A]">
@@ -523,7 +517,7 @@ function ProfileDetails({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex items-center gap-2 rounded-full border border-[#F0C9C4] bg-white px-4 py-2 text-xs font-semibold text-[#B4442F] transition hover:bg-[#FDF3F1]"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F0C9C4] bg-white px-5 py-2.5 text-xs font-semibold text-[#B3261E] transition hover:bg-[#FDF7F5]"
             >
               <LogOut aria-hidden="true" size={14} />
               Keluar dari akun
@@ -832,8 +826,8 @@ function PasswordForm() {
   }
 
   return (
-    <section className="mt-5 rounded-2xl border border-[#E7E7E7] bg-white p-5 sm:p-6">
-      <h2 className="text-base font-semibold tracking-tight">Keamanan</h2>
+    <section className="mt-5 app-card p-5 sm:p-6">
+      <h2 className="font-serif text-[22px] font-medium tracking-[-0.01em] text-[#171717]">Keamanan</h2>
       <p className="mt-0.5 text-xs leading-relaxed text-[#7A7A7A]">
         Ganti kata sandi akun AkuTani Anda. Minimal 8 karakter.
       </p>
@@ -879,7 +873,7 @@ function PasswordForm() {
         {notice ? (
           <p
             role="status"
-            className="mt-4 flex items-start gap-2 rounded-lg bg-[#F1F8EC] px-3 py-2.5 text-[11px] leading-relaxed text-[#2F5B1E]"
+            className="mt-4 flex items-start gap-2 rounded-[16px] border border-[#DCEAC0] bg-[#F3F8E8] px-3.5 py-3 text-[11px] leading-relaxed text-[#2F5B1E]"
           >
             <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
             {notice}
@@ -889,7 +883,7 @@ function PasswordForm() {
         {error ? (
           <p
             role="alert"
-            className="mt-4 flex items-start gap-2 rounded-lg bg-[#FDF3F1] px-3 py-2.5 text-[11px] leading-relaxed text-[#B4442F]"
+            className="mt-4 flex items-start gap-2 rounded-[16px] border border-[#F0D9D2] bg-[#FDF7F5] px-3.5 py-3 text-[11px] leading-relaxed text-[#B3261E]"
           >
             <Info aria-hidden="true" size={14} className="mt-0.5 shrink-0" />
             {error}
@@ -901,14 +895,14 @@ function PasswordForm() {
             type="button"
             onClick={handleReset}
             disabled={!dirty || saving}
-            className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7] disabled:cursor-not-allowed disabled:text-[#B5B5B5]"
+            className="app-btn-secondary disabled:cursor-not-allowed disabled:opacity-50"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={!dirty || saving}
-            className="rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626] disabled:cursor-not-allowed disabled:opacity-50"
+            className="app-btn-primary disabled:cursor-not-allowed"
           >
             {saving ? "Menyimpan..." : "Perbarui kata sandi"}
           </button>
@@ -999,11 +993,11 @@ function ProfileSkeleton() {
 
 function GuestState() {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
-      <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#E1E1E1] bg-[#F7F7F7] text-[#1B1B1B]">
+    <div className="app-card mx-auto flex max-w-lg flex-col items-center justify-center px-8 py-14 text-center">
+      <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0E1511] text-[#8BD267]">
         <UserRound aria-hidden="true" size={26} strokeWidth={1.7} />
       </span>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight">
+      <h1 className="mt-5 font-serif text-[28px] font-medium tracking-[-0.01em]">
         Kamu belum masuk ke akun
       </h1>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-[#6B6B6B]">
@@ -1013,14 +1007,14 @@ function GuestState() {
       <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0C0C0C] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#262626]"
+          className="app-btn-primary"
         >
           Masuk
           <ArrowRight aria-hidden="true" size={14} />
         </Link>
         <Link
           href="/register"
-          className="rounded-full border border-[#E1E1E1] bg-white px-5 py-2.5 text-xs font-semibold text-[#1B1B1B] transition hover:bg-[#F7F7F7]"
+          className="app-btn-secondary"
         >
           Daftar akun
         </Link>

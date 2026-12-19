@@ -1,4 +1,3 @@
-import { Leaf } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -137,7 +136,7 @@ function ApiPreview() {
   return (
     <section
       data-anim="reg-api-card"
-      className="hidden flex-col rounded-[24px] bg-[#0A0A0A] p-6 text-white sm:p-7 lg:flex"
+      className="instrument-panel hidden flex-col rounded-[28px] p-6 text-white sm:p-7 lg:flex"
     >
       <div className="flex items-center gap-3 border-b border-white/10 pb-5">
         <span className="shrink-0 rounded-md bg-[#14320D] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wide text-[#8BD267]">
@@ -153,15 +152,15 @@ function ApiPreview() {
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-4">
-        <h2 className="text-[15px] font-semibold">
+        <h2 className="font-serif text-[20px] font-medium tracking-[-0.01em]">
           Contoh Response Data Cuaca BMKG
         </h2>
-        <span className="font-mono text-[12px] text-white/45">
+        <span className="font-mono text-[11px] text-white/45">
           application/json
         </span>
       </div>
 
-      <div className="mt-4 flex-1 overflow-hidden rounded-xl border border-white/10 bg-[#151515] p-5">
+      <div className="mt-4 flex-1 overflow-hidden rounded-[20px] border border-white/10 bg-[#0B120E] p-5">
         <div className="font-mono text-[13px] leading-[1.7]">
           {JSON_LINES.map((line, lineIndex) => (
             <div key={lineIndex} className="whitespace-pre">
@@ -185,19 +184,23 @@ function ApiPreview() {
 
 export default function RegisterPage() {
   return (
-    <RegisterMotion className="min-h-svh bg-white text-[#1A1A1A]">
+    <RegisterMotion className="min-h-svh bg-[#F4F5F2] text-[#171717]">
       <div className="mx-auto flex min-h-svh w-full max-w-[1500px] flex-col px-5 py-6 sm:px-8 lg:px-12">
         <header
           data-anim="reg-header"
           className="flex items-center justify-between gap-4"
         >
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-15 w-15 items-center justify-center text-[#3F7D26]">
+          <Link
+            href="/"
+            className="focus-ring flex items-center gap-2.5 rounded-full"
+          >
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#DCEAC0] bg-white text-[#3F7D26]">
               <Image
                 src={"/logo.png"}
                 alt="Logo"
                 width={100}
                 height={100}
+                priority
               ></Image>
             </span>
             <span className="text-lg font-bold tracking-tight">AkuTani</span>
@@ -205,17 +208,17 @@ export default function RegisterPage() {
 
           <Link
             href="/login"
-            className="text-sm font-medium text-gray-700 transition hover:text-[#3F7D26]"
+            className="focus-ring rounded-full text-sm font-medium text-[#5E6660] transition hover:text-[#3F7D26]"
           >
             Masuk akun
           </Link>
         </header>
 
         <div className="flex flex-1 items-center py-10 lg:py-14">
-          <div className="mx-auto grid w-ful max-w-335 items-stretch gap-7 lg:grid-cols-2">
+          <div className="mx-auto grid w-full max-w-[1320px] items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
             <section
               data-anim="reg-form-card"
-              className="flex flex-col rounded-[24px]  p-7  sm:p-9"
+              className="app-card flex flex-col p-6 sm:p-9"
             >
               <Suspense fallback={<div className="min-h-[560px]" />}>
                 <RegisterForm />
@@ -228,7 +231,7 @@ export default function RegisterPage() {
 
         <footer
           data-anim="reg-footer"
-          className="flex items-center justify-between gap-4 border-t border-[#DDDDD8] pt-5 text-xs text-gray-400"
+          className="flex items-center justify-between gap-4 border-t border-[#E7E8E0] pt-5 text-xs text-[#8A928B]"
         >
           <span>© 2026 AkuTani</span>
           <span className="font-mono text-[10px] uppercase tracking-[0.3em]">

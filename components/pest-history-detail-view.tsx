@@ -15,6 +15,7 @@ import { formatScanDate } from "@/lib/pest-format";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
+import { AppFooter } from "@/components/app-footer";
 import { PestScanResult } from "@/components/pest-scan-result";
 
 type DetailState = {
@@ -87,11 +88,11 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
   if (invalidId || state.notFound) {
     return (
       <ScanShell onLogout={handleLogout} user={user}>
-        <div className="mx-auto max-w-lg rounded-2xl border border-[#E5E7E1] bg-white p-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#E9F4E9] text-[#1F7A44]">
+        <div className="mx-auto max-w-lg app-card p-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3F8E8] text-[#4B6B00]">
             <ScanLine aria-hidden="true" size={22} />
           </span>
-          <h1 className="mt-4 text-lg font-semibold tracking-tight text-[#171717] sm:text-xl">
+          <h1 className="mt-4 font-serif text-[24px] font-medium tracking-[-0.01em] text-[#171717]">
             Hasil scan tidak ditemukan
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#6B6B6B]">
@@ -99,7 +100,7 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
           </p>
           <Link
             href="/riwayat"
-            className={`mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] ${focusRingClass}`}
+            className={`mt-5 app-btn-primary h-11 px-5 ${focusRingClass}`}
           >
             <ArrowLeft aria-hidden="true" size={14} />
             Kembali ke riwayat
@@ -116,11 +117,11 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
   if (state.error || !state.scan) {
     return (
       <ScanShell onLogout={handleLogout} user={user}>
-        <div className="mx-auto max-w-lg rounded-2xl border border-[#F0D9D2] bg-[#FDF7F5] p-8 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#B4442F] ring-1 ring-[#F0D9D2]">
+        <div className="mx-auto max-w-lg rounded-[26px] border border-[#F0D9D2] bg-[#FDF7F5] p-8 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#B3261E] ring-1 ring-[#F0D9D2]">
             <CircleAlert aria-hidden="true" size={22} />
           </span>
-          <h1 className="mt-4 text-lg font-semibold tracking-tight text-[#171717] sm:text-xl">
+          <h1 className="mt-4 font-serif text-[24px] font-medium tracking-[-0.01em] text-[#171717]">
             Detail scan belum bisa dimuat
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#7A5B54]">
@@ -130,14 +131,14 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className={`inline-flex h-11 items-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] ${focusRingClass}`}
+              className={`app-btn-primary h-11 px-5 ${focusRingClass}`}
             >
               <RefreshCw aria-hidden="true" size={14} />
               Coba lagi
             </button>
             <Link
               href="/riwayat"
-              className={`inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-5 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] ${focusRingClass}`}
+              className={`app-btn-secondary h-11 px-5 ${focusRingClass}`}
             >
               Kembali ke riwayat
             </Link>
@@ -160,7 +161,7 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
         </Link>
         <Link
           href="/pindai"
-          className={`inline-flex h-11 items-center gap-2 rounded-full bg-[#0C0C0C] px-4 text-xs font-semibold text-white transition hover:bg-[#262626] ${focusRingClass}`}
+          className={`app-btn-primary h-11 px-5 ${focusRingClass}`}
         >
           <ScanLine aria-hidden="true" size={14} />
           Scan tanaman lain
@@ -168,8 +169,8 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
       </div>
 
       <div className="mb-5">
-        <h1 className="text-2xl leading-tight font-bold tracking-tight text-[#171717] sm:text-3xl">
-          Hasil Pemindaian Hama
+        <h1 className="font-serif text-[clamp(2rem,3.4vw,2.6rem)] font-medium leading-[1.04] tracking-[-0.02em] text-[#171717]">
+          Hasil Pemindaian <em className="italic text-[#9A4A2C]">Hama</em>
         </h1>
         <p className="mt-2 text-sm text-[#6B6B6B]">
           Scan #{scan.id} · {formatScanDate(scan.created_at)}
@@ -185,14 +186,14 @@ export function PestHistoryDetailView({ scanId }: { scanId: number }) {
           <>
             <Link
               href="/pindai"
-              className={`inline-flex h-11 items-center gap-2 rounded-full bg-[#0C0C0C] px-5 text-xs font-semibold text-white transition hover:bg-[#262626] ${focusRingClass}`}
+              className={`app-btn-primary h-11 px-5 ${focusRingClass}`}
             >
               <ScanLine aria-hidden="true" size={14} />
               Scan tanaman lain
             </Link>
             <Link
               href="/riwayat"
-              className={`inline-flex h-11 items-center gap-2 rounded-full border border-[#E5E7E1] bg-white px-5 text-xs font-semibold text-[#2B2B2B] transition hover:border-[#C9D8BD] hover:bg-[#F5F8F1] ${focusRingClass}`}
+              className={`app-btn-secondary h-11 px-5 ${focusRingClass}`}
             >
               <ArrowLeft aria-hidden="true" size={14} />
               Kembali ke riwayat
@@ -214,19 +215,15 @@ function ScanShell({
   children: React.ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen flex-col bg-white text-[#171717]">
+    <main className="app-canvas flex min-h-screen flex-col text-[#171717]">
       <SiteNav user={user} onLogout={onLogout} />
-      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto w-full max-w-[1320px] flex-1 px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
         {children}
       </div>
-      <footer className="border-t border-[#E5E7E1] bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[10px] text-[#8A8A8A] sm:px-6 sm:text-[11px] lg:px-8">
-          <p>© 2026 AkuTani · Pemindaian Hama Tanaman</p>
-          <p className="font-mono tracking-[0.14em] uppercase">
-            Deteksi · Saran · Verifikasi
-          </p>
-        </div>
-      </footer>
+      <AppFooter
+        label="© 2026 AkuTani · Pemindaian Hama Tanaman"
+        tagline="Deteksi · Saran · Verifikasi"
+      />
     </main>
   );
 }

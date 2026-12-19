@@ -18,7 +18,7 @@ export function KatalogPlantCard({
       : plant.verdict === "limited"
         ? "bg-[#FDF3DE] text-[#8A5B00]"
         : plant.verdict === "suitable"
-          ? "bg-[#E8F3D6] text-[#4B6B00]"
+          ? "bg-[#E7F2D4] text-[#4B6B00]"
           : "bg-[#FBE9E7] text-[#B3261E]";
 
   const verdictLabel =
@@ -48,7 +48,7 @@ export function KatalogPlantCard({
     : plant.source === "GROUNDED"
       ? "border-[#DCEAC0] bg-[#F3F8E8] text-[#2F5B1E]"
       : plant.source === "AI"
-        ? "border-[#E5E7E1] bg-[#F7F7F2] text-[#6B6B6B]"
+        ? "border-[#E7E8E0] bg-[#F7F7F2] text-[#6B6B6B]"
         : "border-[#DCEAC0] bg-[#F7FBF0] text-[#4B6B00]";
 
   const infoRows = [
@@ -63,39 +63,37 @@ export function KatalogPlantCard({
 
   return (
     <article
-      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white shadow-[0_1px_2px_rgba(23,26,22,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#DCEAC0] hover:shadow-[0_10px_24px_rgba(23,26,22,0.08)] ${
-        highlight
-          ? "border-[#8BD267] ring-2 ring-[#8BD267]/30"
-          : "border-[#ECECE6]"
+      className={`app-card group flex h-full flex-col overflow-hidden transition duration-200 hover:-translate-y-0.5 hover:border-[#CFE3AE] hover:shadow-[0_12px_28px_rgba(31,42,36,0.08)] ${
+        highlight ? "border-[#8BD267] ring-2 ring-[#8BD267]/30" : ""
       }`}
     >
-      <div className="relative h-40 w-full overflow-hidden bg-[#EDEFE6] sm:h-44">
+      <div className="relative h-44 w-full overflow-hidden bg-[#EBF4D3]">
         <PlantPhoto
           src={plant.image}
           alt={`Foto ${plant.name}`}
-          className="h-full w-full object-cover transition duration-300 hover:scale-[1.03]"
+          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
         />
         {highlight ? (
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#171717]/90 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm backdrop-blur">
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-[#0E1511]/90 px-2.5 py-1 text-[10px] font-semibold text-[#8BD267] shadow-sm backdrop-blur">
             <Sparkles aria-hidden="true" size={11} />
             Baru ditambahkan
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-bold tracking-tight text-[#171A16] sm:text-[17px]">
+            <h2 className="truncate font-serif text-[20px] font-medium leading-tight tracking-[-0.01em] text-[#171717]">
               {plant.name}
             </h2>
             {plant.scientificName ? (
-              <p className="truncate text-xs italic text-[#8A928B]">
+              <p className="truncate text-[12px] italic text-[#6B746D]">
                 {plant.scientificName}
               </p>
             ) : null}
             <span
-              className={`mt-1.5 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ${sourceClass}`}
+              className={`mt-2 inline-flex rounded-full border px-2.5 py-0.5 text-[10px] font-medium ${sourceClass}`}
             >
               {sourceLabel}
             </span>
@@ -113,11 +111,11 @@ export function KatalogPlantCard({
           </div>
         </div>
 
-        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#6B6F6A] sm:text-[13px]">
+        <p className="mt-3 line-clamp-2 text-[12.5px] leading-relaxed text-[#6B746D]">
           {plant.description}
         </p>
 
-        <dl className="mt-3 grid grid-cols-3 divide-x divide-[#E7E8E0] rounded-xl bg-[#F7F7F2] py-2 text-center">
+        <dl className="mt-4 grid grid-cols-3 divide-x divide-[#E7E8E0] rounded-2xl bg-[#F7F7F2] py-2.5 text-center">
           <Stat label="Suhu" value={plant.temp} />
           <Stat
             label="Curah hujan"
@@ -131,7 +129,7 @@ export function KatalogPlantCard({
         </dl>
 
         {infoRows.length > 0 ? (
-          <dl className="mt-3 space-y-1.5 border-t border-[#F0F1EB] pt-3 text-[11px]">
+          <dl className="mt-4 space-y-2 border-t border-[#EEF0EB] pt-4 text-[11px]">
             {infoRows.map((row) => (
               <div
                 key={row.label}
@@ -147,7 +145,7 @@ export function KatalogPlantCard({
         ) : null}
 
         {plant.soil && plant.soil !== "—" ? (
-          <details className="group mt-3 rounded-xl border border-[#ECECE6] bg-[#FBFAF6] px-3 py-2">
+          <details className="group mt-4 rounded-2xl border border-[#E7E8E0] bg-[#FBFAF6] px-3.5 py-2.5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[11px] font-medium text-[#5B665F] [&::-webkit-details-marker]:hidden">
               Catatan tanah
               <ChevronDown
@@ -162,11 +160,11 @@ export function KatalogPlantCard({
           </details>
         ) : null}
 
-        <div className="mt-auto pt-3">
+        <div className="mt-auto pt-4">
           <Link
             href={`/tanaman/${plant.slug}`}
             aria-label={`Analisis ${plant.name}`}
-            className="group/analisis inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#171A16] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171A16] sm:text-sm"
+            className="app-btn-primary group/analisis w-full"
           >
             <ChartBar aria-hidden="true" size={15} />
             Analisis
@@ -184,9 +182,9 @@ export function KatalogPlantCard({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-1">
-      <dt className="text-[10px] text-[#8A928B] sm:text-[11px]">{label}</dt>
-      <dd className="mt-0.5 text-[11px] font-semibold text-[#171A16] sm:text-xs">
+    <div className="px-1.5">
+      <dt className="text-[10px] text-[#8A928B] sm:text-[10.5px]">{label}</dt>
+      <dd className="mt-1 text-[11.5px] font-semibold text-[#171717] sm:text-xs">
         {value}
       </dd>
     </div>
