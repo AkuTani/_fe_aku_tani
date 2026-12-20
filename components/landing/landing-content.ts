@@ -126,7 +126,7 @@ export const FAQS = [
   {
     question: "Bagaimana AkuTani mendeteksi hama dari foto?",
     answer:
-      "Foto dikompres di perangkat lalu dikirim ke layanan inferensi YOLO11n. Model mengembalikan kotak deteksi, kelas, dan confidence untuk 12 kelas fauna AgroPest-12. Hasilnya dipetakan ke katalog hama; saran pengendalian berasal dari katalog dengan bantuan AI sebagai pelengkap, dan selalu memiliki fallback deterministik.",
+      "Foto dikompres di perangkat lalu dikirim ke layanan inferensi YOLO11s. Model mengembalikan kotak deteksi, kelas, dan confidence untuk 12 kelas fauna AgroPest-12. Hasilnya dipetakan ke katalog hama; saran pengendalian berasal dari katalog dengan bantuan AI sebagai pelengkap, dan selalu memiliki fallback deterministik.",
   },
   {
     question: "Apakah hasil pindai hama bisa dijadikan diagnosis final?",

@@ -351,7 +351,7 @@ export function LandingExperience() {
               </Link>
             </div>
             <div className="valley-reading">
-              <small>YOLO11n &nbsp; / &nbsp; AgroPest-12</small>
+              <small>YOLO11s &nbsp; / &nbsp; AgroPest-12</small>
               <dl>
                 {PEST_STATS.map((stat) => (
                   <div key={stat.label}>

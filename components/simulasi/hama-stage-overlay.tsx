@@ -23,13 +23,11 @@ export function HamaStageOverlay({ step }: { step: number }) {
       const pestChips = root.querySelectorAll<HTMLElement>(".sim-pest-chip");
       const detectCard = root.querySelector<HTMLElement>(".sim-detect-card");
       const detectRows = root.querySelectorAll<HTMLElement>(".sim-detect-row");
-      const detectBars =
-        root.querySelectorAll<HTMLElement>(".sim-detect-bar");
+      const detectBars = root.querySelectorAll<HTMLElement>(".sim-detect-bar");
       const scanCard = root.querySelector<HTMLElement>(".sim-scan-card");
       const scanDot = root.querySelector<HTMLElement>(".sim-scan-dot");
-      const scanProgress = root.querySelector<HTMLElement>(
-        ".sim-scan-progress",
-      );
+      const scanProgress =
+        root.querySelector<HTMLElement>(".sim-scan-progress");
 
       if (step === 0 && pestChips.length > 0) {
         gsap.fromTo(
@@ -210,7 +208,7 @@ export function HamaStageOverlay({ step }: { step: number }) {
                 Memindai contoh hama
               </span>
               <span className="font-mono text-[10px] text-[#8BD267]">
-                YOLO11n
+                YOLO11s
               </span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
