@@ -13,7 +13,6 @@ import {
   Play,
   Pause,
   ScanLine,
-  Sunrise,
 } from "lucide-react";
 import {
   FAQS,
@@ -37,10 +36,7 @@ function Brand() {
       className="valley-brand"
       aria-label="AkuTani, kembali ke beranda"
     >
-      <Sunrise size={37} strokeWidth={1.45} aria-hidden />
-      <span>
-        AkuTani<small>Iklim &amp; Pertanian</small>
-      </span>
+      <Image src="/_t_logo.png" alt="AkuTani" width={108} height={66} />
     </a>
   );
 }
