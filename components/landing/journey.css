@@ -92,7 +92,7 @@
   margin-right: auto;
 }
 .valley-brand img {
-  width: 108px;
+  width: 96px;
   height: auto;
   filter: drop-shadow(0 1px 4px #00120899);
 }
@@ -495,7 +495,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .valley-brand img {
-    width: 86px;
+    width: 78px;
   }
   .valley-login {
     font-size: 9px;
@@ -558,7 +558,7 @@
     min-height: 100svh;
   }
   .valley-brand img {
-    width: 74px;
+    width: 66px;
   }
   .valley-header {
     height: 54px;
