@@ -81,39 +81,39 @@ export function createLandingWorld(
     scene.add(sprite);
     return { sprite, x };
   });
-  const motes = new T.InstancedMesh(
-    new T.OctahedronGeometry(1),
-    new T.MeshBasicMaterial({ color: "#ffda73" }),
-    230,
-  );
-  const falling = new T.InstancedMesh(
-    new T.SphereGeometry(1, 6, 4),
-    new T.MeshLambertMaterial({ color: "#dd9f29", emissive: "#513308" }),
-    66,
-  );
-  const rain = new T.InstancedMesh(
-    new T.BoxGeometry(0.008, 0.21, 0.008),
-    new T.MeshBasicMaterial({
-      color: "#d8ece2",
-      transparent: true,
-      depthWrite: false,
-    }),
-    1200,
-  );
-  const particles = [motes, falling, rain].map((mesh) => {
-    scene.add(mesh);
-    mesh.frustumCulled = false;
-    return {
-      mesh,
-      seeds: Array.from({ length: mesh.count }, () => [
-        random() * 30 - 15,
-        random() * 12,
-        14 - random() * 28,
-        random(),
-      ]),
-    };
+  // Rain moves on the GPU. The position buffer stays fixed between frames.
+  const rainTime = { value: 0 };
+  const drops = new Float32Array((lowPower ? 150 : 300) * 6);
+  for (let i = 0; i < drops.length; i += 6) {
+    const x = random() * 30 - 15;
+    const y = random() * 12;
+    const z = 14 - random() * 28;
+    drops.set([x, y, z, x - 0.04, y + 0.21, z], i);
+  }
+  const rainGeometry = new T.BufferGeometry();
+  rainGeometry.setAttribute("position", new T.BufferAttribute(drops, 3));
+  const rainMaterial = new T.LineBasicMaterial({
+    color: "#d8ece2",
+    transparent: true,
+    depthWrite: false,
   });
-  const dummy = new T.Object3D();
+  rainMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uRainTime = rainTime;
+    shader.vertexShader =
+      "uniform float uRainTime;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+          #include <begin_vertex>
+          // Wrap both endpoints together to avoid a streak across the sky.
+          float tip = float(gl_VertexID % 2) * 0.21;
+          transformed.y = mod(position.y - tip - uRainTime * 9.0, 12.0) + tip;
+          transformed.x += sin(uRainTime);
+        `,
+      );
+  };
+  const rain = new T.LineSegments(rainGeometry, rainMaterial);
+  scene.add(rain);
   function atmosphere(time: number, storm: number) {
     valley.wind.value = time;
     mist.forEach(({ sprite, x }, i) => {
@@ -122,37 +122,7 @@ export function createLandingWorld(
     });
     rain.visible = storm > 0.01;
     rain.material.opacity = storm * 0.38;
-    for (const { mesh, seeds } of particles) {
-      if (!mesh.visible) continue;
-      seeds.forEach(([x, y, z, s], i) => {
-        if (mesh === rain) {
-          dummy.position.set(x + Math.sin(time), 12 - ((y + time * 9) % 12), z);
-          dummy.rotation.set(0, 0, 0.18);
-          dummy.scale.setScalar(1);
-        } else if (mesh === falling) {
-          dummy.position.set(
-            x + Math.sin(time * 0.7 + y) * 1.6,
-            11 - ((y + time * (s * 0.43 + 0.34)) % 11),
-            z,
-          );
-          dummy.rotation.set(i + time * 1.5, time + s, i + Math.sin(time));
-          dummy.scale.set(0.044, 0.011, 0.133).multiplyScalar(s + 0.43);
-        } else {
-          dummy.position.set(
-            x + Math.cos(y + time * 0.43),
-            0.42 + y * 0.38 + 0.4 * Math.sin(i + time),
-            z,
-          );
-          dummy.rotation.set(0, 0, 0);
-          dummy.scale.setScalar(
-            0.008 + 0.014 * (0.5 + 0.5 * Math.sin(time * 1.4 + i)),
-          );
-        }
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-    }
+    rainTime.value = time;
   }
   const path = new T.CatmullRomCurve3(
     route.map(([x, y, z]) => new T.Vector3(x, y, z)),
@@ -319,7 +289,11 @@ export function createLandingWorld(
       canvas.removeEventListener("webglcontextlost", onFallback);
       scene.traverse((object) => {
         if (object instanceof T.InstancedMesh) object.dispose();
-        if (object instanceof T.Mesh || object instanceof T.Sprite) {
+        if (
+          object instanceof T.Mesh ||
+          object instanceof T.Sprite ||
+          object instanceof T.Line
+        ) {
           object.geometry.dispose();
           object.material.dispose();
         }
