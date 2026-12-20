@@ -111,7 +111,7 @@ export function lettering() {
   const gradient = ctx.createLinearGradient(0, 40, 0, 724);
   gradient.addColorStop(0, "#fffde7");
   gradient.addColorStop(0.5, "#f0f1ce");
-  gradient.addColorStop(1, "#9baf78");
+  gradient.addColorStop(1, "#c5d5aa");
   ctx.fillStyle = gradient;
   ctx.font = "bold 920px Arial, sans-serif";
   const word = "AKUTANI";

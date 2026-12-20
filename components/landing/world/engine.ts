@@ -1,17 +1,17 @@
 import * as T from "three";
 import { createValley } from "./valley";
 import { dawn, lettering } from "./dawn";
-import { makeCloudTexture, makeGlowTexture, mulberry32 } from "./textures";
+import { makeCloudTexture, mulberry32 } from "./textures";
 
 // Stops along the same path, indexed by the content sections in the DOM.
 const route = [
-  [0, 2.1, 14, 0, 3.6, -12],
-  [-3.8, 2.4, 7, 1, 2.2, -12],
-  [4.5, 4.45, 2, -1, 4.8, -16],
-  [0.35, 2.65, -1, -3.5, 3.9, -14],
-  [-0.58, 2.24, -4, 0, 5.3, -15],
-  [0, 4.1, -9, 0, 4.65, -15],
-  [0, 4.4, -10, 0, 4.65, -15],
+  [0, 2.32, 14, 0, -2.25, -12],
+  [-2.4, 2.15, 9.45, 1.1, 0.4, -1],
+  [4.7, 6.6, 6, -1.5, -0.3, -12],
+  [1.1, 1.55, 3.1, -2.9, 0.5, -5],
+  [-1.7, 2.24, 0.5, 1, 0, -12],
+  [0, 6.1, -4, 0, 1, -25],
+  [0, 6.4, -6, 0, 1, -25],
 ];
 export function createLandingWorld(
   canvas: HTMLCanvasElement,
@@ -31,37 +31,6 @@ export function createLandingWorld(
   const valley = createValley(lowPower);
   const title = lettering();
   scene.add(sun, hemi, valley.group, title);
-  const glow = makeGlowTexture();
-  function halo(
-    x: number,
-    y: number,
-    z: number,
-    size: number,
-    strength: number,
-  ) {
-    const sprite = new T.Sprite(
-      new T.SpriteMaterial({
-        map: glow,
-        color: "#ff9117",
-        opacity: strength,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-        fog: false,
-      }),
-    );
-    sprite.position.set(x, y, z);
-    sprite.scale.setScalar(size);
-    scene.add(sprite);
-  }
-  for (const s of [-1, 1]) {
-    for (const z of [8.6, 3.4, -1.7, -6.1, -10.5]) {
-      const x = (z < -5 ? 3.3 : 1.29) * s,
-        y = z < -9 ? 4.33 : 1.66;
-      halo(x, y, z + 0.25, 1.65, 0.56);
-      halo(x, y, z + 0.23, 0.63, 0.67);
-    }
-    halo(3.1 * s, 4.35, -13.4, 8, 0.21);
-  }
   const random = mulberry32(782);
   const cloud = makeCloudTexture(32);
   const mist = Array.from({ length: 14 }, (_, i) => {
@@ -115,10 +84,10 @@ export function createLandingWorld(
   const rain = new T.LineSegments(rainGeometry, rainMaterial);
   scene.add(rain);
   function atmosphere(time: number, storm: number) {
-    valley.wind.value = time;
+    valley.update(time);
     mist.forEach(({ sprite, x }, i) => {
       sprite.position.x = x + Math.sin(time * 0.15 + i) * 2.4;
-      sprite.material.opacity = 0.125 + storm * 0.2;
+      sprite.material.opacity = 0.081 + storm * 0.2;
     });
     rain.visible = storm > 0.01;
     rain.material.opacity = storm * 0.38;
@@ -166,37 +135,57 @@ export function createLandingWorld(
     const storm = 1 - T.MathUtils.smoothstep(Math.abs(progress - 2), 0, 0.96);
     camera.position.x += still
       ? 0
-      : px * 0.44 + Math.sin(elapsed * 0.31) * 0.095;
+      : (px * 0.32 + Math.sin(elapsed * 0.31) * 0.065) * (1 - start * 0.53);
     camera.position.y += still
       ? 0
       : py * 0.14 + Math.sin(elapsed * 0.73) * 0.035;
-    camera.position.z += mobile ? start * 7 : 0;
+    if (mobile) {
+      const offset = start * (1.02 - 0.52 * (camera.aspect - 0.45));
+      camera.position.z +=
+        start * Math.max(1.35, 2.25 + (0.45 - camera.aspect) * 6);
+      camera.position.x += offset;
+      target.x += offset;
+    }
+    // Keep the farmer and the end of the hoe in view on square screens.
+    if (!mobile) {
+      const offset =
+        start * (1 - T.MathUtils.smoothstep(camera.aspect, 1.03, 1.62)) * 0.55;
+      camera.position.x += offset;
+      target.x += offset;
+    }
+    if (camera.aspect > 1.85) {
+      const offset = start * (camera.aspect - 1.85) * 0.74;
+      camera.position.x -= offset;
+      target.x -= offset;
+    }
     camera.position.x +=
       stepOffset * 0.42 * (1 - Math.min(1, Math.abs(progress - 4)));
     camera.lookAt(target);
     const view = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-    const distance = mobile ? 8.5 : 8.8;
-    title.visible = progress < 0.42;
-    title.material.opacity = 1 - T.MathUtils.smoothstep(progress, 0.01, 0.37);
+    const distance = mobile ? 1.5 : 5.35;
+    title.visible = progress < 0.36;
+    title.material.opacity = 1 - T.MathUtils.smoothstep(progress, 0.01, 0.33);
+    const width = mobile ? 0.91 : 0.517;
     title.scale.set(
-      distance * view * camera.aspect * 0.934,
-      distance * view * Math.min(0.335, 0.19 * camera.aspect + 0.037),
+      distance * view * camera.aspect * width,
+      distance * view * Math.min(0.21, 0.19 * width * camera.aspect + 0.024),
       1,
     );
     title.position.set(
-      camera.position.x * start * (mobile ? 0.76 : 0.36),
-      2.1 - (mobile ? 0.115 : 0.064) * distance,
-      14 + (mobile ? 7 : 0) - distance,
+      mobile ? 0 : -0.193 * camera.aspect * distance * view,
+      -distance * view * (mobile ? 0.202 : 0.173),
+      -distance,
     );
-    title.rotation.x = 0.057;
+    title.position.applyQuaternion(camera.quaternion).add(camera.position);
+    title.quaternion.copy(camera.quaternion);
     const ratio = Math.min(0.99, camera.aspect / 2.4);
     sky.repeat.set(ratio, 1);
     sky.offset.x =
       (1 - ratio) * 0.5 +
       (mobile ? 0.128 - ratio * 0.21 : 0) -
       camera.rotation.y * 0.21;
-    sky.offset.y = -camera.rotation.x * 0.23;
-    fog.density = 0.0155 + storm * 0.024;
+    sky.offset.y = camera.rotation.x * 0.53;
+    fog.density = 0.019 + storm * 0.024;
     sun.intensity = 2.5 - 1.6 * storm;
     scene.backgroundIntensity = 1 - storm * 0.64;
     atmosphere(elapsed, storm);
@@ -298,7 +287,7 @@ export function createLandingWorld(
           object.material.dispose();
         }
       });
-      [sky, glow, cloud, title.material.map].forEach((texture) =>
+      [sky, cloud, valley.shadowMap, title.material.map].forEach((texture) =>
         texture?.dispose(),
       );
       renderer.dispose();

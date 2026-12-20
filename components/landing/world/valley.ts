@@ -1,199 +1,10 @@
 import * as T from "three";
-import { mulberry32 } from "./textures";
+import { makeGlowTexture, mulberry32 } from "./textures";
+import { Model, type Point } from "./model";
+import { grower } from "./grower";
 
-type Point = [number, number, number];
 const tau = Math.PI * 2;
 const { sin, cos } = Math;
-
-// Batch static geometry by material to keep draw calls independent of detail.
-class Model {
-  private positions: number[] = [];
-  private colors: number[] = [];
-  private color = new T.Color();
-  private matrix = new T.Matrix4();
-  private v = new T.Vector3();
-  private rotation = new T.Euler();
-  private cube = new T.BoxGeometry();
-  private rock = new T.DodecahedronGeometry(1);
-  private sphere = new T.IcosahedronGeometry(1, 1);
-  private trunk = new T.CylinderGeometry(0.4, 0.5, 1, 8);
-
-  triangle(a: Point, b: Point, c: Point, color: string, shade = 1) {
-    this.positions.push(...a, ...b, ...c);
-    const { r, g, b: blue } = this.color.set(color).multiplyScalar(shade);
-    for (let i = 0; i < 3; i++) this.colors.push(r, g, blue);
-  }
-  quad(a: Point, b: Point, c: Point, d: Point, color: string, shade = 1) {
-    this.triangle(a, b, c, color, shade);
-    this.triangle(c, d, a, color, shade);
-  }
-  private stamp(
-    geo: T.BufferGeometry,
-    pos: Point,
-    size: Point,
-    color: string,
-    rot: Point,
-  ) {
-    this.matrix
-      .makeRotationFromEuler(this.rotation.set(...rot, "YXZ"))
-      .scale(this.v.set(...size))
-      .setPosition(...pos);
-    const p = geo.getAttribute("position");
-    const { r, g, b } = this.color.set(color);
-    for (let i = 0; i < (geo.index?.count ?? p.count); i++) {
-      const j = geo.index?.getX(i) ?? i;
-      this.v.fromBufferAttribute(p, j);
-      const shade = 0.84 + 0.16 * this.v.y;
-      this.colors.push(r * shade, g * shade, b * shade);
-      this.v.applyMatrix4(this.matrix);
-      this.positions.push(this.v.x, this.v.y, this.v.z);
-    }
-  }
-  box(pos: Point, size: Point, color: string, rot: Point = [0, 0, 0]) {
-    this.stamp(this.cube, pos, size, color, rot);
-  }
-  ball(pos: Point, size: Point, color: string, round = false) {
-    this.stamp(round ? this.sphere : this.rock, pos, size, color, [
-      0,
-      pos[0] * 4,
-      0,
-    ]);
-  }
-  pole(pos: Point, size: Point, color: string, rot: Point = [0, 0, 0]) {
-    this.stamp(this.trunk, pos, size, color, rot);
-  }
-  mesh() {
-    const geo = new T.BufferGeometry();
-    geo.setAttribute(
-      "position",
-      new T.Float32BufferAttribute(this.positions, 3),
-    );
-    geo.setAttribute("color", new T.Float32BufferAttribute(this.colors, 3));
-    geo.computeVertexNormals();
-    const mesh = new T.Mesh(
-      geo,
-      new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-    );
-    mesh.castShadow = mesh.receiveShadow = true;
-    return mesh;
-  }
-}
-
-// A timber pendopo on a raised stone terrace, facing the rice fields.
-function pendopo(m: Model, light: Model) {
-  const beam = "#432617",
-    trim = "#bb7640",
-    tile = "#263735",
-    wall = "#744225";
-  for (let i = 0; i < 15; i++) {
-    m.box(
-      [0, i * 0.175, -6 - i * 0.37],
-      [5.8, 0.21, 0.4],
-      i % 2 ? "#686153" : "#544e43",
-    );
-    for (const side of [-1, 1])
-      m.box(
-        [side * 2.98, i * 0.175 + 0.16, -6 - i * 0.37],
-        [0.35, 0.5, 0.4],
-        "#383b32",
-      );
-  }
-  m.box([0, 1.24, -16.5], [19, 2.56, 10.4], "#303732");
-  m.box([0, 2.48, -16.5], [19.4, 0.2, 10.55], "#997255");
-  m.box([0, 4.23, -17], [13, 3.4, 6], wall);
-  for (let i = -5; i <= 5; i++) {
-    const x = i * 1.12;
-    if (i === 0) continue;
-    light.box([x, 4.44, -13.97], [0.86, 1.86, 0.06], "#ffbc60");
-    for (let j = -2; j <= 2; j++) {
-      m.box([x + j * 0.198, 4.44, -13.91], [0.04, 1.92, 0.04], beam);
-      m.box([x, 4.44 + j * 0.43, -13.9], [0.88, 0.048, 0.04], beam);
-    }
-  }
-  for (const side of [-1, 1]) {
-    for (const x of [1.13, 3.45, 5.8, 8.1]) {
-      m.pole([side * x, 4.4, -11.94], [0.31, 3.8, 0.31], beam);
-      for (const y of [2.78, 5.72]) {
-        m.box([side * x, y, -11.94], [0.4, 0.44, 0.4], beam);
-        m.box([side * x, y + 0.21, -11.94], [0.43, 0.07, 0.43], trim);
-      }
-      m.box([side * x, 5.91, -11.94], [1.94, 0.14, 0.21], beam);
-      for (const dir of [-1, 1])
-        m.box([side * x + 0.34 * dir, 5.68, -11.94], [0.12, 0.96, 0.14], trim, [
-          0,
-          0,
-          -dir * 0.91,
-        ]);
-    }
-    for (let j = 0; j < 31; j++)
-      m.box([side * (3.23 + j * 0.18), 3.02, -11.49], [0.06, 0.9, 0.06], beam);
-    m.box([side * 5.91, 3.48, -11.49], [5.56, 0.09, 0.16], trim);
-  }
-  // The low outer eaves slope gently up to a much steeper central roof.
-  function hip(
-    w: number,
-    d: number,
-    y: number,
-    topW: number,
-    topD: number,
-    h: number,
-  ) {
-    for (const side of [-1, 1]) {
-      for (const lateral of [false, true]) {
-        const point = (u: number, t: number): Point => {
-          const a = w + (topW - w) * t,
-            b = d + (topD - d) * t;
-          return [
-            lateral ? side * a : u * a,
-            y + h * t + 0.18 * u ** 6 * (1 - t),
-            -16 + (lateral ? u * b : side * b),
-          ];
-        };
-        const n = lateral ? 48 : 72;
-        for (let i = 0; i < n; i++) {
-          const u = (2 * i) / n - 1,
-            v = u + 2 / n;
-          m.quad(
-            point(u, 0),
-            point(v, 0),
-            point(v, 1),
-            point(u, 1),
-            tile,
-            0.78 + 0.21 * (i % 2),
-          );
-          const a = point(u, 0),
-            b = point(v, 0);
-          m.quad(
-            a,
-            b,
-            [b[0], b[1] - 0.22, b[2]],
-            [a[0], a[1] - 0.22, a[2]],
-            beam,
-          );
-          m.quad(
-            a,
-            b,
-            [b[0], b[1] - 0.045, b[2]],
-            [a[0], a[1] - 0.045, a[2]],
-            trim,
-          );
-        }
-      }
-    }
-  }
-  hip(9.8, 5.7, 6.12, 4.55, 2.51, 1.74);
-  m.box([0, 7.93, -16], [9.14, 0.35, 5.1], beam);
-  hip(4.96, 2.84, 8.1, 2.75, 0.04, 3.84);
-  m.box([0, 11.99, -16], [5.98, 0.19, 0.24], beam);
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 8; i++)
-      m.box(
-        [s * (2.86 + 0.045 * i), 12 + i * i * 0.008, -16],
-        [0.16, 0.2, 0.23],
-        trim,
-      );
-  }
-}
 
 function coconut(
   m: Model,
@@ -248,7 +59,7 @@ function coconut(
   }
 }
 
-function rice(lowPower: boolean) {
+function rice(wind: { value: number }) {
   const random = mulberry32(8453);
   const pos: number[] = [],
     colors: number[] = [];
@@ -302,7 +113,7 @@ function rice(lowPower: boolean) {
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  const wind = { value: 0 };
+
   const mat = new T.MeshBasicMaterial({
     vertexColors: true,
     side: T.DoubleSide,
@@ -320,98 +131,315 @@ function rice(lowPower: boolean) {
     `,
       );
   };
-  const dummy = new T.Object3D(),
-    field = new T.InstancedMesh(geo, mat, lowPower ? 3000 : 4800);
-  let count = 0;
-  for (const side of [-1, 1]) {
-    for (let z = 20; z > -18; z -= lowPower ? 0.52 : 0.41) {
-      for (let x = 1.32; x < 19; x += lowPower ? 0.58 : 0.47) {
-        if (
-          x > Math.max(4, 3.1 + (14 - z) * 1.1) ||
-          (z < -5.8 && x < 3.3) ||
-          (z < -11 && x < 10)
-        )
-          continue;
-        const h = 0.75 + 0.36 * random() + 0.28 * sin(x * 1.2 + z * 0.75);
-        dummy.position.set(
-          side * (x + random() * 0.25),
-          z < -7 ? 0.48 : 0,
-          z + random() * 0.21,
+  return { geo, mat };
+}
+
+// [near boundary, water level]. Each terrace shares its far bank with the next.
+const tiers = [
+  [10.65, 0],
+  [7.3, -0.16],
+  [3.1, -0.34],
+  [-0.72, -0.19],
+  [-5.5, 0.09],
+  [-10, 0.42],
+  [-15.1, 0.84],
+  [-21, 1.2],
+  [-28, 1.65],
+  [-36, 2.1],
+  [-47, 2.7],
+  [-61, 3.1],
+];
+function boundary(k: number, x: number) {
+  const scale = Math.min(1, k * 0.33 + 0.18);
+  return (
+    tiers[k][0] +
+    scale * (1.28 * sin(0.52 * x + k * 0.66) + 0.72 * sin(0.26 * x - 1.28 * k))
+  );
+}
+function divide(k: number) {
+  return (k % 2 ? 3.8 : -2.9) + 0.85 * cos(k * 2);
+}
+
+function paddies(wind: { value: number }, random: () => number) {
+  const banks = new Model(),
+    pond = new Model();
+  for (let k = 0; k < tiers.length - 1; k++) {
+    const y = tiers[k][1],
+      top = Math.max(y, k ? tiers[k - 1][1] : 0) + 0.21;
+    const width = k === 0 ? 0.7 : 0.21;
+    const green = k % 3 === 0 ? "#88a331" : "#7f9723";
+    for (let i = -115; i < 115; i++) {
+      const x = i * 0.5,
+        u = x + 0.5,
+        a = boundary(k, x),
+        b = boundary(k, u);
+      const c = boundary(k + 1, u),
+        d = boundary(k + 1, x);
+      pond.quad([x, y, a], [u, y, b], [u, y, c], [x, y, d], "#ffffff");
+      banks.quad(
+        [x, top, a + width],
+        [u, top, b + width],
+        [u, top, b - width],
+        [x, top, a - width],
+        green,
+        0.86 + 0.19 * random(),
+      );
+      for (const s of [-1, 1]) {
+        const z = a + s * width,
+          v = b + s * width;
+        banks.quad(
+          [x, top, z],
+          [u, top, v],
+          [u, top - 0.078, v],
+          [x, top - 0.078, z],
+          "#4b6920",
         );
-        dummy.rotation.y = random() * tau;
-        dummy.scale.set(1, h, 1);
-        dummy.updateMatrix();
-        field.setMatrixAt(count, dummy.matrix);
-        const sun = 0.15 + 0.7 * random() ** 2;
-        field.setColorAt(count, color.setRGB(sun, sun, 0.68 * sun));
-        count++;
+        banks.quad(
+          [x, top - 0.078, z],
+          [u, top - 0.078, v],
+          [u, -0.82, v],
+          [x, -0.82, z],
+          "#493b1c",
+          0.77 + random() * 0.21,
+        );
+      }
+      if (k < 6 && Math.abs(x) < 18) {
+        for (let j = 0; j < 10; j++) {
+          const p = random(),
+            xx = x + p * 0.5,
+            z = a + (b - a) * p + width * random(),
+            h = 0.056 + random() * 0.11;
+          banks.triangle(
+            [xx - 0.035, top, z],
+            [xx + 0.035, top, z],
+            [xx + 0.066 * sin(j), top + h, z],
+            j % 2 ? "#9cbb27" : "#577a2b",
+          );
+        }
+      }
+    }
+    for (let x = divide(k) - 36; x < 40; x += 12) {
+      const a = boundary(k, x),
+        b = boundary(k + 1, x);
+      banks.box([x, y + 0.04, (a + b) * 0.5], [0.235, 0.22, a - b], green);
+    }
+  }
+  banks.box([0, -0.12, 17], [110, 0.32, 12.6], "#455922");
+  const water = pond.mesh();
+  const material = water.material;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.time = wind;
+    shader.vertexShader =
+      "varying vec3 p;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\n p=position;",
+      );
+    shader.fragmentShader =
+      "varying vec3 p; uniform float time;\n" +
+      shader.fragmentShader.replace(
+        "#include <opaque_fragment>",
+        `
+      vec3 ray=normalize(p-cameraPosition);
+      float wave=sin(p.z*39.+p.x*3.+time)*sin(p.z*58.-p.x*2.-time*.65);
+      float shine=exp(-abs(ray.x-.27+wave*.09)*13.);
+      vec3 reflection=mix(vec3(.053,.13,.095),vec3(.59,.43,.19),smoothstep(-.45,-.06,ray.y));
+      outgoingLight=reflection*(.86+wave*.19)+vec3(1.,.64,.19)*shine*(.75+wave);
+      #include <opaque_fragment>
+    `,
+      );
+  };
+  return [banks.mesh(), water];
+}
+
+function crops(
+  lowPower: boolean,
+  wind: { value: number },
+  random: () => number,
+) {
+  const { geo, mat } = rice(wind);
+  const mature = new T.InstancedMesh(geo, mat, 2300);
+  // Use simple blades for the rows of young seedlings and distant fields.
+  const blades = new T.BufferGeometry(),
+    pos: number[] = [],
+    colors: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4,
+      x = 0.15 * cos(a),
+      z = 0.15 * sin(a);
+    pos.push(
+      -z * 0.17,
+      0,
+      x * 0.17,
+      z * 0.17,
+      0,
+      -x * 0.17,
+      x,
+      0.28 + 0.14 * sin(i * 5),
+      z,
+    );
+    colors.push(0.022, 0.064, 0.007, 0.05, 0.127, 0.01, 0.54, 0.81, 0.066);
+  }
+  blades.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  blades.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+  const seedlings = new T.InstancedMesh(blades, mat, 18000);
+  const dummy = new T.Object3D(),
+    color = new T.Color();
+  mature.count = seedlings.count = 0;
+  function plant(
+    x: number,
+    y: number,
+    z: number,
+    full: boolean,
+    height: number,
+    gold: boolean,
+  ) {
+    const mesh = full ? mature : seedlings;
+    dummy.position.set(x, y, z);
+    dummy.scale.set(
+      full ? 1 : height,
+      height * (0.85 + random() * 0.3),
+      full ? 1 : height,
+    );
+    dummy.rotation.y = random() * tau;
+    dummy.updateMatrix();
+    mesh.setMatrixAt(mesh.count, dummy.matrix);
+    const v = 0.39 + 0.58 * random();
+    mesh.setColorAt(
+      mesh.count++,
+      color.setRGB(v * (gold ? 1.95 : 0.64), v, v * 0.64),
+    );
+  }
+  // Only the opening camera sees the mature rice behind the first embankment.
+  for (let z = 11.37; z < 14.5; z += 0.32) {
+    for (let x = -4; x < 5; x += 0.29) {
+      if (Math.abs(x - 1.05) < 0.46) continue;
+      plant(x + random() * 0.16, 0.03, z, true, 0.53 + random() * 0.32, true);
+    }
+  }
+  for (let k = 0; k < tiers.length - 1; k++) {
+    const y = tiers[k][1],
+      limit = 7 + k * 4;
+    const spacing = k > 5 ? 0.68 : lowPower ? 0.49 : 0.395;
+    for (let x = -limit; x < limit; x += spacing) {
+      const bank = divide(k),
+        delta = x - bank;
+      if (Math.abs(delta - 12 * Math.round(delta / 12)) < 0.21) continue;
+      const thick =
+        (k === 1 && delta > 0) || (k === 2 && delta < 0) || k === 4 || k > 5;
+      const gold = thick && (k + Math.floor(delta / 12) + 9) % 3 === 0;
+      const full = thick && k <= 4 && Math.abs(x) < 12;
+      const a = boundary(k, x) - (k === 0 ? 0.94 : 0.36),
+        b = boundary(k + 1, x) + 0.35;
+      const rows = Math.max(1, Math.round((a - b) / spacing));
+      for (let j = 0; j < rows; j++) {
+        const z = a - ((a - b) * j) / rows;
+        plant(x, y, z, full, full ? 0.6 : thick ? 1.75 : 0.79, gold);
       }
     }
   }
-  field.count = count;
-  return { field, wind };
+  return [mature, seedlings];
 }
 
 export function createValley(lowPower: boolean) {
   const group = new T.Group(),
     random = mulberry32(2476);
-  const m = new Model(),
-    light = new Model();
-  pendopo(m, light);
-  m.box([0, -0.22, -14], [140, 0.34, 75], "#314121");
-  for (let i = -36; i < 80; i++) {
-    m.box(
-      [0, 0.025, 14 - i * 0.253],
-      [2.16, 0.08, 0.239],
-      i % 2 ? "#70513b" : "#73573a",
-    );
-    for (const s of [-1, 1])
-      m.box([s * 0.88, 0.068, 14 - i * 0.253], [0.027, 0.01, 0.028], "#151918");
-  }
-  for (const s of [-1, 1]) {
-    m.box([s * 1.07, 0.09, 8.5], [0.09, 0.12, 29], "#63432c");
-    for (const z of [8.6, 3.4, -1.7, -6.1, -10.5]) {
-      const x = (z < -5 ? 3.3 : 1.29) * s,
-        y = z < -9 ? 2.72 : 0.05;
-      m.pole([x, y + 0.72, z], [0.11, 1.5, 0.11], "#472d1b");
-      light.box([x, y + 1.61, z], [0.26, 0.43, 0.26], "#ffb847");
-      for (const dy of [1.38, 1.86])
-        m.box([x, y + dy, z], [0.37, 0.06, 0.37], "#382418");
-      for (const i of [-1, 1])
-        m.box(
-          [x + i * 0.132, y + 1.62, z + 0.14],
-          [0.019, 0.46, 0.02],
-          "#35241b",
-        );
-    }
-    for (let i = 0; i < 33; i++) {
-      const x = (8 + random() * 31) * s,
-        z = -10 - random() * 25;
-      m.ball(
-        [x, random() * 2.5, z],
-        [2.8, 2 + random() * 2, 2.6],
-        "#204437",
-        true,
-      );
-    }
-    for (let j = 0; j < 5; j++)
-      m.box([s * 19, 0.3 + j * 0.45, -8 - j * 3.4], [18, 0.85, 3.5], "#355122");
-  }
+  const wind = { value: 0 };
+  const trees = new Model();
   for (const [x, z, h, lean] of [
-    [-9, -6, 10.2, -1.1],
-    [-12, -7, 8.2, 0.25],
-    [10, -4, 9, 1.2],
-    [13, -6, 12, -1.4],
-    [8, 3, 7.2, -0.3],
-    [-8, 3, 6, 0.3],
-    [-15, -21, 14, 2],
-    [12, -23, 11, -0.4],
+    [-8, 3, 6.6, 0.39],
+    [-11, -5, 7, -1.3],
+    [-9, -4, 5, 0.7],
+    [9, 3, 6.9, -0.7],
+    [13, -6, 8.2, 0.6],
+    [14, -8, 6.5, 0.34],
+    [-5.8, -18, 5.2, -0.4],
+    [6.5, -24, 6.5, 0.9],
+    [19, -19, 9, 1],
+  ])
+    coconut(trees, x, z, h, lean, random);
+  for (const [x, z] of [
+    [-19, -21],
+    [-16, -23],
+    [22, -31],
+    [24, -33],
+    [3, -38],
+    [-32, -32],
   ]) {
-    coconut(m, x, z, h, lean, random);
+    coconut(trees, x, z, 6.5 + random() * 3, random() * 2 - 1, random);
   }
-  const lamps = light.mesh();
-  lamps.material.emissive.set("#ff9a35");
-  const { field, wind } = rice(lowPower);
-  group.add(m.mesh(), lamps, field);
-  return { group, wind };
+  for (let i = 0; i < 415; i++) {
+    const x = random() * 100 - 50,
+      z = -40 + random() * 7;
+    const r = 0.43 + random() * 0.84;
+    trees.ball(
+      [x, 2.69 + 0.51 * sin(0.72 * x) + random() * 0.8, z],
+      [r, r * 1.24, r],
+      i % 3 ? "#204329" : "#142e20",
+    );
+  }
+  group.add(
+    trees.mesh(),
+    ...paddies(wind, random),
+    ...crops(lowPower, wind, random),
+  );
+  const positions: [number, number, number, number, string][] = [
+    [1.12, 0.21, 10.66, 0.42, "#d27b29"],
+    [-0.29, -0.16, 5.05, 1.23, "#3e8292"],
+    [-2.34, -0.16, 5.57, -1.01, "#bf4928"],
+    [8.38, -0.34, 1.22, 1.66, "#eee6c4"],
+    [-3.21, -0.19, -3.48, -1.2, "#c96321"],
+  ];
+  const ripples = new T.MeshBasicMaterial({
+    color: "#ffe6a0",
+    transparent: true,
+    opacity: 0.42,
+    side: T.DoubleSide,
+    depthWrite: false,
+  });
+  const ring = new T.RingGeometry(0.97, 1, 36);
+  const shade = new T.MeshBasicMaterial({
+    map: makeGlowTexture(),
+    transparent: true,
+    opacity: 0.84,
+    depthWrite: false,
+    color: "#0e160b",
+  });
+  const footprint = new T.PlaneGeometry(1, 1);
+  const people = positions.map(([x, y, z, angle, shirt], i) => {
+    const farmer = grower(shirt, i !== 0);
+    farmer.root.position.set(x, y, z);
+    farmer.root.rotation.y = angle;
+    group.add(farmer.root);
+    const shadow = new T.Mesh(footprint, shade);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.scale.set(i === 0 ? 1.23 : 1.67, i === 0 ? 0.97 : 1.22, 1);
+    shadow.position.set(x, y + 0.009, z + 0.073);
+    group.add(shadow);
+    if (i === 0) return farmer;
+    const ripple = new T.Mesh(ring, ripples);
+    ripple.position.set(
+      x - 0.62 * sin(angle),
+      y + 0.006,
+      z - 0.62 * cos(angle),
+    );
+    ripple.rotation.x = -Math.PI / 2;
+    group.add(ripple);
+    return {
+      update(time: number) {
+        farmer.update(time);
+        const phase = (time * 1.72 + x + tau * 2) % tau;
+        ripple.visible = phase > 1.2 && phase < 3.1;
+        ripple.scale.setScalar(0.07 + Math.max(0, phase - 1.2) * 0.19);
+      },
+    };
+  });
+  return {
+    group,
+    shadowMap: shade.map,
+    update(time: number) {
+      wind.value = time;
+      people.forEach((f) => f.update(time));
+    },
+  };
 }
