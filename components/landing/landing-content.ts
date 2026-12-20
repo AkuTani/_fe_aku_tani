@@ -153,42 +153,6 @@ export const NAV_LINKS = [
   { href: "#faq", label: "FAQ", chapter: 6 },
 ];
 
-export const RAIL_CHAPTERS = [
-  { id: "beranda", short: "00", label: "Pembuka", href: "#beranda" },
-  { id: "meja-uji", short: "01", label: "Meja Uji Tumbuh", href: "#meja-uji" },
-  { id: "iklim-lokal", short: "02", label: "Iklim Lokal", href: "#iklim-lokal" },
-  { id: "pindai-hama", short: "03", label: "Pindai Hama", href: "#pindai-hama" },
-  { id: "cara-kerja", short: "04", label: "Cara Kerja", href: "#cara-kerja" },
-  { id: "penutup", short: "05", label: "Saatnya Menanam", href: "#penutup" },
-];
-
-export const HERO_CHAPTER_PREVIEWS = [
-  {
-    number: "01",
-    title: "Meja Uji Tumbuh",
-    description: "Bandingkan kebutuhan tanaman dengan kondisi lahan.",
-    href: "#meja-uji",
-  },
-  {
-    number: "02",
-    title: "Iklim Lokal",
-    description: "Cuaca desa Anda, dari data BMKG per ADM4.",
-    href: "#iklim-lokal",
-  },
-  {
-    number: "03",
-    title: "Pindai Hama",
-    description: "Deteksi hama dari foto daun dengan YOLO11n.",
-    href: "#pindai-hama",
-  },
-  {
-    number: "04",
-    title: "Cara Kerja",
-    description: "Empat langkah dari alamat ke keputusan tanam.",
-    href: "#cara-kerja",
-  },
-];
-
 export const WEATHER_SAMPLE = [
   { label: "Suhu", value: "31°C", icon: "temp" },
   { label: "Kelembapan", value: "78%", icon: "humidity" },
