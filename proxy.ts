@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 
 const SESSION_COOKIE = "akutani_token";
 
-/** Halaman yang butuh sesi; dicek optimistis lewat keberadaan cookie. */
 const PROTECTED_PREFIXES = ["/home", "/profil", "/tanaman", "/pindai", "/riwayat"];
 
 export function proxy(request: NextRequest) {

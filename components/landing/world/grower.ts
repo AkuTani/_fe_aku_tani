@@ -93,7 +93,6 @@ function harvestBasket(m: Model) {
   }
 }
 
-// Local forward is -Z. The feet stay planted while the upper body pivots at the hips.
 export function grower(shirt: string, planting: boolean) {
   const root = new T.Group();
   const body = new Model(),
@@ -181,7 +180,6 @@ export function grower(shirt: string, planting: boolean) {
     }
   }
   if (!planting) {
-    // Woven shoulder strap, neck cloth and a wooden hoe resting on the left shoulder.
     body.segment(
       [-0.185, 0.537, 0.068],
       [0.255, 0.139, 0.181],

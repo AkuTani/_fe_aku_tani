@@ -2,7 +2,6 @@ import * as T from "three";
 
 export type Point = [number, number, number];
 
-// Batch static geometry by material to keep draw calls independent of detail.
 export class Model {
   private positions: number[] = [];
   private colors: number[] = [];
@@ -59,7 +58,6 @@ export class Model {
   pole(pos: Point, size: Point, color: string, rot: Point = [0, 0, 0]) {
     this.stamp(this.trunk, pos, size, color, rot);
   }
-  // A tapered segment joining two points, with an arbitrary axis.
   segment(
     a: Point,
     b: Point,

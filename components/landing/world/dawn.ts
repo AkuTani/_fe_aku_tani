@@ -11,7 +11,6 @@ function surface(width: number, height: number) {
   return { ctx, texture };
 }
 
-// Painted at startup in panorama coordinates so the sun stays circular on resize.
 export function dawn() {
   const { ctx, texture } = surface(3072, 1280),
     random = mulberry32(382);
@@ -84,7 +83,6 @@ export function dawn() {
     }
     haze(100, 442 + i * 50, 106);
   }
-  // Swallows in the morning thermals.
   ctx.fillStyle = "#242e21";
   for (let i = 0; i < 14; i++) {
     const x = 1720 + random() * 423,

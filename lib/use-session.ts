@@ -83,7 +83,6 @@ function loadProfile(): Promise<void> {
       if (error instanceof ApiError && error.status === 401) {
         clearSession();
       } else if (state.user) {
-        // Profil lama tetap dipakai: gangguan jaringan bukan berarti logout.
         setState({
           user: state.user,
           loading: false,

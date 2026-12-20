@@ -220,7 +220,6 @@ function PhotoPanel({
       {showImage ? (
         <>
           <div className="relative mx-auto w-fit max-w-full overflow-hidden rounded-[20px] border border-white/10 bg-[#0b120e]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageSrc ?? ""}
               alt="Foto tanaman yang dipindai"

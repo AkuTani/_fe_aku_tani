@@ -69,7 +69,6 @@ function rice(wind: { value: number }) {
     color.set(c).multiplyScalar(shade);
     colors.push(color.r, color.g, color.b);
   }
-  // Curved blades with dark roots and seed heads lit along the top.
   for (let i = 0; i < 15; i++) {
     const a = i * 2.4,
       dx = cos(a),
@@ -134,7 +133,6 @@ function rice(wind: { value: number }) {
   return { geo, mat };
 }
 
-// [near boundary, water level]. Each terrace shares its far bank with the next.
 const tiers = [
   [10.65, 0],
   [7.3, -0.16],
@@ -259,7 +257,6 @@ function crops(
 ) {
   const { geo, mat } = rice(wind);
   const mature = new T.InstancedMesh(geo, mat, 2300);
-  // Use simple blades for the rows of young seedlings and distant fields.
   const blades = new T.BufferGeometry(),
     pos: number[] = [],
     colors: number[] = [];
@@ -310,7 +307,6 @@ function crops(
       color.setRGB(v * (gold ? 1.95 : 0.64), v, v * 0.64),
     );
   }
-  // Only the opening camera sees the mature rice behind the first embankment.
   for (let z = 11.37; z < 14.5; z += 0.32) {
     for (let x = -4; x < 5; x += 0.29) {
       if (Math.abs(x - 1.05) < 0.46) continue;

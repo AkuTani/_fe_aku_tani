@@ -3,7 +3,6 @@ import { createValley } from "./valley";
 import { dawn, lettering } from "./dawn";
 import { makeCloudTexture, mulberry32 } from "./textures";
 
-// Stops along the same path, indexed by the content sections in the DOM.
 const route = [
   [0, 2.32, 14, 0, -2.25, -12],
   [-2.4, 2.15, 9.45, 1.1, 0.4, -1],
@@ -50,7 +49,6 @@ export function createLandingWorld(
     scene.add(sprite);
     return { sprite, x };
   });
-  // Rain moves on the GPU. The position buffer stays fixed between frames.
   const rainTime = { value: 0 };
   const drops = new Float32Array((lowPower ? 150 : 300) * 6);
   for (let i = 0; i < drops.length; i += 6) {
@@ -74,7 +72,6 @@ export function createLandingWorld(
         "#include <begin_vertex>",
         `
           #include <begin_vertex>
-          // Wrap both endpoints together to avoid a streak across the sky.
           float tip = float(gl_VertexID % 2) * 0.21;
           transformed.y = mod(position.y - tip - uRainTime * 9.0, 12.0) + tip;
           transformed.x += sin(uRainTime);
@@ -146,7 +143,6 @@ export function createLandingWorld(
       camera.position.x += offset;
       target.x += offset;
     }
-    // Keep the farmer and the end of the hoe in view on square screens.
     if (!mobile) {
       const offset =
         start * (1 - T.MathUtils.smoothstep(camera.aspect, 1.03, 1.62)) * 0.55;

@@ -16,8 +16,6 @@ export default function RegisterMotion({
   const container = useRef<HTMLElement>(null);
   const timelines = useRef<gsap.core.Timeline[]>([]);
 
-  // Jaring pengaman agar konten tidak tertinggal invisible bila animasi
-  // gagal/tertahan (mis. tab di-throttle).
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       const nodes = container.current?.querySelectorAll("[data-anim]");

@@ -409,7 +409,6 @@ export type WeatherSlot = SuitabilitySlot & {
 };
 
 export type WeatherWindow = {
-  /** Slot 24 jam ke depan. Bila BMKG sudah tidak punya slot berjalan, dipakai slot terdekat. */
   slots: WeatherSlot[];
   current: WeatherNow;
   localMonth: number;

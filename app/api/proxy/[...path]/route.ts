@@ -55,8 +55,6 @@ async function handler(
   if (accept) headers.set("Accept", accept);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  // arrayBuffer, bukan text(): multipart/form-data berisi byte biner gambar
-  // yang akan rusak jika didekode sebagai UTF-8.
   const body =
     request.method === "GET" || request.method === "HEAD"
       ? undefined
