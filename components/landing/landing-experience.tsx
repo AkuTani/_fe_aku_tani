@@ -221,9 +221,9 @@ export function LandingExperience() {
           <div className="valley-intro">
             <p className="valley-kicker">00 &nbsp; / &nbsp; Musim tanam</p>
             <h1>
-              Kenali iklim.
+              Kenali <em>iklim.</em>
               <br />
-              Pilih tanaman.
+              Pilih <em>tanaman.</em>
             </h1>
             <p>
               Cocokkan kebutuhan tanaman dengan prakiraan cuaca BMKG di desamu.
@@ -264,7 +264,7 @@ export function LandingExperience() {
               <h2>
                 Satu lahan.
                 <br />
-                Tiga pilihan.
+                <em>Tiga pilihan.</em>
               </h2>
               <p>
                 Bandingkan kebutuhan setiap tanaman pada suhu dan kelembapan
@@ -312,7 +312,9 @@ export function LandingExperience() {
         <section id="iklim-lokal" className="valley-scene" data-world-waypoint>
           <div className="valley-weather">
             <p className="valley-kicker">02 &nbsp; / &nbsp; Iklim lokal</p>
-            <h2>Cuaca di desamu.</h2>
+            <h2>
+              Cuaca di <em>desamu.</em>
+            </h2>
             <p>
               AkuTani menggunakan kode wilayah desa atau kelurahan untuk membaca
               prakiraan BMKG. Bila data terbatas, kamu akan melihat parameter
@@ -335,7 +337,7 @@ export function LandingExperience() {
             <div>
               <p className="valley-kicker">03 &nbsp; / &nbsp; Pindai hama</p>
               <h2>
-                Amati daun
+                Amati <em>daun</em>
                 <br />
                 lebih dekat.
               </h2>
@@ -382,7 +384,7 @@ export function LandingExperience() {
               <h2>
                 Dari lokasi
                 <br />
-                ke keputusan.
+                ke <em>keputusan.</em>
               </h2>
             </div>
             <div className="valley-steps">
@@ -404,7 +406,9 @@ export function LandingExperience() {
         <section id="penutup" className="valley-scene" data-world-waypoint>
           <div>
             <p className="valley-kicker">AkuTani</p>
-            <h2>Siap menanam?</h2>
+            <h2>
+              Siap <em>menanam?</em>
+            </h2>
             <Link href="/register" className="valley-link">
               Mulai cek lahan <ArrowUpRight size={17} />
             </Link>
@@ -416,7 +420,9 @@ export function LandingExperience() {
         <section id="faq" className="valley-scene" data-world-waypoint>
           <div>
             <p className="valley-kicker">FAQ</p>
-            <h2>Pertanyaan umum.</h2>
+            <h2>
+              Pertanyaan <em>umum.</em>
+            </h2>
             {FAQS.map((faq) => (
               <details key={faq.question}>
                 <summary>
