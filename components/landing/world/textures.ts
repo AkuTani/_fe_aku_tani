@@ -212,7 +212,9 @@ function drawRoundRect(
   ctx.closePath();
 }
 
-export function makeDialTexture(kind: "temp" | "humidity"): THREE.CanvasTexture {
+export function makeDialTexture(
+  kind: "temp" | "humidity",
+): THREE.CanvasTexture {
   const size = 512;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = size;
@@ -332,7 +334,14 @@ export function makeThermometerTexture(): THREE.CanvasTexture {
   ctx.fillText("°C", W / 2, 102);
 
   ctx.fillStyle = "#ECEDE7";
-  drawRoundRect(ctx, 76, THERMO_TRACK_TOP_Y - 12, 40, THERMO_TRACK_BOTTOM_Y - THERMO_TRACK_TOP_Y + 24, 20);
+  drawRoundRect(
+    ctx,
+    76,
+    THERMO_TRACK_TOP_Y - 12,
+    40,
+    THERMO_TRACK_BOTTOM_Y - THERMO_TRACK_TOP_Y + 24,
+    20,
+  );
   ctx.fill();
   ctx.strokeStyle = "#D9D9D3";
   ctx.lineWidth = 3;
@@ -376,7 +385,10 @@ export function makeThermometerTexture(): THREE.CanvasTexture {
   return finishTexture(canvas, { anisotropy: 8 });
 }
 
-export function makeMarkerTexture(number: string, title: string): THREE.CanvasTexture {
+export function makeMarkerTexture(
+  number: string,
+  title: string,
+): THREE.CanvasTexture {
   const W = 512;
   const H = 384;
   const canvas = document.createElement("canvas");
@@ -404,7 +416,8 @@ export function makeMarkerTexture(number: string, title: string): THREE.CanvasTe
   ctx.fill();
 
   ctx.fillStyle = "#0a0a0a";
-  ctx.font = '800 128px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+  ctx.font =
+    '800 128px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
   ctx.fillText(number, 40, 208);
 
   ctx.fillStyle = "#1a1a1a";
@@ -444,11 +457,13 @@ export function makePlaqueTexture(
   ctx.fillText("SPESIMEN", 36, 44);
 
   ctx.fillStyle = "#0a0a0a";
-  ctx.font = '700 52px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+  ctx.font =
+    '700 52px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
   ctx.fillText(name, 34, 106);
 
   ctx.fillStyle = "#6b746d";
-  ctx.font = 'italic 500 24px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+  ctx.font =
+    'italic 500 24px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
   ctx.fillText(scientificName, 36, 148);
 
   return finishTexture(canvas, { anisotropy: 8 });
@@ -506,7 +521,7 @@ export function makeScanBoardTexture(): THREE.CanvasTexture {
   ctx.fillText("SCAN 03 · DAUN CABAI", 56, 54);
   ctx.textAlign = "right";
   ctx.fillStyle = "#dfe7e0";
-  ctx.fillText("YOLO11n · 640 PX", W - 56, 54);
+  ctx.fillText("YOLO11s · 640 PX", W - 56, 54);
 
   ctx.font = '600 16px ui-monospace, "SF Mono", Menlo, monospace';
   ctx.fillStyle = "rgba(223,231,224,0.55)";
@@ -625,7 +640,8 @@ export function makeDetectionLabelTexture(
   ctx.textBaseline = "middle";
   ctx.textAlign = "left";
   ctx.fillStyle = "#f7f7f5";
-  ctx.font = '700 30px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
+  ctx.font =
+    '700 30px "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif';
   ctx.fillText(name, 62, H / 2 + 1);
 
   ctx.textAlign = "right";

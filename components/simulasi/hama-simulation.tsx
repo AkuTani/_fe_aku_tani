@@ -8,11 +8,7 @@ import { ArrowRight, ScanLine } from "lucide-react";
 import { AppStage } from "@/components/app-3d/stage";
 import { PestDisclaimer } from "@/components/pest-disclaimer";
 import { HamaStageOverlay } from "./hama-stage-overlay";
-import {
-  StepTree,
-  useSimulationStep,
-  type SimulationStep,
-} from "./step-tree";
+import { StepTree, useSimulationStep, type SimulationStep } from "./step-tree";
 
 const STEPS: SimulationStep[] = [
   {
@@ -25,7 +21,7 @@ const STEPS: SimulationStep[] = [
     title: "Tidak tahu hama dan cara penanganannya",
     summary: "Lihat deteksi YOLO dan saran awal.",
     description:
-      "Model YOLO11n membaca foto, menggambar kotak deteksi, lalu memetakan kelas hama ke saran pengendalian awal.",
+      "Model YOLO11s membaca foto, menggambar kotak deteksi, lalu memetakan kelas hama ke saran pengendalian awal.",
   },
   {
     title: "Scan hama sekarang",
@@ -45,8 +41,7 @@ const DEMO_PESTS = [
   {
     name: "Ngengat",
     tag: "Moths",
-    advice:
-      "Pasang perangkap feromon dan bersihkan sisa tanaman yang lembap.",
+    advice: "Pasang perangkap feromon dan bersihkan sisa tanaman yang lembap.",
   },
   {
     name: "Siput",
@@ -104,9 +99,7 @@ export function HamaSimulation() {
   }, [step]);
 
   useEffect(() => {
-    const lines = scanLineRefs.current.filter(
-      Boolean,
-    ) as HTMLSpanElement[];
+    const lines = scanLineRefs.current.filter(Boolean) as HTMLSpanElement[];
     if (lines.length === 0) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (step < 1) {
@@ -135,7 +128,7 @@ export function HamaSimulation() {
 
   const overlayText =
     step === 0
-      ? "YOLO11n · 12 kelas"
+      ? "YOLO11s · 12 kelas"
       : step === 1
         ? "Contoh deteksi · 3 kelas"
         : "Simulasi pemindaian";
@@ -237,7 +230,7 @@ export function HamaSimulation() {
                   <ArrowRight aria-hidden="true" size={14} />
                 </Link>
                 <span className="font-mono text-[10px] tracking-[0.12em] text-[#8A928B] uppercase">
-                  YOLO11n · 12 kelas
+                  YOLO11s · 12 kelas
                 </span>
               </div>
             ) : null}

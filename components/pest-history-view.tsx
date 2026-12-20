@@ -268,7 +268,6 @@ function ScanThumbnail({ src, alt }: { src: string | null; alt: string }) {
       className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#E7E8E0] bg-[#F7F7F2] text-[#8A928B] sm:h-20 sm:w-20"
     >
       {showImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={src ?? ""}
           alt={alt}

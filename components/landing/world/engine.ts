@@ -1,472 +1,293 @@
-import * as THREE from "three";
-import { createBench } from "./bench";
-import {
-  CAMERA_WAYPOINTS,
-  createClimateState,
-  sampleClimate,
-  type ClimateState,
-} from "./chapters";
-import { createFarmers } from "./farmers";
-import { createField } from "./field";
-import { createInstruments } from "./instruments";
-import { createScanStation } from "./scan";
-import { createSky } from "./sky";
+import * as T from "three";
+import { createValley } from "./valley";
+import { dawn, lettering } from "./dawn";
+import { makeCloudTexture, mulberry32 } from "./textures";
 
-export type WorldController = {
-  setSpecimen: (index: number) => void;
-  setActiveStep: (index: number) => void;
-  dispose: () => void;
-};
-
-export type WorldCallbacks = {
-  onProgress?: (ratio: number) => void;
-  onReady?: () => void;
-  onFallback?: () => void;
-  onChapterChange?: (chapter: number) => void;
-};
-
-const noop = () => {};
-const NOOP_CONTROLLER: WorldController = {
-  setSpecimen: noop,
-  setActiveStep: noop,
-  dispose: noop,
-};
-
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 16);
-    }
-  });
-}
-
-export async function createLandingWorld(
+const route = [
+  [0, 2.32, 14, 0, -2.25, -12],
+  [-2.4, 2.15, 9.45, 1.1, 0.4, -1],
+  [4.7, 6.6, 6, -1.5, -0.3, -12],
+  [1.1, 1.55, 3.1, -2.9, 0.5, -5],
+  [-1.7, 2.24, 0.5, 1, 0, -12],
+  [0, 6.1, -4, 0, 1, -25],
+  [0, 6.4, -6, 0, 1, -25],
+];
+export function createLandingWorld(
   canvas: HTMLCanvasElement,
-  callbacks: WorldCallbacks = {},
-): Promise<WorldController> {
-  const reducedMotion = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  const lowPower =
-    window.innerWidth < 900 || window.matchMedia("(pointer: coarse)").matches;
-
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: !lowPower,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
-  } catch {
-    callbacks.onFallback?.();
-    return NOOP_CONTROLLER;
-  }
-
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-  renderer.shadowMap.enabled = !lowPower;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  const scene = new THREE.Scene();
-  const fog = new THREE.FogExp2("#e4ede1", 0.0072);
+  onFallback: () => void,
+) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  const scene = new T.Scene(),
+    camera = new T.PerspectiveCamera(53, 1, 0.045, 140);
+  const lowPower = window.innerWidth < 900;
+  const sky = dawn();
+  scene.background = sky;
+  const fog = new T.FogExp2("#b9a46c", 0.0155);
   scene.fog = fog;
-
-  const camera = new THREE.PerspectiveCamera(
-    CAMERA_WAYPOINTS[0].fov,
-    1,
-    0.1,
-    420,
-  );
-
-  const hemi = new THREE.HemisphereLight("#cfe6f5", "#6e7e4f", 1.0);
-  scene.add(hemi);
-
-  const lightTarget = new THREE.Vector3(-1, 0, -4);
-  const sunLight = new THREE.DirectionalLight("#fff4d6", 2.7);
-  sunLight.target.position.copy(lightTarget);
-  scene.add(sunLight);
-  scene.add(sunLight.target);
-  if (!lowPower) {
-    sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 130;
-    sunLight.shadow.camera.left = -24;
-    sunLight.shadow.camera.right = 24;
-    sunLight.shadow.camera.top = 24;
-    sunLight.shadow.camera.bottom = -24;
-    sunLight.shadow.bias = -0.0005;
-    sunLight.shadow.normalBias = 0.025;
+  const sun = new T.DirectionalLight("#ffb453", 2.5);
+  sun.position.set(8, 8, -11);
+  const hemi = new T.HemisphereLight("#e2e7cb", "#755434", 1.28);
+  const valley = createValley(lowPower);
+  const title = lettering();
+  scene.add(sun, hemi, valley.group, title);
+  const random = mulberry32(782);
+  const cloud = makeCloudTexture(32);
+  const mist = Array.from({ length: 14 }, (_, i) => {
+    const sprite = new T.Sprite(
+      new T.SpriteMaterial({
+        map: cloud,
+        color: "#ffe2a4",
+        opacity: 0.16,
+        transparent: true,
+        depthWrite: false,
+        fog: false,
+      }),
+    );
+    const x = random() * 38 - 19;
+    sprite.position.set(x, 1.2 + random() * 3.4, -7 - i * 1.18);
+    sprite.scale.set(23, 2 + random() * 2, 1);
+    scene.add(sprite);
+    return { sprite, x };
+  });
+  const rainTime = { value: 0 };
+  const drops = new Float32Array((lowPower ? 150 : 300) * 6);
+  for (let i = 0; i < drops.length; i += 6) {
+    const x = random() * 30 - 15;
+    const y = random() * 12;
+    const z = 14 - random() * 28;
+    drops.set([x, y, z, x - 0.04, y + 0.21, z], i);
   }
-
-  let width = document.documentElement.clientWidth || window.innerWidth;
-  let height = window.innerHeight;
-  const applySize = () => {
-    width = document.documentElement.clientWidth || window.innerWidth;
-    height = window.innerHeight;
-    const dpr = Math.min(
-      window.devicePixelRatio || 1,
-      lowPower ? 1.25 : 1.75,
-    );
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
-  };
-  applySize();
-
-  callbacks.onProgress?.(0.12);
-  await nextFrame();
-
-  const field = createField({ lowPower });
-  scene.add(field.group);
-  const sky = createSky({ lowPower });
-  scene.add(sky.group);
-
-  callbacks.onProgress?.(0.42);
-  await nextFrame();
-
-  const bench = createBench({ shadows: !lowPower, lowPower });
-  scene.add(bench.group);
-  const instruments = createInstruments({ shadows: !lowPower });
-  scene.add(instruments.group);
-  const scan = createScanStation({ shadows: !lowPower });
-  scene.add(scan.group);
-  const farmers = createFarmers({ shadows: !lowPower });
-  scene.add(farmers.group);
-
-  callbacks.onProgress?.(0.7);
-  await nextFrame();
-
-  const waypointCount = CAMERA_WAYPOINTS.length;
-  const curveP = new THREE.CatmullRomCurve3(
-    CAMERA_WAYPOINTS.map((w) => new THREE.Vector3(...w.p)),
-    false,
-    "catmullrom",
-    0.42,
-  );
-  const curveT = new THREE.CatmullRomCurve3(
-    CAMERA_WAYPOINTS.map((w) => new THREE.Vector3(...w.t)),
-    false,
-    "catmullrom",
-    0.42,
-  );
-
-  const pointer = {
-    x: 0,
-    y: 0,
-    tx: 0,
-    ty: 0,
-    fine: window.matchMedia("(pointer: fine)").matches,
-  };
-  const onPointerMove = (event: PointerEvent) => {
-    if (!pointer.fine) return;
-    pointer.tx = (event.clientX / Math.max(1, width)) * 2 - 1;
-    pointer.ty = (event.clientY / Math.max(1, height)) * 2 - 1;
-  };
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-
-  const climate = createClimateState();
-  const tempP = new THREE.Vector3();
-  const tempT = new THREE.Vector3();
-  const tempDir = new THREE.Vector3();
-
-  const applyCamera = (progress: number) => {
-    const maxIndex = waypointCount - 1;
-    const u = THREE.MathUtils.clamp(progress / maxIndex, 0, 1);
-    curveP.getPoint(u, tempP);
-    curveT.getPoint(u, tempT);
-    const index = Math.min(Math.floor(progress), maxIndex - 1);
-    const fraction = THREE.MathUtils.clamp(progress - index, 0, 1);
-    let fov = THREE.MathUtils.lerp(
-      CAMERA_WAYPOINTS[index].fov,
-      CAMERA_WAYPOINTS[index + 1].fov,
-      fraction,
-    );
-
-    const aspectFactor = THREE.MathUtils.clamp(
-      (1.55 - width / height) / 1.05,
-      0,
-      1,
-    );
-    if (aspectFactor > 0) {
-      tempDir.subVectors(tempP, tempT).normalize();
-      tempP.addScaledVector(tempDir, aspectFactor * 4.4);
-      tempP.y += aspectFactor * 0.85;
-      fov *= 1 + aspectFactor * 0.25;
-    }
-
-    if (!reducedMotion && pointer.fine) {
-      const par = 1 - THREE.MathUtils.smoothstep(progress, 0, 1.6) * 0.55;
-      tempP.x += pointer.x * 0.42 * par;
-      tempP.y += pointer.y * 0.22 * par;
-      tempT.x -= pointer.x * 0.14 * par;
-      tempT.y += pointer.y * 0.08 * par;
-    }
-
-    camera.position.copy(tempP);
-    camera.lookAt(tempT);
-    if (Math.abs(camera.fov - fov) > 0.001) {
-      camera.fov = fov;
-      camera.updateProjectionMatrix();
-    }
-  };
-
-  const applyClimate = (state: ClimateState) => {
-    fog.color.copy(state.fogColor);
-    fog.density = state.fogDensity;
-    renderer.toneMappingExposure = state.exposure;
-    renderer.setClearColor(state.fogColor, 1);
-
-    hemi.color.copy(state.hemiSky);
-    hemi.groundColor.copy(state.hemiGround);
-    hemi.intensity = state.hemiIntensity;
-
-    sunLight.color.copy(state.sunColor);
-    sunLight.intensity = state.sunIntensity;
-    sunLight.position.copy(lightTarget).addScaledVector(state.sunDir, 62);
-    sunLight.target.updateMatrixWorld();
-  };
-
-  let anchors: number[] = [];
-  const measure = () => {
-    const vh = window.innerHeight;
-    const maxScroll = Math.max(
-      1,
-      document.documentElement.scrollHeight - vh,
-    );
-    const elements = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-world-waypoint]"),
-    ).sort(
-      (a, b) =>
-        Number(a.dataset.worldWaypoint) - Number(b.dataset.worldWaypoint),
-    );
-    const result: number[] = [];
-    for (let i = 0; i < waypointCount; i += 1) {
-      if (i === 0) {
-        result.push(0);
-        continue;
-      }
-      const el = elements.find(
-        (node) => Number(node.dataset.worldWaypoint) === i,
+  const rainGeometry = new T.BufferGeometry();
+  rainGeometry.setAttribute("position", new T.BufferAttribute(drops, 3));
+  const rainMaterial = new T.LineBasicMaterial({
+    color: "#d8ece2",
+    transparent: true,
+    depthWrite: false,
+  });
+  rainMaterial.onBeforeCompile = (shader) => {
+    shader.uniforms.uRainTime = rainTime;
+    shader.vertexShader =
+      "uniform float uRainTime;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        `
+          #include <begin_vertex>
+          float tip = float(gl_VertexID % 2) * 0.21;
+          transformed.y = mod(position.y - tip - uRainTime * 9.0, 12.0) + tip;
+          transformed.x += sin(uRainTime);
+        `,
       );
-      if (!el) {
-        result.push(result[i - 1] ?? 0);
-        continue;
-      }
-      const rect = el.getBoundingClientRect();
-      const top = rect.top + window.scrollY;
-      result.push(THREE.MathUtils.clamp(top, 0, maxScroll));
-    }
-    for (let i = 1; i < result.length; i += 1) {
-      result[i] = Math.max(result[i], result[i - 1] + 1);
-    }
-    anchors = result;
   };
-
-  const progressFor = (y: number): number => {
-    if (anchors.length === 0) return 0;
-    if (y <= anchors[0]) return 0;
-    for (let i = 0; i < anchors.length - 1; i += 1) {
-      if (y <= anchors[i + 1]) {
-        const span = anchors[i + 1] - anchors[i] || 1;
-        return i + (y - anchors[i]) / span;
-      }
-    }
-    return anchors.length - 1;
-  };
-
-  measure();
-
-  const params = new URLSearchParams(window.location.search);
-  const shotRaw = params.get("shot");
-  const shot =
-    shotRaw !== null
-      ? THREE.MathUtils.clamp(parseInt(shotRaw, 10) || 0, 0, waypointCount - 1)
-      : null;
-  if (shot !== null && anchors[shot] !== undefined) {
-    window.scrollTo(0, anchors[shot]);
+  const rain = new T.LineSegments(rainGeometry, rainMaterial);
+  scene.add(rain);
+  function atmosphere(time: number, storm: number) {
+    valley.update(time);
+    mist.forEach(({ sprite, x }, i) => {
+      sprite.position.x = x + Math.sin(time * 0.15 + i) * 2.4;
+      sprite.material.opacity = 0.081 + storm * 0.2;
+    });
+    rain.visible = storm > 0.01;
+    rain.material.opacity = storm * 0.38;
+    rainTime.value = time;
   }
-
-  let lastChapter = -1;
-  const reportChapter = (progress: number) => {
-    const chapter = THREE.MathUtils.clamp(
-      Math.round(progress),
-      0,
-      waypointCount - 1,
+  const path = new T.CatmullRomCurve3(
+    route.map(([x, y, z]) => new T.Vector3(x, y, z)),
+  );
+  const aim = new T.CatmullRomCurve3(
+    route.map(([, , , x, y, z]) => new T.Vector3(x, y, z)),
+  );
+  const target = new T.Vector3();
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sections = Array.from(
+    canvas.parentElement!.querySelectorAll<HTMLElement>(
+      "[data-world-waypoint]",
+    ),
+  );
+  let anchors: number[] = [],
+    desired = 0,
+    progress = 0,
+    step = 0,
+    stepOffset = 0;
+  let frame = 0,
+    elapsed = 0,
+    last = 0,
+    disposed = false,
+    dirty = true;
+  let mx = 0,
+    my = 0,
+    px = 0,
+    py = 0;
+  function draw(dt: number) {
+    const still = motion.matches;
+    const ease = still ? 1 : 1 - Math.exp(-dt * 8);
+    progress += (desired - progress) * ease;
+    px += (mx - px) * ease;
+    py += (my - py) * ease;
+    stepOffset += (step - stepOffset) * ease;
+    const u = progress / (route.length - 1);
+    path.getPoint(u, camera.position);
+    aim.getPoint(u, target);
+    const mobile = camera.aspect < 0.94;
+    const start = 1 - T.MathUtils.smoothstep(progress, 0, 1);
+    const storm = 1 - T.MathUtils.smoothstep(Math.abs(progress - 2), 0, 0.96);
+    camera.position.x += still
+      ? 0
+      : (px * 0.32 + Math.sin(elapsed * 0.31) * 0.065) * (1 - start * 0.53);
+    camera.position.y += still
+      ? 0
+      : py * 0.14 + Math.sin(elapsed * 0.73) * 0.035;
+    if (mobile) {
+      const offset = start * (1.02 - 0.52 * (camera.aspect - 0.45));
+      camera.position.z +=
+        start * Math.max(1.35, 2.25 + (0.45 - camera.aspect) * 6);
+      camera.position.x += offset;
+      target.x += offset;
+    }
+    if (!mobile) {
+      const offset =
+        start * (1 - T.MathUtils.smoothstep(camera.aspect, 1.03, 1.62)) * 0.55;
+      camera.position.x += offset;
+      target.x += offset;
+    }
+    if (camera.aspect > 1.85) {
+      const offset = start * (camera.aspect - 1.85) * 0.74;
+      camera.position.x -= offset;
+      target.x -= offset;
+    }
+    camera.position.x +=
+      stepOffset * 0.42 * (1 - Math.min(1, Math.abs(progress - 4)));
+    camera.lookAt(target);
+    const view = 2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2));
+    const distance = mobile ? 1.5 : 5.35;
+    title.visible = progress < 0.36;
+    title.material.opacity = 1 - T.MathUtils.smoothstep(progress, 0.01, 0.33);
+    const width = mobile ? 0.91 : 0.517;
+    title.scale.set(
+      distance * view * camera.aspect * width,
+      distance * view * Math.min(0.21, 0.19 * width * camera.aspect + 0.024),
+      1,
     );
-    if (chapter !== lastChapter) {
-      lastChapter = chapter;
-      callbacks.onChapterChange?.(chapter);
-    }
-  };
-
-  const renderStatic = () => {
-    const progress = 5;
-    sampleClimate(progress, climate);
-    applyClimate(climate);
-    applyCamera(progress);
-    field.update(0, 0, climate);
-    sky.update(0, 0, climate);
-    bench.update(10, 0, climate);
-    instruments.update(10, 0, climate);
-    scan.update(10, 0, climate);
-    farmers.update(10, 0, climate);
-    renderer.setRenderTarget(null);
+    title.position.set(
+      mobile ? 0 : -0.193 * camera.aspect * distance * view,
+      -distance * view * (mobile ? 0.202 : 0.173),
+      -distance,
+    );
+    title.position.applyQuaternion(camera.quaternion).add(camera.position);
+    title.quaternion.copy(camera.quaternion);
+    const ratio = Math.min(0.99, camera.aspect / 2.4);
+    sky.repeat.set(ratio, 1);
+    sky.offset.x =
+      (1 - ratio) * 0.5 +
+      (mobile ? 0.128 - ratio * 0.21 : 0) -
+      camera.rotation.y * 0.21;
+    sky.offset.y = camera.rotation.x * 0.53;
+    fog.density = 0.019 + storm * 0.024;
+    sun.intensity = 2.5 - 1.6 * storm;
+    scene.backgroundIntensity = 1 - storm * 0.64;
+    atmosphere(elapsed, storm);
     renderer.render(scene, camera);
-    reportChapter(progressFor(window.scrollY));
-  };
-
-  let smoothProgress = progressFor(window.scrollY);
-  let currentTime = 0;
-  let lastNow = performance.now();
-  let raf = 0;
-  let running = true;
-  let disposed = false;
-
-  const update = (dt: number, time: number) => {
-    const raw = progressFor(window.scrollY);
-    smoothProgress += (raw - smoothProgress) * (1 - Math.exp(-dt * 5.5));
-    if (Math.abs(raw - smoothProgress) < 0.0004) smoothProgress = raw;
-
-    pointer.x += (pointer.tx - pointer.x) * (1 - Math.exp(-dt * 4));
-    pointer.y += (pointer.ty - pointer.y) * (1 - Math.exp(-dt * 4));
-    sampleClimate(smoothProgress, climate);
-    applyClimate(climate);
-    applyCamera(smoothProgress);
-
-    field.update(dt, time, climate);
-    sky.update(dt, time, climate);
-    bench.update(dt, time, climate);
-    instruments.update(dt, time, climate);
-    scan.update(dt, time, climate);
-    farmers.update(dt, time, climate);
-
-    renderer.setRenderTarget(null);
-    renderer.setScissorTest(false);
-    renderer.setViewport(0, 0, width, height);
-    renderer.setScissor(0, 0, width, height);
-    renderer.render(scene, camera);
-    reportChapter(smoothProgress);
-  };
-
-  const frame = (now: number) => {
-    if (!running || disposed || reducedMotion) return;
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
-    lastNow = now;
-    currentTime += dt;
-    update(dt, currentTime);
-  };
-
-  const handleResize = () => {
-    applySize();
-    measure();
-    if (reducedMotion) {
-      renderStatic();
-    }
-  };
-  const handleScroll = () => {
-    if (reducedMotion) reportChapter(progressFor(window.scrollY));
-  };
-  const handleVisibility = () => {
-    if (reducedMotion) return;
-    if (document.hidden) {
-      running = false;
-      cancelAnimationFrame(raf);
-    } else if (!running && !disposed) {
-      running = true;
-      lastNow = performance.now();
-      raf = requestAnimationFrame(frame);
-    }
-  };
-
-  window.addEventListener("resize", handleResize, { passive: true });
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  document.addEventListener("visibilitychange", handleVisibility);
-
-  const settleTimers = [
-    window.setTimeout(() => {
-      measure();
-      if (shot !== null && anchors[shot] !== undefined) {
-        window.scrollTo(0, anchors[shot]);
-      }
-    }, 420),
-    window.setTimeout(() => {
-      measure();
-      if (shot !== null && anchors[shot] !== undefined) {
-        window.scrollTo(0, anchors[shot]);
-      }
-    }, 1100),
-  ];
-
-  if (shot !== null) smoothProgress = shot;
-  sampleClimate(smoothProgress, climate);
-  applyClimate(climate);
-  applyCamera(smoothProgress);
-  field.update(0, 0, climate);
-  sky.update(0, 0, climate);
-  bench.update(0, 0, climate);
-  instruments.update(0, 0, climate);
-  scan.update(0, 0, climate);
-  farmers.update(0, 0, climate);
-  renderer.setRenderTarget(null);
-  renderer.render(scene, camera);
-  reportChapter(smoothProgress);
-
-  callbacks.onProgress?.(0.94);
-  await nextFrame();
-
-  if (reducedMotion) {
-    renderStatic();
-  } else {
-    lastNow = performance.now();
-    raf = requestAnimationFrame(frame);
   }
-
-  callbacks.onProgress?.(1);
-  callbacks.onReady?.();
-
+  function schedule() {
+    if (!frame && !disposed) frame = requestAnimationFrame(render);
+  }
+  function render(now: number) {
+    frame = 0;
+    if (disposed || document.hidden) return;
+    if (!dirty && now - last < 31) {
+      schedule();
+      return;
+    }
+    const dt = Math.min(0.085, (now - last) / 1000);
+    last = now;
+    dirty = false;
+    if (!motion.matches) elapsed += dt;
+    try {
+      draw(dt);
+    } catch (error) {
+      console.error("[AkuTani] Render 3D", error);
+      onFallback();
+      return;
+    }
+    if (!motion.matches && desired < route.length - 1) schedule();
+  }
+  function refresh() {
+    dirty = true;
+    schedule();
+  }
+  function scroll() {
+    const y = window.scrollY;
+    let i = 0;
+    while (i < anchors.length - 2 && y >= anchors[i + 1]) i++;
+    desired =
+      i +
+      T.MathUtils.clamp(
+        (y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]),
+        0,
+        1,
+      );
+    refresh();
+  }
+  function measure() {
+    anchors = sections.map((el) => el.offsetTop);
+    scroll();
+  }
+  function resize() {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio, lowPower ? 1.28 : 1.5),
+    );
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    measure();
+  }
+  function point(event: PointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    mx = event.clientX / window.innerWidth - 0.5;
+    my = event.clientY / window.innerHeight - 0.5;
+  }
+  const observer = new ResizeObserver(measure);
+  sections.forEach((el) => observer.observe(el));
+  resize();
+  progress = desired;
+  window.addEventListener("resize", resize);
+  window.addEventListener("scroll", scroll, { passive: true });
+  window.addEventListener("pointermove", point);
+  document.addEventListener("visibilitychange", refresh);
+  motion.addEventListener("change", refresh);
+  canvas.addEventListener("webglcontextlost", onFallback);
   return {
-    setSpecimen(index: number) {
-      bench.setSpecimen(index);
-      if (reducedMotion) renderStatic();
-    },
     setActiveStep(index: number) {
-      instruments.setActiveStep(index);
-      if (reducedMotion) renderStatic();
+      step = index;
+      refresh();
     },
     dispose() {
       disposed = true;
-      running = false;
-      cancelAnimationFrame(raf);
-      settleTimers.forEach((timer) => window.clearTimeout(timer));
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      const materials = new Set<THREE.Material>();
-      const textures = new Set<THREE.Texture>();
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", scroll);
+      window.removeEventListener("pointermove", point);
+      document.removeEventListener("visibilitychange", refresh);
+      motion.removeEventListener("change", refresh);
+      canvas.removeEventListener("webglcontextlost", onFallback);
       scene.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        if (mesh.geometry) mesh.geometry.dispose();
-        const material = mesh.material;
-        if (!material) return;
-        const list = Array.isArray(material) ? material : [material];
-        for (const item of list) {
-          materials.add(item);
-          for (const value of Object.values(item)) {
-            if (value instanceof THREE.Texture) textures.add(value);
-          }
+        if (object instanceof T.InstancedMesh) object.dispose();
+        if (
+          object instanceof T.Mesh ||
+          object instanceof T.Sprite ||
+          object instanceof T.Line
+        ) {
+          object.geometry.dispose();
+          object.material.dispose();
         }
       });
-      materials.forEach((material) => material.dispose());
-      textures.forEach((texture) => texture.dispose());
+      [sky, cloud, valley.shadowMap, title.material.map].forEach((texture) =>
+        texture?.dispose(),
+      );
       renderer.dispose();
     },
   };
 }
+export type WorldController = ReturnType<typeof createLandingWorld>;

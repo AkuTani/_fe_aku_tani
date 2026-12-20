@@ -501,7 +501,6 @@ function PreviewPanel({
     <section className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:items-start">
       <div className="instrument-panel rounded-[26px] p-3 sm:p-4">
         <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] border border-white/10 bg-[#0b120e] sm:min-h-[300px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={previewUrl}
             alt="Pratinjau foto yang akan dipindai"

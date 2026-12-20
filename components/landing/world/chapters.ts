@@ -1,21 +1,5 @@
 import * as THREE from "three";
 
-export type CameraWaypoint = {
-  p: [number, number, number];
-  t: [number, number, number];
-  fov: number;
-};
-
-export const CAMERA_WAYPOINTS: CameraWaypoint[] = [
-  { p: [0.0, 3.55, 15.8], t: [-0.5, 2.7, -12.0], fov: 42 },
-  { p: [0.28, 2.55, 7.8], t: [2.72, 1.8, 1.2], fov: 40 },
-  { p: [-1.0, 3.0, 9.6], t: [-3.2, 2.9, -2.6], fov: 45 },
-  { p: [-4.9, 2.55, 10.9], t: [-8.7, 1.72, 3.2], fov: 40 },
-  { p: [0.6, 3.4, 7.6], t: [-4.6, 2.0, -8.5], fov: 42 },
-  { p: [0.0, 5.3, 20.8], t: [0.0, 2.5, -15.0], fov: 38 },
-  { p: [0.0, 5.8, 22.0], t: [0.0, 2.3, -15.0], fov: 38 },
-];
-
 export const DIAL_START_DEG = 150;
 export const DIAL_SWEEP_DEG = 240;
 export const TEMP_MIN = 10;

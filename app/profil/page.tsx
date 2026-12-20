@@ -104,7 +104,6 @@ export default function ProfilPage() {
   return (
     <main className="app-canvas min-h-screen text-[#171717]">
       <div className="flex min-h-screen w-full flex-col">
-        {/* SiteNav */}
         <SiteNav user={user} onLogout={handleLogout} />
 
         <div className="flex-1 px-4 py-7 sm:px-7 sm:py-9">

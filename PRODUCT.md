@@ -20,7 +20,7 @@ AkuTani tells a grower whether a crop is worth planting on their land now, befor
 
 ## Positioning
 
-Location-specific agronomic matching rather than regional averages: weather is read from BMKG forecast slots keyed to the ADM4 village code, and each plant profile is verified or sourced — scientific and local names through GBIF, temperature/pH/rainfall/cycle through FAO ECOCROP, with planting months assisted by AI and recorded in `source_refs` (explicitly not yet human-verified). Plant profiles can be resolved and added from a search, so the catalog can grow with what users ask for. Pest scanning uses YOLO11n over 12 AgroPest-12 fauna classes, mapped to a pest catalog with deterministic fallbacks and AI-assisted advice. (Mechanism claims are drawn from repository copy and FAQ; user confirmation was unavailable.)
+Location-specific agronomic matching rather than regional averages: weather is read from BMKG forecast slots keyed to the ADM4 village code, and each plant profile is verified or sourced — scientific and local names through GBIF, temperature/pH/rainfall/cycle through FAO ECOCROP, with planting months assisted by AI and recorded in `source_refs` (explicitly not yet human-verified). Plant profiles can be resolved and added from a search, so the catalog can grow with what users ask for. Pest scanning uses YOLO11s over 12 AgroPest-12 fauna classes, mapped to a pest catalog with deterministic fallbacks and AI-assisted advice. (Mechanism claims are drawn from repository copy and FAQ; user confirmation was unavailable.)
 
 ## Operating Context
 

@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 
-const ADM4_TANGERANG = "36.03.23.1001"; // Cisauk, Kab. Tangerang
+const ADM4_TANGERANG = "36.03.23.1001";
 const BMKG_URL = `https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=${ADM4_TANGERANG}`;
 
 type BmkgForecast = {

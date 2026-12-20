@@ -18,8 +18,6 @@ export function LandingMotion({
 }) {
   const container = useRef<HTMLDivElement>(null);
 
-  // Jaring pengaman khusus elemen hero/header: bila GSAP gagal, konten
-  // utama tetap terlihat setelah beberapa detik.
   useEffect(() => {
     const timeout = window.setTimeout(() => {
       const nodes = container.current?.querySelectorAll(
@@ -42,8 +40,6 @@ export function LandingMotion({
       try {
         gsap.set("[data-motion='header']", { y: -12 });
 
-        // Hero copy has its own CSS entrance (see globals.css) so it never
-        // waits on hydration; only the header needs the GSAP timeline here.
         gsap.to("[data-motion='header']", {
           opacity: 1,
           y: 0,

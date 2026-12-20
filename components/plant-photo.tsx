@@ -25,7 +25,6 @@ export function PlantPhoto({ src, alt, className = "" }: PlantPhotoProps) {
   }
 
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- foto tanaman bisa berasal dari domain mana pun
     <img
       src={src}
       alt={alt}
