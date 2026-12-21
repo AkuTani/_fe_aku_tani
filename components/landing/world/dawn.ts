@@ -123,7 +123,10 @@ export function lettering() {
     map: texture,
     transparent: true,
     fog: false,
+    depthTest: false,
     depthWrite: false,
   });
-  return new T.Mesh(new T.PlaneGeometry(1, 1), material);
+  const title = new T.Mesh(new T.PlaneGeometry(1, 1), material);
+  title.renderOrder = 100;
+  return title;
 }
