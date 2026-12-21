@@ -15,6 +15,7 @@ const route = [
 export function createLandingWorld(
   canvas: HTMLCanvasElement,
   onFallback: () => void,
+  initialProgress: number,
 ) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene(),
@@ -98,14 +99,8 @@ export function createLandingWorld(
   );
   const target = new T.Vector3();
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const sections = Array.from(
-    canvas.parentElement!.querySelectorAll<HTMLElement>(
-      "[data-world-waypoint]",
-    ),
-  );
-  let anchors: number[] = [],
-    desired = 0,
-    progress = 0,
+  let desired = initialProgress,
+    progress = initialProgress,
     step = 0,
     stepOffset = 0;
   let frame = 0,
@@ -121,6 +116,7 @@ export function createLandingWorld(
     const still = motion.matches;
     const ease = still ? 1 : 1 - Math.exp(-dt * 8);
     progress += (desired - progress) * ease;
+    if (Math.abs(desired - progress) < 0.0005) progress = desired;
     px += (mx - px) * ease;
     py += (my - py) * ease;
     stepOffset += (step - stepOffset) * ease;
@@ -193,7 +189,8 @@ export function createLandingWorld(
   function render(now: number) {
     frame = 0;
     if (disposed || document.hidden) return;
-    if (!dirty && now - last < 31) {
+    const interval = desired !== progress ? 15 : 31;
+    if (!dirty && now - last < interval) {
       schedule();
       return;
     }
@@ -208,56 +205,44 @@ export function createLandingWorld(
       onFallback();
       return;
     }
-    if (!motion.matches && desired < route.length - 1) schedule();
+    if (!motion.matches && (progress !== desired || desired < route.length - 1))
+      schedule();
   }
   function refresh() {
     dirty = true;
     schedule();
   }
-  function scroll() {
-    const y = window.scrollY;
-    let i = 0;
-    while (i < anchors.length - 2 && y >= anchors[i + 1]) i++;
-    desired =
-      i +
-      T.MathUtils.clamp(
-        (y - anchors[i]) / Math.max(1, anchors[i + 1] - anchors[i]),
-        0,
-        1,
-      );
-    refresh();
-  }
-  function measure() {
-    anchors = sections.map((el) => el.offsetTop);
-    scroll();
-  }
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, lowPower ? 1.28 : 1.5),
+    if (!w || !h) return;
+    const ratio = Math.min(
+      window.devicePixelRatio,
+      lowPower ? 1.28 : 1.5,
+      Math.sqrt((1920 * 1080) / (w * h)),
     );
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, ratio);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    measure();
+    refresh();
   }
   function point(event: PointerEvent) {
     if (event.pointerType !== "mouse") return;
     mx = event.clientX / window.innerWidth - 0.5;
     my = event.clientY / window.innerHeight - 0.5;
   }
-  const observer = new ResizeObserver(measure);
-  sections.forEach((el) => observer.observe(el));
   resize();
-  progress = desired;
   window.addEventListener("resize", resize);
-  window.addEventListener("scroll", scroll, { passive: true });
   window.addEventListener("pointermove", point);
   document.addEventListener("visibilitychange", refresh);
   motion.addEventListener("change", refresh);
   canvas.addEventListener("webglcontextlost", onFallback);
   return {
+    setProgress(value: number) {
+      if (desired === value) return;
+      desired = value;
+      schedule();
+    },
     setActiveStep(index: number) {
       step = index;
       refresh();
@@ -265,9 +250,7 @@ export function createLandingWorld(
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
-      observer.disconnect();
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", scroll);
       window.removeEventListener("pointermove", point);
       document.removeEventListener("visibilitychange", refresh);
       motion.removeEventListener("change", refresh);

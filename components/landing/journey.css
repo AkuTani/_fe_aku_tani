@@ -155,7 +155,6 @@
   height: 100svh;
   min-height: 560px;
   position: relative;
-  opacity: calc(1 - var(--fade, 0));
 }
 .valley-intro {
   position: absolute;
@@ -329,8 +328,7 @@
 }
 .valley-reading,
 .valley-steps {
-  background: #071810c9;
-  backdrop-filter: blur(10px);
+  background: #071810df;
   padding: clamp(26px, 3.1vw, 56px);
   border: var(--line);
 }

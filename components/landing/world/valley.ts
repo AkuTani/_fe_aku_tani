@@ -69,7 +69,7 @@ function rice(wind: { value: number }) {
     color.set(c).multiplyScalar(shade);
     colors.push(color.r, color.g, color.b);
   }
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 11; i++) {
     const a = i * 2.4,
       dx = cos(a),
       dz = sin(a);
@@ -97,8 +97,8 @@ function rice(wind: { value: number }) {
       v(j + 1, -1);
     }
     if (i % 4 === 0)
-      for (let k = 0; k < 7; k++) {
-        const t = k / 7,
+      for (let k = 0; k < 5; k++) {
+        const t = k / 5,
           x = dx * (r + 0.21 * t),
           z = dz * (r + 0.21 * t),
           y = h + 0.08 * sin(t * 3) - 0.1 * t;
@@ -256,11 +256,11 @@ function crops(
   random: () => number,
 ) {
   const { geo, mat } = rice(wind);
-  const mature = new T.InstancedMesh(geo, mat, 2300);
+  const mature = new T.InstancedMesh(geo, mat, 1024);
   const blades = new T.BufferGeometry(),
     pos: number[] = [],
     colors: number[] = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 5; i++) {
     const a = i * 2.4,
       x = 0.15 * cos(a),
       z = 0.15 * sin(a);
@@ -279,7 +279,7 @@ function crops(
   }
   blades.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   blades.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  const seedlings = new T.InstancedMesh(blades, mat, 18000);
+  const seedlings = new T.InstancedMesh(blades, mat, 6500);
   const dummy = new T.Object3D(),
     color = new T.Color();
   mature.count = seedlings.count = 0;
@@ -307,8 +307,9 @@ function crops(
       color.setRGB(v * (gold ? 1.95 : 0.64), v, v * 0.64),
     );
   }
-  for (let z = 11.37; z < 14.5; z += 0.32) {
-    for (let x = -4; x < 5; x += 0.29) {
+  const foregroundSpacing = lowPower ? 0.5 : 0.41;
+  for (let z = 11.37; z < 14.5; z += foregroundSpacing) {
+    for (let x = -4; x < 5; x += foregroundSpacing) {
       if (Math.abs(x - 1.05) < 0.46) continue;
       plant(x + random() * 0.16, 0.03, z, true, 0.53 + random() * 0.32, true);
     }
@@ -316,7 +317,7 @@ function crops(
   for (let k = 0; k < tiers.length - 1; k++) {
     const y = tiers[k][1],
       limit = 7 + k * 4;
-    const spacing = k > 5 ? 0.68 : lowPower ? 0.49 : 0.395;
+    const spacing = (0.5 + 0.072 * k) * (lowPower ? 1.2 : 1);
     for (let x = -limit; x < limit; x += spacing) {
       const bank = divide(k),
         delta = x - bank;
