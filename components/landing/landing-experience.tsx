@@ -44,6 +44,8 @@ function Brand() {
 export function LandingExperience() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<WorldController | null>(null);
+  const scrollProgress = useRef(0);
+  const tourEnd = useRef(0);
   const [phase, setPhase] = useState<"loading" | "ready" | "fallback">(
     "loading",
   );
@@ -67,7 +69,11 @@ export function LandingExperience() {
     import("./world/engine")
       .then(({ createLandingWorld }) => {
         if (cancelled) return;
-        world.current = createLandingWorld(el, fallback);
+        world.current = createLandingWorld(
+          el,
+          fallback,
+          scrollProgress.current,
+        );
         setPhase("ready");
       })
       .catch(fallback);
@@ -85,23 +91,50 @@ export function LandingExperience() {
       document.querySelectorAll<HTMLElement>("[data-world-waypoint]"),
     );
     const hero = sections[0];
+    const end = sections.findIndex((el) => el.id === "penutup");
+    let anchors: number[] = [];
+    let height = 0;
+    let chapter = 0;
+    let opacity = 1;
     function update() {
-      let current = 0;
-      sections.forEach((el, i) => {
-        if (el.getBoundingClientRect().top <= innerHeight * 0.46) current = i;
-      });
-      setActive(current);
-      hero.style.setProperty(
-        "--fade",
-        String(Math.min(1, scrollY / (innerHeight * 0.54))),
-      );
+      const y = Math.max(0, window.scrollY);
+      let i = 0;
+      while (i < anchors.length - 2 && y >= anchors[i + 1]) i++;
+      const distance = Math.max(1, anchors[i + 1] - anchors[i]);
+      scrollProgress.current = i + Math.min(1, (y - anchors[i]) / distance);
+      world.current?.setProgress(scrollProgress.current);
+
+      let current = i;
+      while (
+        current + 1 < anchors.length &&
+        y + height * 0.46 >= anchors[current + 1]
+      )
+        current++;
+      if (current !== chapter) {
+        chapter = current;
+        setActive(current);
+      }
+      const nextOpacity = Math.max(0, 1 - y / (height * 0.54));
+      if (nextOpacity !== opacity) {
+        opacity = nextOpacity;
+        hero.style.opacity = String(opacity);
+      }
     }
-    update();
+    function measure() {
+      anchors = sections.map((el) => el.offsetTop);
+      tourEnd.current = anchors[end];
+      height = window.innerHeight;
+      update();
+    }
+    const observer = new ResizeObserver(measure);
+    sections.forEach((el) => observer.observe(el));
+    measure();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", measure);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", measure);
     };
   }, []);
   useEffect(() => {
@@ -113,7 +146,6 @@ export function LandingExperience() {
   }, []);
   useEffect(() => {
     if (!playing) return;
-    const end = document.getElementById("penutup")!;
     let frame = 0;
     const start = performance.now();
     const origin = window.scrollY;
@@ -127,7 +159,7 @@ export function LandingExperience() {
     }
     function move(now: number) {
       const y = origin + ((now - start) * innerHeight) / 8800;
-      const target = end.getBoundingClientRect().top + scrollY;
+      const target = tourEnd.current;
       window.scrollTo({ top: Math.min(y, target), behavior: "instant" });
       if (y >= target) stop();
       else frame = requestAnimationFrame(move);
