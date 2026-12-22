@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -7,6 +8,7 @@ import {
   ArrowRight,
   Camera,
   CircleAlert,
+  GripVertical,
   History,
   Loader2,
   RefreshCw,
@@ -26,6 +28,12 @@ import {
   ImageProcessError,
   type CompressedImage,
 } from "@/lib/image-compress";
+import {
+  findPindaiLibraryPhoto,
+  PINDAI_LIBRARY_DRAG_TYPE,
+  PINDAI_LIBRARY_PHOTOS,
+  type PindaiLibraryPhoto,
+} from "@/lib/pindai-library";
 import { useSession, logoutSession } from "@/lib/use-session";
 import { SiteNav } from "@/components/site-nav";
 import { PageLoader } from "@/components/page-loader";
@@ -38,6 +46,8 @@ const focusRingClass =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26]";
 const primaryButtonClass = `app-btn-primary h-11 px-5 text-xs disabled:cursor-wait ${focusRingClass}`;
 const secondaryButtonClass = `app-btn-secondary h-11 px-5 text-xs disabled:cursor-not-allowed disabled:opacity-40 ${focusRingClass}`;
+
+type ScanBusy = "fetch" | "compress" | "scan" | null;
 
 function cameraErrorMessage(caught: unknown): string {
   const name =
@@ -83,7 +93,7 @@ export function PestScanView() {
   const [compressed, setCompressed] = useState<CompressedImage | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<PestScan | null>(null);
-  const [busy, setBusy] = useState<"compress" | "scan" | null>(null);
+  const [busy, setBusy] = useState<ScanBusy>(null);
   const [error, setError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraStarting, setCameraStarting] = useState(false);
@@ -199,6 +209,28 @@ export function PestScanView() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (file) void handleFile(file);
+  }
+
+  async function handleLibraryPhoto(photo: PindaiLibraryPhoto) {
+    if (busy) return;
+    setError(null);
+    setResult(null);
+    setBusy("fetch");
+    try {
+      const response = await fetch(photo.src);
+      if (!response.ok) throw new Error("library-unavailable");
+      const blob = await response.blob();
+      const filename = photo.src.split("/").pop() ?? `${photo.id}.jpg`;
+      const file = new File([blob], filename, {
+        type: blob.type || "image/jpeg",
+      });
+      await handleFile(file);
+    } catch {
+      setBusy(null);
+      setError(
+        "Foto contoh gagal dimuat. Coba pilih foto library lain atau unggah foto dari perangkat.",
+      );
+    }
   }
 
   async function captureFrame() {
@@ -344,6 +376,11 @@ export function PestScanView() {
               cameraStarting={cameraStarting}
               onOpenCamera={openCamera}
               onInputChange={handleInputChange}
+              onLibraryPick={(photo) => void handleLibraryPhoto(photo)}
+              onFileDrop={(file) => {
+                if (busy) return;
+                void handleFile(file);
+              }}
             />
           )}
         </div>
@@ -372,14 +409,80 @@ function InputPanel({
   cameraStarting,
   onOpenCamera,
   onInputChange,
+  onLibraryPick,
+  onFileDrop,
 }: {
-  busy: "compress" | "scan" | null;
+  busy: ScanBusy;
   error: string | null;
   cameraStarting: boolean;
   onOpenCamera: () => void;
   onInputChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
+  onLibraryPick: (photo: PindaiLibraryPhoto) => void;
+  onFileDrop: (file: File) => void;
 }) {
   const disabled = busy !== null;
+  const [uploadDragOver, setUploadDragOver] = useState(false);
+  const [draggingLibraryId, setDraggingLibraryId] = useState<string | null>(
+    null,
+  );
+
+  function hasDroppablePayload(event: React.DragEvent<HTMLElement>) {
+    const types = Array.from(event.dataTransfer.types);
+    return (
+      types.includes(PINDAI_LIBRARY_DRAG_TYPE) ||
+      types.includes("Files") ||
+      types.includes("text/plain")
+    );
+  }
+
+  function handleUploadDragEnter(event: React.DragEvent<HTMLElement>) {
+    if (disabled || !hasDroppablePayload(event)) return;
+    event.preventDefault();
+    setUploadDragOver(true);
+  }
+
+  function handleUploadDragOver(event: React.DragEvent<HTMLElement>) {
+    if (disabled || !hasDroppablePayload(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    setUploadDragOver(true);
+  }
+
+  function handleUploadDragLeave(event: React.DragEvent<HTMLElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const { clientX, clientY } = event;
+    if (
+      clientX > rect.left &&
+      clientX < rect.right &&
+      clientY > rect.top &&
+      clientY < rect.bottom
+    ) {
+      return;
+    }
+    setUploadDragOver(false);
+  }
+
+  function handleUploadDrop(event: React.DragEvent<HTMLElement>) {
+    if (disabled || !hasDroppablePayload(event)) return;
+    event.preventDefault();
+    setUploadDragOver(false);
+    setDraggingLibraryId(null);
+
+    const droppedSrc =
+      event.dataTransfer.getData(PINDAI_LIBRARY_DRAG_TYPE) ||
+      event.dataTransfer.getData("text/plain");
+    const photo = findPindaiLibraryPhoto(droppedSrc);
+    if (photo) {
+      onLibraryPick(photo);
+      return;
+    }
+
+    const file = event.dataTransfer.files?.[0];
+    if (file) onFileDrop(file);
+  }
+
+  const uploadIsTarget = uploadDragOver || draggingLibraryId !== null;
+
   return (
     <div>
       {error ? (
@@ -392,13 +495,15 @@ function InputPanel({
         </div>
       ) : null}
 
-      {busy === "compress" ? (
+      {busy === "fetch" || busy === "compress" ? (
         <div
           role="status"
           className="mb-4 flex items-center gap-2.5 rounded-[18px] border border-[#E7E8E0] bg-white px-4 py-3 text-xs text-[#5E5E5E]"
         >
           <Loader2 aria-hidden="true" size={14} className="animate-spin" />
-          Mengompres gambar di perangkat...
+          {busy === "fetch"
+            ? "Memuat foto contoh dari library..."
+            : "Mengompres gambar di perangkat..."}
         </div>
       ) : null}
 
@@ -438,7 +543,15 @@ function InputPanel({
           </div>
         </article>
 
-        <article className="app-card flex flex-col p-5 sm:p-6">
+        <article
+          className={`app-card flex flex-col p-5 transition-colors duration-200 sm:p-6 ${
+            uploadIsTarget ? "border-[#CFE3AE] bg-[#F7FBF0]" : ""
+          }`}
+          onDragEnter={handleUploadDragEnter}
+          onDragOver={handleUploadDragOver}
+          onDragLeave={handleUploadDragLeave}
+          onDrop={handleUploadDrop}
+        >
           <div className="flex items-start gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EAF3DC] text-[#4B6B00]">
               <Upload aria-hidden="true" size={18} strokeWidth={1.9} />
@@ -448,8 +561,9 @@ function InputPanel({
                 Unggah file
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#6B6B6B]">
-                Pilih foto JPG, PNG, atau WebP dari galeri atau penyimpanan
-                perangkat. Maksimal 5 MB setelah kompresi.
+                Pilih atau seret foto ke kartu ini, termasuk dari Library di
+                bawah. Format JPG, PNG, atau WebP; maksimal 5 MB setelah
+                kompresi.
               </p>
             </div>
           </div>
@@ -467,11 +581,91 @@ function InputPanel({
                 disabled={disabled}
               />
               <Upload aria-hidden="true" size={14} />
-              Pilih file
+              {uploadDragOver ? "Lepaskan foto di sini" : "Pilih file"}
             </label>
           </div>
         </article>
       </div>
+
+      <section
+        aria-labelledby="pindai-library-heading"
+        className="app-card mt-4 p-5 sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-xl">
+            <h2
+              id="pindai-library-heading"
+              className="font-serif text-[25px] font-medium leading-tight tracking-[-0.01em] text-[#171717]"
+            >
+              Library (Data photo)
+            </h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6B6B6B]">
+              Foto contoh siap pakai. Seret gambar ke kartu &ldquo;Unggah
+              file&rdquo; di atas, atau klik gambar untuk memuatnya ke
+              pratinjau.
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full border border-[#E7E8E0] bg-[#F7F7F2] px-3 py-1 font-mono text-[10px] font-medium tracking-[0.08em] text-[#6B6B6B]">
+            {PINDAI_LIBRARY_PHOTOS.length} foto
+          </span>
+        </div>
+
+        <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {PINDAI_LIBRARY_PHOTOS.map((photo) => (
+            <li key={photo.id}>
+              <button
+                type="button"
+                draggable={!disabled}
+                disabled={disabled}
+                onClick={() => onLibraryPick(photo)}
+                onDragStart={(event) => {
+                  event.dataTransfer.setData(
+                    PINDAI_LIBRARY_DRAG_TYPE,
+                    photo.src,
+                  );
+                  event.dataTransfer.setData("text/plain", photo.src);
+                  event.dataTransfer.effectAllowed = "copy";
+                  setDraggingLibraryId(photo.id);
+                }}
+                onDragEnd={() => {
+                  setDraggingLibraryId(null);
+                  setUploadDragOver(false);
+                }}
+                title={`Seret atau klik untuk memuat foto ${photo.label}`}
+                className={`group flex w-full cursor-grab flex-col overflow-hidden rounded-2xl border border-[#E7E8E0] bg-white text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#CFE3AE] hover:shadow-[0_8px_20px_rgba(20,40,25,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3F7D26] active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 ${
+                  draggingLibraryId === photo.id ? "opacity-60" : ""
+                }`}
+              >
+                <span className="relative block aspect-[4/3] w-full overflow-hidden bg-[#EBF4D3]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    draggable={false}
+                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 220px"
+                    className="object-cover transition duration-300 group-hover:scale-[1.03]"
+                  />
+                </span>
+                <span className="flex items-center justify-between gap-2 px-3 py-2.5">
+                  <span className="truncate text-[12px] font-semibold text-[#171717]">
+                    {photo.label}
+                  </span>
+                  <GripVertical
+                    aria-hidden="true"
+                    size={14}
+                    className="shrink-0 text-[#8A928B] transition group-hover:text-[#3F7D26]"
+                  />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <p className="mt-3 text-[11px] leading-relaxed text-[#8A928B]">
+          Foto contoh diproses di perangkat sama seperti unggahan biasa sebelum
+          dikirim ke model.
+        </p>
+      </section>
 
       <p className="mt-4 text-xs leading-relaxed text-[#8A928B]">
         Tips: ambil foto dari jarak dekat dengan pencahayaan cukup agar hama
@@ -491,7 +685,7 @@ function PreviewPanel({
 }: {
   compressed: CompressedImage;
   previewUrl: string;
-  busy: "compress" | "scan" | null;
+  busy: ScanBusy;
   error: string | null;
   onScan: () => void;
   onReset: () => void;
